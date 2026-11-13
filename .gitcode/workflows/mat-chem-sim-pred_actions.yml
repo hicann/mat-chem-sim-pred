@@ -56,6 +56,9 @@ stages:
         container:
           image: swr.cn-north-4.myhuaweicloud.com/ci_cann/ubuntu20.04.05_x86:k8s_v1.1006
       JOB_pre:
+        permissions:
+          repository: read
+          id-token: write
         name: Test_PreBuild
         uses: cann/.gitcode/.gitcode/workflows/pre_action.yml@master
     pre:
@@ -66,6 +69,9 @@ stages:
     name: CodeCheck
     jobs:
       JOB_codecheck:
+        permissions:
+          repository: read
+          id-token: write
         name: CodeCheck
         uses: cann/.gitcode/.gitcode/workflows/codecheck_action.yml@master
         with:
@@ -80,6 +86,9 @@ stages:
     jobs:
       # Python 算子测试（build.sh 统一入口）
       JOB_pytorch:
+        permissions:
+          repository: read
+          id-token: write
         name: PyTorch_Reference_Tests
         steps:
           - name: Checkout_code
@@ -88,13 +97,20 @@ stages:
             with:
               ref: ${{ atomgit.event.pull_request.merge_commit_sha }}
               allow-unsafe-pr-checkout: true
+          -
+            name: oidc_auth
+            uses: huaweicloud-oidc-auth
+            with:
+              audience: ${{ secrets.audience }}
+              agency_urn: ${{ secrets.agency_urn }}
+              provider_urn: ${{ secrets.provider_urn }}
+              region: cn-north-4
+              duration: 3600
           - name: Download_pr_filelist
             uses: obs-download
             with:
               endpoint: "https://obs.cn-north-4.myhuaweicloud.com"
               bucket: "ascend-ci"
-              access-key: ${{ secrets.AK }}
-              secret-key: ${{ secrets.SK }}
               key: "${{ env.obs_path }}/pr_filelist.txt"
               path: ${{ steps.process_checkout.outputs.path }}
           - name: Run_GPR_tests
@@ -106,6 +122,9 @@ stages:
         container:
           image: swr.cn-north-4.myhuaweicloud.com/ci_cann/ubuntu20.04.05_x86:k8s_v1.1006
       JOB_prediction_reference:
+        permissions:
+          repository: read
+          id-token: write
         name: Prediction_Reference_Tests
         steps:
           - name: Checkout_code
@@ -114,13 +133,20 @@ stages:
             with:
               ref: ${{ atomgit.event.pull_request.merge_commit_sha }}
               allow-unsafe-pr-checkout: true
+          -
+            name: oidc_auth
+            uses: huaweicloud-oidc-auth
+            with:
+              audience: ${{ secrets.audience }}
+              agency_urn: ${{ secrets.agency_urn }}
+              provider_urn: ${{ secrets.provider_urn }}
+              region: cn-north-4
+              duration: 3600
           - name: Download_pr_filelist
             uses: obs-download
             with:
               endpoint: "https://obs.cn-north-4.myhuaweicloud.com"
               bucket: "ascend-ci"
-              access-key: ${{ secrets.AK }}
-              secret-key: ${{ secrets.SK }}
               key: "${{ env.obs_path }}/pr_filelist.txt"
               path: ${{ steps.process_checkout.outputs.path }}
           - name: Run_reference_tests
@@ -141,6 +167,9 @@ stages:
     jobs:
       # ARM 算子编译测试（build.sh 统一入口）
       JOB_ai4md:
+        permissions:
+          repository: read
+          id-token: write
         name: AI4MD_Build_and_Test
         steps:
           - name: Checkout_code
@@ -149,13 +178,20 @@ stages:
             with:
               ref: ${{ atomgit.event.pull_request.merge_commit_sha }}
               allow-unsafe-pr-checkout: true
+          -
+            name: oidc_auth
+            uses: huaweicloud-oidc-auth
+            with:
+              audience: ${{ secrets.audience }}
+              agency_urn: ${{ secrets.agency_urn }}
+              provider_urn: ${{ secrets.provider_urn }}
+              region: cn-north-4
+              duration: 3600
           - name: Download_pr_filelist
             uses: obs-download
             with:
               endpoint: "https://obs.cn-north-4.myhuaweicloud.com"
               bucket: "ascend-ci"
-              access-key: ${{ secrets.AK }}
-              secret-key: ${{ secrets.SK }}
               key: "${{ env.obs_path }}/pr_filelist.txt"
               path: ${{ steps.process_checkout.outputs.path }}
           - name: Build_and_Test
@@ -167,6 +203,9 @@ stages:
         container:
           image: swr.cn-north-4.myhuaweicloud.com/ci_cann/${{ jobs.JOB_image.outputs.Compile_Ascend_ARM }}
       JOB_ai4pde:
+        permissions:
+          repository: read
+          id-token: write
         name: AI4PDE_Build_and_Test
         steps:
           - name: Checkout_code
@@ -175,13 +214,20 @@ stages:
             with:
               ref: ${{ atomgit.event.pull_request.merge_commit_sha }}
               allow-unsafe-pr-checkout: true
+          -
+            name: oidc_auth
+            uses: huaweicloud-oidc-auth
+            with:
+              audience: ${{ secrets.audience }}
+              agency_urn: ${{ secrets.agency_urn }}
+              provider_urn: ${{ secrets.provider_urn }}
+              region: cn-north-4
+              duration: 3600
           - name: Download_pr_filelist
             uses: obs-download
             with:
               endpoint: "https://obs.cn-north-4.myhuaweicloud.com"
               bucket: "ascend-ci"
-              access-key: ${{ secrets.AK }}
-              secret-key: ${{ secrets.SK }}
               key: "${{ env.obs_path }}/pr_filelist.txt"
               path: ${{ steps.process_checkout.outputs.path }}
           - name: Build_and_Test
@@ -194,6 +240,9 @@ stages:
         container:
           image: swr.cn-north-4.myhuaweicloud.com/ci_cann/${{ jobs.JOB_image.outputs.Compile_Ascend_ARM }}
       JOB_prediction:
+        permissions:
+          repository: read
+          id-token: write
         name: Prediction_Build_and_Test
         steps:
           - name: Checkout_code
@@ -202,13 +251,20 @@ stages:
             with:
               ref: ${{ atomgit.event.pull_request.merge_commit_sha }}
               allow-unsafe-pr-checkout: true
+          -
+            name: oidc_auth
+            uses: huaweicloud-oidc-auth
+            with:
+              audience: ${{ secrets.audience }}
+              agency_urn: ${{ secrets.agency_urn }}
+              provider_urn: ${{ secrets.provider_urn }}
+              region: cn-north-4
+              duration: 3600
           - name: Download_pr_filelist
             uses: obs-download
             with:
               endpoint: "https://obs.cn-north-4.myhuaweicloud.com"
               bucket: "ascend-ci"
-              access-key: ${{ secrets.AK }}
-              secret-key: ${{ secrets.SK }}
               key: "${{ env.obs_path }}/pr_filelist.txt"
               path: ${{ steps.process_checkout.outputs.path }}
           - name: Build_and_Test
@@ -221,6 +277,9 @@ stages:
         container:
           image: swr.cn-north-4.myhuaweicloud.com/ci_cann/${{ jobs.JOB_image.outputs.Compile_Ascend_ARM }}
       JOB_dao:
+        permissions:
+          repository: read
+          id-token: write
         name: Material_Property_DAO
         steps:
           - name: Checkout_code
@@ -229,13 +288,20 @@ stages:
             with:
               ref: ${{ atomgit.event.pull_request.merge_commit_sha }}
               allow-unsafe-pr-checkout: true
+          -
+            name: oidc_auth
+            uses: huaweicloud-oidc-auth
+            with:
+              audience: ${{ secrets.audience }}
+              agency_urn: ${{ secrets.agency_urn }}
+              provider_urn: ${{ secrets.provider_urn }}
+              region: cn-north-4
+              duration: 3600
           - name: Download_pr_filelist
             uses: obs-download
             with:
               endpoint: "https://obs.cn-north-4.myhuaweicloud.com"
               bucket: "ascend-ci"
-              access-key: ${{ secrets.AK }}
-              secret-key: ${{ secrets.SK }}
               key: "${{ env.obs_path }}/pr_filelist.txt"
               path: ${{ steps.process_checkout.outputs.path }}
           - name: Check_NPU_and_run_DAO_tests
