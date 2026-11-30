@@ -101,15 +101,6 @@ matches_prefix() {
     return 1
 }
 
-# 判断算子的测试是否真的引用 reference/（用于 --reference=auto）。
-op_tests_use_reference() {
-    local op="$1"
-    [ -d "$op/tests" ] || return 1
-    grep -RqsE \
-        '(from|import)[[:space:]]+reference([[:space:].]|$)|reference/reference\.py|["'"'"'/]reference["'"'"'/]' \
-        "$op/tests" --include='*.py'
-}
-
 # 按分片筛选算子列表：index%N == i-1。workflow 只决定并发度，不决定族。
 apply_shard() {
     [ "${SHARD_TOTAL:-1}" -gt 1 ] || return 0

@@ -23,11 +23,11 @@
 │   ├── algorithm.md
 │   ├── api_reference.md
 │   ├── benchmark.md
-│   └── test_report.md              # 建议：较大变更必须提供
+│   └── test_report.md              # 推荐组织方式，内容也可合并到 README
 ├── op_host/                         # 参数校验、tiling、workspace、Host launcher
 ├── op_kernel/                       # Ascend C device kernel 与 __aicore__ 入口
 ├── examples/                        # 可独立运行的 ACL/ACLNN smoke 示例
-├── reference/                       # CPU reference（Python/NumPy/PyTorch/C++）
+├── reference/                       # 可选布局；可用独立 golden 或测试内预期值替代
 └── tests/                           # 正确性、C++ UT、smoke、benchmark 或 E2E
 ```
 
@@ -35,14 +35,15 @@
 - 算子族、暂缓算子、Python 算子与共享目录登记在 `cmake/variables.cmake`；新增算子无需修改 `build.sh` 或顶层 `CMakeLists.txt`。
 - 每个算子族在其 `README.md` 声明服务阶段（研发 / 生产）与“不在本族范围”的内容；新方向先说明对应工业任务，再决定是否建族。
 - 算法、reference、Host API 和 kernel 实现必须语义一致；不得为了通过测试而让 reference 反向拟合当前错误实现。
-- `README.md` 至少说明功能、应用场景、输入输出、构建与测试命令、性能摘要。
-- `docs/algorithm.md` 说明数学定义、边界条件和 NPU 实现策略；`api_reference.md` 说明 API、shape、dtype、workspace 与错误条件；`benchmark.md` 说明环境、命令、规模、计时口径和性能数据。
+- `README.md` 至少说明功能、应用场景、输入输出、构建与测试命令、适用阶段的性能摘要或未测说明。
+- 数学定义、边界条件、NPU 策略、API、shape/dtype、workspace、错误条件和验证说明可集中在 README，或链接到共享文档；不强制拆成 `algorithm.md`、`api_reference.md`、`benchmark.md`、`test_report.md`。性能数据仍需说明环境、命令、规模和计时口径。
+- 正确性基准可放在 `reference/`、`tests/assets/`、共享模块或测试内部，须说明来源并有实际断言。目录检查不再强制固定 `reference/`；Python 参考测试默认 `--reference=auto`，显式 `required` 保留旧目录契约。
 
 ## 3. 编码要求
 
 ### C++ / Ascend C
 
-- 遵循仓库 `.clang-format`：Google 基础风格、4 空格缩进、120 列、函数使用 Allman 大括号、`SortIncludes: false`。
+- 仓库 `.clang-format` 定义推荐排版。`clang-format`、`ruff-format`、`codespell` 作为独立的只读风格建议运行，不阻断 PR；五个存量算子的 clang-format 豁免路径仍以 `.pre-commit-config.yaml` 为准。
 - 保持 Host 与 kernel 职责清晰：Host 负责参数、shape/dtype、workspace 和 tiling 校验；kernel 只处理已验证的设备端计算。
 - 所有尺寸、字节数和索引乘法使用 `int64_t` 或 `size_t` 提升后计算，避免 32 位溢出。
 - 检查所有 `malloc`、`new (std::nothrow)`、`aclrtMalloc` 及 ACL/CANN 调用的返回值；失败路径必须释放已取得的资源并返回明确错误。
@@ -51,7 +52,7 @@
 
 ### Python 与通用质量
 
-- Python 代码必须通过 `ruff check` 与 `ruff format`；测试使用 `pytest`，避免依赖不可复现的随机状态。
+- Python 代码必须通过 `ruff check --isolated --select E9,F` 的语法/Pyflakes 检查；`ruff format` 为风格建议。测试使用 `pytest`，避免依赖不可复现的随机状态。
 - 遵循现有命名、注释密度、错误处理和文档语言；新增公开接口时同步更新文档和示例。
 - 不提交密钥、访问令牌、个人数据、二进制大文件或未经许可的第三方代码。引入第三方内容时，在文档和 PR 中注明来源与许可证。
 
@@ -74,6 +75,9 @@ git diff --check
 pre-commit run --all-files
 python -m pytest tests/ut -q
 
+# 可选：查看排版与拼写建议（只读；发现问题会返回非零，但 CI 不将此任务作为门禁）
+python scripts/check_style.py --all-files
+
 # 变更 Python 文件或 reference
 python -m compileall -q <changed-python-path>
 python -m pytest <op>/tests/test_<op>.py -q
@@ -90,9 +94,9 @@ ctest --test-dir <op>/build --output-on-failure
 ```
 
 - 变更公共代码时，运行所有受影响算子的测试；只验证一个调用方不足以证明兼容性。
-- 正确性测试至少覆盖：小规模确定性输入、随机输入、边界输入、非法参数及与 CPU reference 的对比。
+- 正确性测试至少覆盖：小规模确定性输入、随机输入、边界输入、非法参数及与独立正确性基准（reference、golden 或解析预期值）的对比。
 - 在文档和 PR 中明确精度阈值，报告 `max_abs_err`、`max_rel_err`、`mismatch_count`、`nan_count` 等适用指标；涉及选优时还应验证最优索引和关键业务指标。
-- 性能报告必须区分 CPU baseline、NPU kernel/event、resident E2E、cold E2E（如适用），并写明硬件、CANN 版本、SOC_VERSION、输入规模、重复次数和 H2D/D2H 是否计入。
+- 性能材料按 CONTRIBUTING 第 5.6 节区分新增功能、性能优化和正式性能发布。首次适配可提供代表性初测或说明缺少环境等未测原因，不设统一加速倍数门槛；优化须给同条件前后对比，正式性能发布须覆盖声明范围。凡报告数据，应写清比较基线、实际计时口径、硬件、CANN 版本、SOC_VERSION、输入规模、dtype、重复次数和数据搬运是否计入。
 
 ## 6. CI 工作流事实
 
@@ -101,6 +105,8 @@ ctest --test-dir <op>/build --output-on-failure
 | 工作流 | 实际覆盖内容 |
 |---|---|
 | `mat-chem-sim-pred_actions.yml` | 唯一流水线，四段：PreBuild（镜像与 PR 文件清单）→ CodeCheck（pre-commit + 社区 SCA/CodeCheck）→ Test（x86：Python 算子 + 受影响的 reference 测试）→ AscendCBuildTest（ARM：分片编译 + ctest，另有 NPU Python job）。跑哪些算子、要不要强制 UT，由 `build.sh` 从 filelist 和 `cmake/variables.cmake` 推导；workflow 不写族名。 |
+
+- CodeCheck 阶段另有 `Style_Advisory`：只检查变更文件的排版和拼写，允许失败；基础检查、Ruff 语法/Pyflakes、社区 SCA/CodeCheck 和实际测试继续按原门禁执行。
 
 - 本地复刻同一份门禁：`.local-ci/ci-local.sh`（不随仓提交），编排与上述四段一致，构建仍调用 `build.sh`。
 

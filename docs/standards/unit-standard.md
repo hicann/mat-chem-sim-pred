@@ -32,7 +32,7 @@
 ```text
 <family>/<unit>/
 ├── UNIT.yaml                 # 可选：单元元数据（见第 3 节）。不登记也能构建
-├── README.md                 # 必需：功能 / 场景 / 输入输出 / 构建测试命令 / 性能摘要
+├── README.md                 # 必需：功能 / 场景 / 输入输出 / 构建测试命令 / 适用性能摘要或未测说明
 ├── CMakeLists.txt            # 必需：声明式构建入口（add_matchem_operator），不引用单元目录外路径
 ├── docs/
 │   ├── algorithm.md          # 数学定义、边界条件、NPU 实现策略、精度阈值前置声明
@@ -49,14 +49,17 @@
 ├── examples/
 │   └── test_aclnn_<op>.cpp   # 可独立运行的 ACLNN smoke
 ├── reference/
-│   └── reference.py          # 唯一正确性基准（见第 6 节硬规则 1）
+│   └── reference.py          # 可选布局，独立正确性基准也可放在测试或共享模块
 └── tests/
     ├── test_<op>.py          # 四类用例：小规模确定性 / 随机 / 边界 / 非法参数
     ├── benchmark_<op>.py
     └── ut/op_kernel/test_<op>.cpp   # GTest 单元测试
 ```
 
-必需项只有三个：`README.md`、`CMakeLists.txt`、`op_host/` + `op_kernel/` 的编译入口。
+正式算子 PR 的基本交付项按贡献指南执行；实验性单元仍可按形态裁剪 `examples/`，并说明原因。
+README 应包含算法、API、精度阈值和验证说明，也可链接到共享文档；
+不要求将这些内容拆分成四份 Markdown 文件。独立正确性基准不限定 `reference/` 路径，
+可采用 NumPy/PyTorch/C++、共享实现、golden 或测试中的确定性预期结果，并说明来源和验证方式。
 
 `CMakeLists.txt` 采用社区形态：**只声明、不引用单元目录外的路径**。工具链探测与目标定义由
 仓根 `cmake/op_prelude.cmake` 和 `cmake/operator.cmake` 提供（顶层 include 一次），单元里只写：
@@ -83,8 +86,11 @@ cmake -S . -B build/<op> -DMATCHEM_OP=<family>/<op>  # 等价的手工方式
 `matchem_add_kernel_host_opdef_cli()`（pid 指标类 5 个）。其余形态保持逐条书写——
 宁可有 24 种明确写法，也不做一个参数几十个的万能宏。
 
-`docs/`、`examples/`、`reference/`、`tests/ut/` 属于**按单元形态裁剪**的项，但裁剪必须在
-README 里显式声明「本单元没有 X，因为 Y」，不得无声缺席。
+`docs/`、`reference/`、`tests/ut/` 的文件组织可按单元形态裁剪，实验性单元的 `examples/` 也可裁剪；README 应说明相应内容和
+正确性基准实际放在哪里，不必为已有等价内容补空目录或重复文档。测试和精度要求仍按第 6 节执行。
+
+性能材料按 CONTRIBUTING 第 5.6 节区分新增功能、性能优化和正式性能发布，不设统一加速倍数门槛。
+首次功能适配可提交代表性初测或注明缺少环境等未测原因；优化与性能发布须给与声明相符的可复现证据。
 
 `op_host/` 的 `_tiling` 命名是 CANN 编译系统的硬约定，不是风格偏好：参与编译的 tiling
 文件不带 `_tiling` 时构建系统不识别，会表现为「编译过了但 tiling 没生效」这类假绿。
@@ -184,17 +190,17 @@ scenarios:
 
 | 级别 | 门槛 |
 |---|---|
-| **L0 experimental** | 目录骨架 + algorithm.md 草稿 + owner |
-| **L1 alpha** | Host + kernel 编译通过；reference 存在；参数校验完整；小规模确定性输入对齐；910B 单 SOC |
-| **L2 beta** | 文档四件套初稿；随机 / 边界 / 非法参数用例齐全；精度达标（阈值在 algorithm.md 前置声明）；benchmark 初测；910B CI 绿灯 |
-| **L3 production** | 文档定稿 + test_report.md；全量精度指标；性能不劣于基线；910B + 910C + 950 三代 SOC 验证 |
+| **L0 experimental** | 目录骨架 + 算法说明草稿（可合并 README）+ owner |
+| **L1 alpha** | Host + kernel 编译通过；独立正确性基准存在；参数校验完整；小规模确定性输入对齐；910B 单 SOC |
+| **L2 beta** | 算法/API/验证说明初稿（可合并 README）；随机 / 边界 / 非法参数用例齐全；精度达标（阈值前置声明）；benchmark 初测；910B CI 绿灯 |
+| **L3 production** | 文档定稿 + 测试报告内容（可合并 README）；全量精度指标；性能不劣于基线；910B + 910C + 950 三代 SOC 验证 |
 | **L4 certified** | 至少一个旗舰场景 E2E 集成通过；owner 维护承诺；安全与许可证扫描全过 |
 
 规则：级别只升不降，但可冻结；连续两个季度无 owner 响应的 L3 / L4 降为 archived。
 
 ## 6. 三条硬语义规则
 
-1. **reference 是唯一正确性基准**。禁止为了让测试通过去改 reference 反向拟合错误实现。
+1. **独立的 reference / golden / 解析预期值是正确性基准**，不限定目录或文件名。禁止为了让测试通过去改基准反向拟合错误实现。
 2. **Host 职责不下沉 kernel**。参数、shape / dtype、workspace、tiling 校验属于 Host；
    kernel 只处理已验证的设备端计算。
 3. **测试必须覆盖四类用例**：小规模确定性、随机、边界、非法参数。
@@ -219,15 +225,15 @@ scenarios:
 | docs/api_reference.md | 49 / 60 | 11 个 |
 | docs/benchmark.md | 47 / 60 | 13 个 |
 | docs/test_report.md | 39 / 60 | 21 个（L3 门槛） |
-| reference/ | 21 / 60 | 39 个，与硬规则 1 冲突最大 |
+| reference/ | 21 / 60 | 39 个（仅目录计数，须结合等价正确性基准核查） |
 | tests/test_<op>.py | 56 / 60 | 4 个 |
 | tests/ut/op_kernel | 29 / 60 | 31 个 |
 | tests/benchmark_* | 30 / 60 | 30 个 |
 | `_tiling` 命名 | 18 / 60 | 需逐个确认（部分单元确无 tiling 阶段） |
 | README 引论文出处 | 3 / 60 | 模型溯源几乎为零 |
 
-缺口最大、也最该先补的是 **reference/（21/60）**：它是三条硬规则里唯一一条「没有就无法
-判定对错」的。
+以上是历史文件路径统计，不等于正确性基准的实际覆盖率；共享实现、golden 和测试内的解析
+预期值均可能不在 `reference/` 中。应优先核查实际测试是否使用独立基准，而不是补齐空目录。
 
 ## 9. 后续演进（本版明确不做）
 
@@ -236,7 +242,7 @@ scenarios:
 | 拆分 `docs/standards/UNIT.schema.json` + 校验脚本 | 登记量 ≥ 10 个，才值得维护第二份定义 |
 | 在 CI 里校验已登记的 UNIT.yaml | 先有 schema 文件与脚本，且社区 CodeCheck 的规则对齐后再启用 |
 | 引入「模型层」目录（`<family>/<model>/<unit>/`） | 模型归属稳定、且同模型 ≥2 单元成为常态 |
-| 把定级接成门禁（R7 棘轮） | 见上一行，且需要先补齐 reference/ 与 test_report/ |
+| 把定级接成门禁（R7 棘轮） | 见上一行，且需要先核查独立正确性基准与测试报告内容（可合并 README） |
 
 ## 10. 变更记录
 

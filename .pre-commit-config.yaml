@@ -12,34 +12,49 @@ repos:
     rev: v4.6.0
     hooks:
       - id: trailing-whitespace
+        stages: [pre-commit]
       - id: end-of-file-fixer
+        stages: [pre-commit]
       - id: check-yaml
+        stages: [pre-commit]
         args: ["--allow-multiple-documents"]
       - id: check-added-large-files
+        stages: [pre-commit]
       - id: check-merge-conflict
+        stages: [pre-commit]
       - id: detect-private-key
+        stages: [pre-commit]
       - id: check-json
+        stages: [pre-commit]
 
-  # C++ 代码格式化检查
+  # 排版建议单独运行；CI 中为非阻塞任务，使用只读参数。
   - repo: https://gitcode.com/pre-commit-clang/mirrors-clang-format
     rev: v18.1.8
     hooks:
       - id: clang-format
+        entry: clang-format
+        stages: [manual]
         files: \.(c|h|cpp|hpp|cc|hh|cxx|hxx)$
         args:
           - "--style={BasedOnStyle: Google, IndentWidth: 4, ColumnLimit: 120, BreakBeforeBraces: Allman}"
-          - "--verbose"
-          - "-i"
-        exclude: ^build/|tests/third_party/
+          - "--dry-run"
+          - "--Werror"
+          - "--"
+        # 沿用 opencann 对五个存量算子的格式豁免，路径按本仓当前布局映射。
+        exclude: ^build/|tests/third_party/|^(simulation/AI4MD/deepmd_radial_env_descriptor_fused|prediction/ProcessControl/TimeSeriesForecast/(fused_rfft_spectral_filter|fused_revin_patch_unfold_linear|mamba2_ssd_chunk_scan_grad|mlstm_chunkwise_matrix_memory))/
 
   # Python 代码检查
   - repo: https://gitcode.com/gh_mirrors/ru/ruff-pre-commit
     rev: v0.14.14
     hooks:
       - id: ruff-check
-        args: ["--output-format", "github", "--fix"]
+        stages: [pre-commit]
+        # 语法与 Pyflakes 错误继续阻塞；排版由独立的 ruff-format 提示。
+        args: ["--isolated", "--select", "E9,F", "--output-format", "github"]
         types: [python]
       - id: ruff-format
+        stages: [manual]
+        args: ["--check", "--diff", "--"]
         types: [python]
 
   # 拼写检查
@@ -47,9 +62,11 @@ repos:
     rev: v2.4.1
     hooks:
       - id: codespell
+        stages: [manual]
         args: [
             "-L",
-            "CANN,cann,NNAL,nnal,ASCEND,ascend,EnQue,CopyIn,ArchType,AND,ND,tbe,copyin,alog",
+            "CANN,cann,NNAL,nnal,ASCEND,ascend,EnQue,CopyIn,ArchType,AND,ND,tbe,copyin,alog,Commun,KNO,Mater,OT,te,TE,trough,dout",
             "--skip",
             "*.py,*.cpp,*.hpp,*.c,*.h",
+            "--",
           ]

@@ -11,11 +11,13 @@
 | S1 | 有 `msopgen/*.json`（ascendc）或 `op.yaml` + `pyproject.toml`（pypto） | `tests/ut/test_repo_layout.py` R7 / PyPTO 契约 |
 | S2 | 有 `op_host/`、`op_kernel/`，能独立构建 | `build.sh <op>` / 顶层 CMake |
 | S3 | 有 `tests/`，且测试有真实断言 | UT stage / 人工评审 |
-| S4 | 有 `reference/` 或等价 golden | R5 + 测试实际引用 |
+| S4 | 有独立正确性基准：reference、共享实现、golden 或测试内解析预期值，不限定目录 | 测试实际断言 + 人工评审 |
 | S5 | 能打成 custom opp `.run` | `build.sh --package` |
 | S6 | 声明支持的 SOC | `MATCHEM_SOCS` + 包内 kernel |
 
-R1–R7 的现状由 `tests/ut/layout_exceptions.json` 记录；例外只能缩小，不能新增。
+目录规则的存量例外由 `tests/ut/test_repo_layout.py` 的 `BASELINE` 记录；例外只能缩小，不能新增。
+R5 不再以固定 `reference/` 目录作为门禁。Python 参考测试默认 auto，真实测试失败仍会拦截；
+显式 `--reference=required` 可继续强制旧布局。算法、API 和验证说明可合并到 README，无需重复拆文档。
 
 ## 2. 当前基线
 

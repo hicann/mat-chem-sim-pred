@@ -5,8 +5,9 @@
 ```text
 tests/
 ├── ut/
-│   ├── layout_exceptions.json   # 目录契约缺口的基线（只允许缩小）
-│   └── test_repo_layout.py      # 目录契约棘轮测试（无需 CANN/NPU）
+│   ├── test_repo_layout.py      # 目录契约与 BASELINE（无需 CANN/NPU）
+│   ├── test_package_contract.py # 算子包输入与 SOC 声明
+│   └── test_reference_modes.py  # 真实 pytest 子进程验证 reference 策略（需 Bash）
 └── README.md
 ```
 
@@ -22,14 +23,16 @@ python -m pytest tests/ut -q
 - R2 算子目录名小写下划线；
 - R3 每个算子有 README；
 - R4 每个算子有 tests/；
-- R5 测试引用 `reference` 的算子必须有 `reference/`（`--reference=auto` 只对这类算子强制；`required` 一律强制）；
-- R6 仓库不跟踪构建产物。
+- R5 不再检查固定 `reference/` 目录；独立基准由实际测试与人工评审验证；
+- R6 仓库不跟踪构建产物；
+- R7 Ascend C 算子提供 `msopgen/*.json`，PyPTO 算子满足对应契约。
 
-已存在的缺口写在 `layout_exceptions.json`。规则是**棘轮**：缺口可以修掉，但不能新增——
+已存在的缺口写在 `test_repo_layout.py` 的 `BASELINE` 中。规则是**棘轮**：缺口可以修掉，但不能新增——
 给新算子豁免会被测试直接拒绝。
 
-## 后续
+## 参考测试策略
 
-`reference/` → `tests/assets/golden.py`（对齐 CANN 算子仓惯例）留待单独 PR 评估：
-本轮已有多个算子正在补 `reference/`，同时改目录会制造冲突。届时 R5 与
-`layout_exceptions.json` 同步修改，不在本阶段提前改口径。
+`bash build.sh --reference-test <prefix>` 默认 `--reference=auto`，由 pytest 解析实际依赖。
+测试可直接使用 NumPy/PyTorch、共享实现、`tests/assets/golden.py` 或内联确定性预期值。
+`--reference=required` 保留旧目录契约；`--reference=off` 只关闭目录预检。所有模式都运行
+选中的 pytest 测试，实际失败不会被放行。新增策略回归测试已接入 CI 的 Python reference job。

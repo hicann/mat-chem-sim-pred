@@ -33,7 +33,7 @@ PACKAGE_FRAMEWORK="tf"
 PACKAGE_REQUIRE_ALL=false
 BACKEND="all"            # all | ascendc | pypto
 UT_MODE="auto"           # auto | required | off
-REFERENCE_MODE="required" # auto | required | off
+REFERENCE_MODE="auto"     # auto | required | off
 SHARD_INDEX=1
 SHARD_TOTAL=1
 OPERATORS=()
@@ -67,8 +67,10 @@ Options:
   --python <op>      Python operator test via pytest
   --python-tests[=cpu|npu|all]  Run affected Python + reference tests (default: cpu)
   --reference-test   Run pytest reference tests for CMake operators with tests/ dirs
-  --reference=<mode> required | auto | off (default: required)
-                     auto: only enforce reference/ when tests actually import it
+  --reference=<mode> auto | required | off (default: auto)
+                     auto: let pytest resolve actual dependencies; no fixed reference/ layout
+                     required: require reference/reference.py or reference/__init__.py before pytest
+                     off: skip reference/ directory precheck (pytest tests still run)
   --ut=<mode>        auto | required | off (default: auto)
                      auto: skip UT when GTest is missing; required: fail instead
   --shard=<i>/<N>    Build only shard i of N from the affected operator list

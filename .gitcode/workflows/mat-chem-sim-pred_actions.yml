@@ -77,6 +77,41 @@ stages:
         with:
           precommit_image_version: ${{ jobs.JOB_image.outputs.precommit }}
           codecheck_image_version: ${{ jobs.JOB_image.outputs.codecheck }}
+      JOB_style:
+        permissions:
+          repository: read
+          id-token: write
+        name: Style_Advisory
+        steps:
+          - name: Checkout_code
+            identifier: process_checkout
+            uses: checkout
+            with:
+              ref: ${{ atomgit.event.pull_request.merge_commit_sha }}
+              fetch-depth: 2
+              allow-unsafe-pr-checkout: true
+          -
+            name: oidc_auth
+            uses: huaweicloud-oidc-auth
+            with:
+              audience: ${{ secrets.audience }}
+              agency_urn: ${{ secrets.agency_urn }}
+              provider_urn: ${{ secrets.provider_urn }}
+              region: cn-north-4
+              duration: 3600
+          - name: Download_style_script
+            uses: obs-download
+            with:
+              endpoint: "https://obs.cn-north-4.myhuaweicloud.com"
+              bucket: "ascend-ci"
+              key: "${{ env.obs_path }}/run_style_advisory.sh"
+              path: ${{ steps.process_checkout.outputs.path }}
+          - name: Report_style
+            run: |
+              bash ${{ steps.process_checkout.outputs.path }}/run_style_advisory.sh
+        runs-on: ['self-hosted', 'arch=x64', 'spec=small']
+        container:
+          image: swr.cn-north-4.myhuaweicloud.com/ci_cann/${{ jobs.JOB_image.outputs.precommit }}
     pre:
       - type: auto
     fail-fast: false
@@ -147,12 +182,17 @@ stages:
             with:
               endpoint: "https://obs.cn-north-4.myhuaweicloud.com"
               bucket: "ascend-ci"
-              key: "${{ env.obs_path }}/pr_filelist.txt"
+              key: |
+                ${{ env.obs_path }}/pr_filelist.txt
+                ${{ env.obs_path }}/test_reference_policy.sh
               path: ${{ steps.process_checkout.outputs.path }}
+          - name: Test_reference_policy
+            run: |
+              bash ${{ steps.process_checkout.outputs.path }}/test_reference_policy.sh
           - name: Run_reference_tests
             run: |
               bash ${{ steps.process_checkout.outputs.path }}/build.sh \
-                --reference-test prediction/ProcessControl/ \
+                --reference-test prediction/ProcessControl/ --reference=auto \
                 -f pr_filelist.txt \
                 --common-dirs="prediction/ProcessControl/PIDModelFit/common/ prediction/ProcessControl/TimeSeriesForecast/common/ prediction/ProcessControl/NonTemporalPrediction/"
         runs-on: ['self-hosted', 'arch=x64', 'spec=small']

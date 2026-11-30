@@ -8,14 +8,13 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------
 # 参考实现测试：遍历算子的 tests/ 目录运行 pytest。
-# 交付契约：有 tests/ 必须提供 reference/reference.py（或 reference/__init__.py）。
+# 默认 auto：测试可使用等价 golden 或内联预期值，不强制 reference/ 目录。
+# required 显式保留旧目录契约；所有模式都运行选中的 pytest 测试。
 
 reference_required_for_op() {
-    local op="$1"
     case "$REFERENCE_MODE" in
         required) return 0 ;;
-        auto)     op_tests_use_reference "$op" ;;
-        off)      return 1 ;;
+        auto|off) return 1 ;;
     esac
 }
 
@@ -66,8 +65,8 @@ PY
         if [ "$common_changed" = false ] && [ -n "$filelist" ] && [ -f "$filelist" ]; then
             grep -q "^${op}/" "$filelist" 2>/dev/null || continue
         fi
-        # 契约校验：required 一律要求；auto 只在测试真的 import reference 时要求。
-        if reference_required_for_op "$op"; then
+        # 只有 required 校验旧布局；auto 由 pytest 解析实际 import，避免名称文本匹配误拦截。
+        if reference_required_for_op; then
             if [ ! -f "$op/reference/reference.py" ] && [ ! -f "$op/reference/__init__.py" ]; then
                 echo "[REF-MISSING] $op — tests/ 存在但缺少 reference/reference.py"
                 missing_ref+=("$op")
@@ -75,7 +74,7 @@ PY
                 continue
             fi
         elif [ "$REFERENCE_MODE" = auto ]; then
-            echo "[REF-SKIP] $op — tests 未引用 reference，按 --reference=auto 放行契约检查"
+            echo "[REF-AUTO] $op — 按测试实际依赖运行，不限定正确性基准路径"
         fi
         ran_test=true
         echo "=== Reference test: $op ==="

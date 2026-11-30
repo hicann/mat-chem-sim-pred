@@ -191,7 +191,7 @@ git log --pretty=fuller
 - 科学计算方向 → `simulation/<子方向>/<算子名>/`
 - 预测优化方向 → `prediction/<子方向>/<算子名>/`
 
-标准结构如下（参考 `template/operator_example.md`）：
+以下是可按算子规模裁剪的完整结构（参考 `template/operator_example.md`）；文档允许集中在 README：
 
 ```
 <op>/
@@ -221,7 +221,9 @@ git log --pretty=fuller
             └── test_<op>.cpp
 ```
 
-正式 PR 至少包含：`CMakeLists.txt`、`README.md`、`docs/algorithm.md`、`docs/api_reference.md`、`op_host/`、`op_kernel/`、`examples/`、`tests/`。
+正式 PR 至少包含：`CMakeLists.txt`、`README.md`、`op_host/`、`op_kernel/`、`examples/`、`tests/`。
+算法、API、精度阈值、验证命令与结果必须说明清楚，但可集中写在 README，或链接到已有共享文档；
+不强制为每个算子分别创建 `algorithm.md`、`api_reference.md`、`benchmark.md` 和 `test_report.md`。
 
 ### 3.2 公共模块复用
 
@@ -258,32 +260,54 @@ PIDModelFit/
 | `op_host/` | Host launch API、参数检查、workspace 管理、tiling、kernel launcher |
 | `CMakeLists.txt` | 独立构建入口，不依赖不可见的本地脚本 |
 | `examples/` | 最小 ACL/ACLNN smoke 示例：构造输入 → 调用算子 → 取回结果 → 校验 |
-| `tests/` | Python correctness 测试、C++ smoke/UT、benchmark |
+| `tests/` | Python correctness 测试、C++ smoke/UT；benchmark 材料按第 5.6 节的贡献阶段提供 |
 | `common/` | 可选，仅放跨算子公共参考实现或公共底座 |
 
 ### 4.2 文档交付件
 
+下表规定应说明的内容，文件名为推荐组织方式。简单算子可集中写在 README，复杂算子再拆分；
+已有信息用链接引用即可，无需重复抄写。报告性能收益时仍须提供第 5.6 节要求的环境、命令和数据；
+未执行的验证必须说明原因，不能以合并文档代替验证。
+
 | 文档 | 必须说明的内容 |
 |------|----------------|
-| `README.md` | 算子功能、应用场景、输入输出、构建命令、测试命令、性能摘要 |
+| `README.md` | 算子功能、应用场景、输入输出、构建命令、测试命令、适用阶段的性能摘要或未测说明 |
 | `docs/algorithm.md` | 数学定义、核心公式、算法流程、边界条件、NPU 实现策略（参考 `template/algorithm.md`） |
 | `docs/api_reference.md` | Host API、参数、shape、dtype、workspace、返回值、错误条件 |
-| `docs/benchmark.md` | 测试环境、命令、输入规模、CPU baseline、NPU 计时口径、性能表 |
+| `docs/benchmark.md` | 按第 5.6 节的贡献阶段提供适用环境、命令、规模、比较基线与计时口径；CPU 基线按需提供 |
 | `docs/test_report.md` | 较大 PR 推荐附上，汇总构建、功能、精度、性能验证结果 |
 
 ### 4.3 参考实现
 
-正式 PR 需提供 CPU reference，优先级：
+正式 PR 需提供独立的正确性基准，可使用以下任一形式，不强制放在名为 `reference/` 的目录中：
 
 1. NumPy/Python reference — 适合公式和批量计算校验
 2. PyTorch reference — 适合已有 PyTorch 生态或 tensor API 对齐
 3. C++ reference — 适合 C++ smoke/UT 中逐元素对比
+4. 测试内的确定性预期结果或 `tests/assets/golden.py` 等 golden — 适合小规模解析样例
 
 reference 必须与文档中的数学定义一致，不能为通过测试而反向拟合当前实现。
+README 应说明基准来源、所在位置和验证命令；无论采用哪种布局，都必须保留实际正确性断言。
+Python 参考测试默认使用 `--reference=auto`：直接运行 pytest，由测试解析实际依赖，
+缺失的 import 和错误断言仍会失败；等价 golden 和内联预期值照常运行。需要强制旧目录契约时，显式使用
+`--reference=required`。`--reference=off` 只关闭目录预检，不跳过实际测试。
 
 ---
 
 ## 5 测试规范
+
+### 提交检查与风格建议
+
+默认 `pre-commit run --files <files...>` 执行基础检查及 Ruff 的语法/Pyflakes 检查（E9/F），
+这些检查继续阻塞提交。`clang-format`、`ruff-format`、`codespell` 放在 manual stage，
+使用只读参数输出排版和拼写建议，不改写源码，也不进入默认阻塞任务。
+
+本地查看建议可运行 `python scripts/check_style.py --all-files`，或
+`python scripts/check_style.py --filelist <filelist>`（接受 Git 的逐行文件名清单或 `git diff --name-only -z` 输出；保留文件名中的空格与引号）。
+该命令保留非零退出码供人工查看；CI 在独立 `Style_Advisory` job 中通过
+`.gitcode/scripts/run_style_advisory.sh` 以 `--advisory` 模式运行（输出风格问题后返回 0），
+因此风格问题会显示在日志中但不阻断 PR。社区额外启用的
+CodeCheck/SCA 及其后台配置继续由上游控制，本次没有关闭这些门禁。
 
 ### 5.1 功能正确性
 
@@ -293,7 +317,7 @@ reference 必须与文档中的数学定义一致，不能为通过测试而反�
 - 随机输入样例
 - 边界条件：空输入、最小维度、极值、全零、重复最优候选
 - 非法参数：空指针、shape 不合法、workspace 不足
-- 与 CPU reference 的逐元素或逐指标对比
+- 与独立正确性基准的逐元素或逐指标对比（reference、golden 或解析预期值均可）
 
 推荐输出指标：`max_abs_err`、`max_rel_err`、`mismatch_count`、`idx_diff_count`、`nan_count`。
 
@@ -325,6 +349,10 @@ cmake --build build -j 2
 
 ### 5.4 Python 测试
 
+Python 正确性测试可直接使用 NumPy/PyTorch、共享基准、golden 或内联预期值，无需复制一份
+`reference/reference.py`。通过 `bash build.sh --reference-test <prefix>` 可按默认 auto 策略运行；
+该策略只放宽文件组织方式，测试失败仍会阻塞。
+
 ```bash
 python -m pytest <op>/tests/test_<op>.py -q
 python -m compileall -q <op>
@@ -344,16 +372,23 @@ python -m compileall -q <parent>/common
 
 ### 5.6 性能测试
 
-性能数据必须包含：
+性能材料按贡献阶段提供，不设全仓统一的加速比门槛：
 
-- CPU baseline（单线程或多线程，注明线程数）
-- NPU kernel / event compute 时间
-- NPU end-to-end 时间
-- 是否计入 H2D/D2H
-- 输入规模说明
+- **新增功能或首次适配：**说明应用与工程价值，提供代表性输入规模的基本测量。暂缺测试环境时，明确写出未测项目与原因；可以提交功能贡献，但不能声称未验证的性能收益。
+- **性能优化：**在相同硬件、软件版本、输入、dtype 和计时口径下报告修改前后的实测对比。只优化某段 kernel 时可重点报告该段，并说明是否验证端到端影响；不强制为所有优化额外实现一套 CPU 性能基线。
+- **正式性能发布：**覆盖所声明的典型输入规模、计时口径和支持平台，提供可复现脚本与完整结果。不得将一个规模或一张卡上的结果泛化为未测范围的结论。
+
+1.5 倍加速、持平或某些规模较慢都可如实报告；是否有贡献价值结合功能覆盖、部署适配和工程收益判断，
+不以“至少 10 倍”等固定数字统一拦截。数值精度、正确性和实际测试失败的门禁保持原要求。
+
+凡提供性能数据，必须写清：
+
+- 所比较的基线与实现；使用 CPU 基线时注明线程数
+- 实际测量的 kernel / event、端到端等计时口径，以及 H2D/D2H 是否计入
+- 输入规模、dtype 和测试命令
 - 设备型号、CANN 版本、SOC_VERSION、重复次数
 
-推荐区分以下计时口径：
+以下计时口径按贡献目标选用，不要求每次提交都交齐；未测口径应注明，不能混用不同口径计算加速比：
 
 | 口径 | 说明 |
 |------|------|
@@ -393,9 +428,9 @@ python -m compileall -q <parent>/common
 - 一次明确的 bug fix
 - 一次明确的文档补充
 
-禁止在同一 PR 中混入：正式算子和探索性算子、性能不成立但"顺便提交"的目录、大规模无关格式化、build 产物 / `__pycache__` / `.pyc` / 临时日志、未经说明的公共接口破坏性变更。
+禁止在同一 PR 中混入：正式算子和探索性算子、与主题无关的目录、大规模无关格式化、build 产物 / `__pycache__` / `.pyc` / 临时日志、未经说明的公共接口破坏性变更。
 
-实验性方向满足以下条件后再进入正式 PR：功能正确、精度阈值明确且通过、有可复现性能数据、性能或工程价值说得清楚、交付件齐全。
+实验性方向满足以下条件后再进入正式 PR：功能正确、精度阈值明确且通过、性能材料符合第 5.6 节对应贡献阶段、性能或工程价值说得清楚、交付件齐全。
 
 ### 6.3 PR 描述模板
 
@@ -420,7 +455,7 @@ python -m compileall -q <parent>/common
 列出 Python 测试、CMake 构建、ACL smoke、benchmark 命令和结果。
 
 ## 性能结果
-机器、NPU 型号、CANN 版本、CPU baseline 线程数、输入规模、重复次数、计时口径、加速比、精度结果。
+先说明属于新增功能、性能优化还是正式性能发布，再按第 5.6 节列出适用的环境、规模、计时口径、实测结果与未测项目。使用 CPU baseline 时注明线程数。
 
 ## Checklist
 - [x] 我的代码遵循这个项目的代码风格
@@ -577,11 +612,11 @@ if (n_atoms <= 0 || n_atoms > 65535) {
 - [ ] PR 主题单一，没有混入探索性目录或无关改动
 - [ ] 目录结构符合仓库习惯（参见第 3 节）
 - [ ] `op_host/` 和 `op_kernel/` 均已提供
-- [ ] 已提供 CPU reference
+- [ ] 已提供独立正确性基准，并在 README 说明来源、位置与验证命令（不限定 `reference/`）
 - [ ] 已提供 Python correctness 测试
 - [ ] 已提供 ACL smoke 示例
-- [ ] 已提供 benchmark
-- [ ] 已提供 README、algorithm、api_reference、benchmark 文档
+- [ ] 已按第 5.6 节的贡献阶段提供性能材料，或明确写出缺少测试环境等未测原因
+- [ ] README 已覆盖算法、API、精度阈值和验证说明，或链接到相应文档（不要求拆成多份文件）
 - [ ] 所有源文件包含 CANN OSL v2.0 版权声明头
 - [ ] Host 代码遵循安全编码要求（64 位算术、分配检查、边界验证）
 - [ ] 已运行 `git diff --check`
@@ -589,7 +624,7 @@ if (n_atoms <= 0 || n_atoms > 65535) {
 - [ ] 已运行 CMake 构建或说明未运行原因
 - [ ] 已运行 NPU smoke / benchmark 或说明未运行原因
 - [ ] PR 描述列出测试命令和结果
-- [ ] 性能结果写清 CPU baseline、NPU 口径和输入规模
+- [ ] 如报告性能数据，已写清比较基线、实际计时口径、输入规模、dtype 和复现命令
 - [ ] commit author/committer 姓名、邮箱与 CLA 信息一致
 - [ ] PR 中没有 `build/`、`__pycache__/`、`*.pyc`、临时日志
 

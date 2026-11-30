@@ -15,12 +15,12 @@
   R2 算子目录名必须是小写下划线
   R3 每个算子必须有 README.md
   R4 每个算子必须有 tests/
-  R5 有 tests/ 的算子必须有 reference/（AGENTS.md 的交付契约）
+  R5 正确性基准由实际测试与评审验证，不强制固定 reference/ 目录
   R6 仓库不得跟踪构建产物
   R7 每个算子必须有 msopgen/*.json（算子包契约）
 
-已存在的缺口记录在 tests/ut/layout_exceptions.json。测试只允许缺口缩小，
-不允许新增：新算子若违反 R2–R7 会直接失败。
+已存在的缺口记录在本文件的 BASELINE。测试只允许缺口缩小，
+不允许新增：命名、README、tests、构建产物与算子原型的新增缺口会直接失败。
 """
 
 import re
@@ -45,16 +45,6 @@ BASELINE: dict[str, list[str]] = {
     "non_snake_case": [],
     "missing_readme": [],
     "missing_tests": [],
-    "tests_without_reference": [
-        "prediction/ProcessControl/TimeSeriesForecast/selective_scan_1d",
-        "prediction/ProcessControl/NonTemporalPrediction/csr_arma_stack_propagate_fused",
-        "prediction/ProcessControl/NonTemporalPrediction/csr_chebyshev_basis_k3_fused",
-        "prediction/ProcessControl/NonTemporalPrediction/csr_gcn2_residual_propagate_fused",
-        "prediction/ProcessControl/NonTemporalPrediction/csr_hypergraph_attention_two_stage_propagate_fused",
-        "prediction/ProcessControl/NonTemporalPrediction/csr_tagcn_basis_k3_fused",
-        "prediction/ProcessControl/NonTemporalPrediction/dimenet_triplet_angle_fused",
-        "prediction/ProcessControl/NonTemporalPrediction/dimenet_triplet_enumerate_fused",
-    ],
     "missing_msopgen": [
         "prediction/ProcessControl/TimeSeriesForecast/selective_scan_1d",
         "prediction/ProcessControl/NonTemporalPrediction/attentional_aggregation_fused",
@@ -127,7 +117,7 @@ def assert_no_new_gaps(rule: str, predicate) -> None:
     new_gaps = sorted(actual - allowed)
     assert not new_gaps, (
         f"{rule}: 新增契约缺口 {new_gaps}。"
-        f"请补齐交付件，而不是把它们加进 layout_exceptions.json。"
+        f"请补齐交付件，而不是把它们加进 BASELINE。"
     )
 
 
@@ -141,12 +131,6 @@ def gap_missing_readme(path: Path) -> bool:
 
 def gap_missing_tests(path: Path) -> bool:
     return not (path / "tests").is_dir()
-
-
-def gap_tests_without_reference(path: Path) -> bool:
-    if not (path / "tests").is_dir():
-        return False
-    return not (path / "reference").is_dir()
 
 
 def test_r1_at_least_one_operator() -> None:
@@ -169,10 +153,6 @@ def test_r3_readme() -> None:
 
 def test_r4_tests() -> None:
     assert_no_new_gaps("missing_tests", gap_missing_tests)
-
-
-def test_r5_reference() -> None:
-    assert_no_new_gaps("tests_without_reference", gap_tests_without_reference)
 
 
 def op_backend(path: Path) -> str:

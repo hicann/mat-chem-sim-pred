@@ -47,6 +47,7 @@ usage() {
   --python <operator>                     Python 算子 pytest
   --python-tests[=cpu|npu|all]            跑受影响的 Python 与 reference 测试
   --reference-test [前缀]                 跑 reference 测试
+  --reference=auto|required|off           基准布局预检策略（默认 auto，由 pytest 解析实际依赖）
   --ut=auto|required|off                  UT 策略
   --shard=i/N                             按算子列表分片
 
