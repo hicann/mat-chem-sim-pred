@@ -27,8 +27,6 @@ set(MATCHEM_OP_CATEGORIES
     "geometry"
     "time_series"
     # 兼容层（迁移期）：未迁移的算子仍在上游旧路径下，按旧根发现；迁完一族删一行
-    "simulation/AI4MD"
-    "simulation/AI4PDE"
     "prediction/ProcessControl/PIDModelFit"
     "prediction/ProcessControl/TimeSeriesForecast"
 )
@@ -47,7 +45,7 @@ set(MATCHEM_OP_CATEGORIES
 # 待 issue #6 逐条修复后从这里移除；本列表只影响构建，不影响目录结构与已有测试。
 set(MATCHEM_SKIP_OPERATORS
     # 上游以来一直未完成的算子
-    "simulation/AI4MD/Dissipative_particle_dynamics"
+    "md/dissipative_particle_dynamics"
     # CI 首次真编译暴露缺陷、修复前不参与构建（issue #6）；迁移前按上游旧路径挡住
     "graph/csr_appnp_propagate_fused"
     "graph/edgepool_sorted_rank_contract_fused"
@@ -70,16 +68,15 @@ set(MATCHEM_SKIP_OPERATORS
     "prediction/ProcessControl/TimeSeriesForecast/timesnet2d_period_fold_aggregate"
     "prediction/ProcessControl/TimeSeriesForecast/tirex_slstm_cell"
     "prediction/ProcessControl/TimeSeriesForecast/unicornn_scan_fused"
-    "simulation/AI4MD/Dissipative_particle_dynamics"
-    "simulation/AI4MD/GAFF2"
-    "simulation/AI4MD/Lennard_Jones"
-    "simulation/AI4MD/PME"
-    "simulation/AI4MD/SHAKE"
-    "simulation/AI4MD/deepmd_radial_env_descriptor_fused"
-    "simulation/AI4MD/velocity-verlet"
-    "simulation/AI4PDE/deeponet"
-    "simulation/AI4PDE/fno"
-    "simulation/AI4PDE/pinn"
+    "md/gaff2"
+    "md/lennard_jones"
+    "md/pme"
+    "md/shake"
+    "md/deepmd_radial_env_descriptor_fused"
+    "md/velocity_verlet"
+    "pde/deeponet"
+    "pde/fno"
+    "pde/pinn"
 )
 
 # Python 参考实现：无 CMakeLists.txt，通过 build.sh --python 运行 pytest

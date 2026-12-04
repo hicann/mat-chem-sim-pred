@@ -23,9 +23,9 @@ mat-chem-sim-pred 是基于华为 CANN（Ascend C）计算框架的化工行业�
 ```
 mat-chem-sim-pred/
 ├── simulation/                    # 科学计算方向
-│   ├── AI4MD/                     # 机器学习分子动力学（6 个算子）
-│   ├── AI4PDE/                     # AI for PDE（3 个算子 + 公共模块）
 │   └── MaterialPropertyPrediction/ # 材料性质预测（PyTorch 参考）
+├── md/                            # 分子动力学算子
+├── pde/                           # PDE 代理算子和公共模块
 ├── prediction/                     # 预测优化方向
 │   ├── SmallData/                  # 小数据预测优化（PyTorch 参考）
 │   └── ProcessControl/             # 工业过程控制
@@ -44,18 +44,18 @@ mat-chem-sim-pred/
 
 贡献新算子前，建议先阅读已有算子代码作为参考。
 
-**simulation/AI4MD — 机器学习分子动力学**（6 个，Ascend C 就绪）
+**md — 机器学习分子动力学**（6 个，Ascend C 就绪）
 
 | 算子目录 | 公开接口 | 功能 |
 |----------|----------|------|
-| `Lennard_Jones/` | LJ 力场 | Lennard-Jones 势能计算 |
-| `GAFF2/` | GAFF2 力场 | GAFF2 分子力场 |
-| `PME/` | PME 静电 | 粒子网格 Ewald 静电求和 |
-| `SHAKE/` | SHAKE 约束 | 键长约束算法 |
-| `velocity-verlet/` | Velocity Verlet 积分 | 分子动力学积分器 |
-| `Dissipative_particle_dynamics/` | DPD | 耗散粒子动力学 |
+| `lennard_jones/` | LJ 力场 | Lennard-Jones 势能计算 |
+| `gaff2/` | GAFF2 力场 | GAFF2 分子力场 |
+| `pme/` | PME 静电 | 粒子网格 Ewald 静电求和 |
+| `shake/` | SHAKE 约束 | 键长约束算法 |
+| `velocity_verlet/` | Velocity Verlet 积分 | 分子动力学积分器 |
+| `dissipative_particle_dynamics/` | DPD | 耗散粒子动力学 |
 
-**simulation/AI4PDE — AI for PDE**（3 个，Ascend C 就绪）
+**pde — AI for PDE**（3 个，Ascend C 就绪）
 
 | 算子目录 | 功能 |
 |----------|------|
@@ -188,8 +188,8 @@ git log --pretty=fuller
 
 新建算子使用小写加下划线命名。根据算子所属领域放入对应一级目录：
 
-- 科学计算方向 → `simulation/<子方向>/<算子名>/`
-- 预测优化方向 → `prediction/<子方向>/<算子名>/`
+- 分子动力学算子放入 `md/<算子名>/`，PDE 算子放入 `pde/<算子名>/`。
+- 其他科学计算算子与预测优化算子沿用各自算子族的目录。
 
 以下是可按算子规模裁剪的完整结构（参考 `template/operator_example.md`）；文档允许集中在 README：
 

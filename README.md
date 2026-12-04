@@ -14,21 +14,22 @@
 
 ```
 mat-chem-sim-pred/
-├── simulation/                              # 科学计算方向
-│   ├── MaterialPropertyPrediction/          # 材料性质预测与材料结构生成
-│   │   └── DAO/                             #   PyTorch 基础算子库
-│   ├── AI4MD/                               #   分子动力学基础计算（为 ML-MD 提供基础设施）
-│   │   ├── Lennard_Jones/                   #   LJ 力场算子 ✅
-│   │   ├── GAFF2/                           #   GAFF2 力场算子 ✅
-│   │   ├── PME/                             #   PME 静电算子 ✅
-│   │   ├── SHAKE/                           #   SHAKE 约束算子 ✅
-│   │   ├── velocity-verlet/                 #   Velocity Verlet 积分 ✅
-│   │   └── Dissipative_particle_dynamics/   #   DPD 耗散粒子动力学 ✅
-│   └── AI4PDE/                              # AI for PDE
-│       ├── pinn/                            #   PINN 算子 ✅
-│       ├── fno/                             #   FNO 算子 ✅
-│       ├── deeponet/                        #   DeepONet 算子 ✅
-│       └── pde_common/                      #   公共工具模块
+├── simulation/                              # 材料性质预测
+│   └── MaterialPropertyPrediction/          #   PyTorch 参考实现
+│       └── DAO/
+├── md/                                      # 分子动力学基础计算
+│   ├── lennard_jones/
+│   ├── gaff2/
+│   ├── pme/
+│   ├── shake/
+│   ├── velocity_verlet/
+│   ├── dissipative_particle_dynamics/
+│   └── deepmd_radial_env_descriptor_fused/
+├── pde/                                     # AI for PDE
+│   ├── pinn/
+│   ├── fno/
+│   ├── deeponet/
+│   └── pde_common/
 ├── prediction/                              # 预测优化方向
 │   ├── SmallData/                           # 小数据预测优化模型
 │   │   ├── kernels.py                       #   GP 核函数参考实现 🔧
@@ -79,18 +80,18 @@ mat-chem-sim-pred/
 
 ### 科学计算 — 分子动力学基础计算（AI4MD）
 
-> 当前 `simulation/AI4MD/` 已实现的 Ascend C 算子覆盖经典力场、静电求和、约束算法、时间积分和耗散粒子动力学等基础计算能力。
+> 当前 `md/` 已实现的 Ascend C 算子覆盖经典力场、静电求和、约束算法、时间积分和耗散粒子动力学等基础计算能力。
 >
 > 这些组件可作为机器学习分子动力学（ML-MD）的底层基础设施，但不等同于 DeepMD、SchNet、MACE、NequIP 或 ANI 等机器学习势模型推理算子。ML 势推理、在线描述符、D3/D4 色散校正及势能面在线拟合当前均处于规划阶段，详见 [roadmap.md](roadmap.md)。
 
 | 算子 | 说明 | 状态 |
 |------|------|------|
-| `Lennard_Jones` | Lennard-Jones 力场 | ✅ Ascend C |
-| `GAFF2` | GAFF2 力场 | ✅ Ascend C |
-| `PME` | PME 静电求和 | ✅ Ascend C |
-| `SHAKE` | SHAKE 约束算法 | ✅ Ascend C |
-| `velocity-verlet` | Velocity Verlet 积分器 | ✅ Ascend C |
-| `Dissipative_particle_dynamics` | DPD 耗散粒子动力学 | ✅ Ascend C |
+| `lennard_jones` | Lennard-Jones 力场 | ✅ Ascend C |
+| `gaff2` | GAFF2 力场 | ✅ Ascend C |
+| `pme` | PME 静电求和 | ✅ Ascend C |
+| `shake` | SHAKE 约束算法 | ✅ Ascend C |
+| `velocity_verlet` | Velocity Verlet 积分器 | ✅ Ascend C |
+| `dissipative_particle_dynamics` | DPD 耗散粒子动力学 | ✅ Ascend C |
 
 ### 科学计算 — AI for PDE（AI4PDE）
 
