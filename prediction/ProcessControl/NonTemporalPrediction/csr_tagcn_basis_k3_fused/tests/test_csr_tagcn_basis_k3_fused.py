@@ -5,9 +5,9 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from reference import csr_tagcn_basis_k3
 
 sys.path.insert(0, str(Path(__file__).parents[2]))
+from spectral_reference import csr_tagcn_basis_k3
 from spectral_test_helpers import (
     check_basis_invalid,
     check_basis_nonfinite,

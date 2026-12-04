@@ -6,9 +6,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from reference import csr_gcn2_residual_propagate
 
 sys.path.insert(0, str(Path(__file__).parents[2]))
+from spectral_reference import csr_gcn2_residual_propagate
 from spectral_test_helpers import check_residual_invalid
 
 

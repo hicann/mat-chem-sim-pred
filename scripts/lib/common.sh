@@ -1,4 +1,5 @@
 #!/bin/bash
+# ----------------------------------------------------------------------------
 # Copyright (c) 2026 Huawei Technologies Co., Ltd.
 # This program is free software, you can redistribute it and/or modify it under the terms and conditions of
 # CANN Open Software License Agreement Version 2.0 (the "License").
@@ -52,6 +53,36 @@ source_cann_env() {
     log_info "CANN env: ASCEND_HOME_PATH=${ASCEND_HOME_PATH:-<unset>} ccec=$(command -v ccec || echo -)"
 }
 
+# Use the CMake-selected toolkit for the Ascend C build and tests.
+source_detected_cann_env() {
+    local toolkit_root="$1" env_script="" compiler_bin compiler arch
+    if [ -f "$toolkit_root/set_env.sh" ]; then
+        env_script="$toolkit_root/set_env.sh"
+    elif [[ "$toolkit_root" == */latest ]] && [ -f "${toolkit_root%/latest}/set_env.sh" ]; then
+        env_script="${toolkit_root%/latest}/set_env.sh"
+    fi
+    if [ -n "$env_script" ]; then
+        # shellcheck disable=SC1090
+        source "$env_script" 2>/dev/null || true
+        log_info "CANN env: sourced ${env_script}"
+    fi
+
+    export ASCEND_CANN_PACKAGE_PATH="$toolkit_root" ASCEND_TOOLKIT_HOME="$toolkit_root"
+    # 内核处理步骤在构建时通过 PATH 查找 llvm-objdump 等配套工具。
+    arch="$(uname -m)"
+    for compiler_bin in "$toolkit_root/$arch-linux/ccec_compiler/bin" \
+        "$toolkit_root/compiler/ccec_compiler/bin" "$toolkit_root/ccec_compiler/bin" \
+        "$toolkit_root/tools/ccec_compiler/bin"; do
+        if [ -x "$compiler_bin/llvm-objdump" ]; then
+            export PATH="$compiler_bin:$PATH"
+            break
+        fi
+    done
+    compiler="$(command -v ccec || command -v bisheng || true)"
+    log_info "CANN env: toolkit=$toolkit_root compiler=${compiler:-<unset>}"
+}
+
+
 # 探测 GTest：CI 镜像未必预装，缺失时跳过 UT 而不是报错。
 gtest_available() {
     if command -v pkg-config >/dev/null 2>&1 && pkg-config --exists gtest 2>/dev/null; then
@@ -63,20 +94,4 @@ gtest_available() {
         fi
     fi
     return 1
-}
-
-# 汇总 reference 契约检查结果并返回退出码。
-# 与 build.sh 旧实现里的收尾逻辑等价，抽出来避免两处 15 行同构（CodeCheck 重复代码）。
-finish_reference_run() {
-    local rc="$1" ran="$2"
-    shift 2
-    if [ "$#" -gt 0 ]; then
-        echo "----------------------------------------------------------------"
-        echo "[REF-MISSING] $# operator(s) missing reference/:"
-        printf '  %s\n' "$@"
-    fi
-    if [ "$ran" = false ] && [ "$#" -eq 0 ]; then
-        echo "No operator files changed; reference tests are skipped."
-    fi
-    return "$rc"
 }

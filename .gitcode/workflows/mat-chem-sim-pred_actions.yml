@@ -18,8 +18,14 @@ concurrency:
     enable: true
     events: [mr_id]
 
-# 删除任何一个都可能导致评论 /compile 无法触发流水线，请勿单独删除。
+# PR 事件自动触发；评论 /compile 保留为手动重跑。
+# GitCode 的 PR 事件类型是 open / update / reopen（不是 opened / synchronize）。
+# pull_request 的 branches / branches-ignore 合计必须为 1..32 项：留空会让流水线
+# 解析失败（"列表长度超出限制"），因此显式给出 '**'（1 项，覆盖所有目标分支）。
 on:
+  pull_request:
+    types: [ open, update, reopen ]
+    branches: [ '**' ]
   pull_request_comment:
     types: [created]
     branches: [ '**' ]
@@ -32,10 +38,16 @@ env:
   org_name: ${{ vars.ORG_NAME }}
   repo_name: ${{ atomgit.event.repository.name }}
   MERGE_ID: ${{ atomgit.event.pull_request.number }}
+  # base_ref 是 PR 的目标分支（master）。不要用 ref_name：未合并 PR 的 ref_name
+  # 是 "<PR 号>/merge"，不是 master。
   TARGET_BRANCH: ${{ atomgit.base_ref }}
   SOURCE_BRANCH: ${{ atomgit.head_ref }}
   obs_path: "${{ vars.OBS_PATH }}/${{ env.MERGE_ID }}"
   online: ${{ vars.APPLY_LABEL }}
+  PYPTO_ENABLED: ${{ vars.PYPTO_ENABLED }}
+  # 缺 CANN 直接失败，不静默跳过（真正加载 set_env.sh 的逻辑在 scripts/lib/common.sh 的
+  # source_cann_env()，build.sh 每次启动都会调，所以 workflow 里不再重复写一遍）。
+  MATCHEM_REQUIRE_CANN: "1"
 
 stages:
   stage1:
@@ -52,6 +64,10 @@ stages:
               target_branch: ${{ env.TARGET_BRANCH }}
               comment: ${{ atomgit.event.comment.body }}
               allow-unsafe-pr-checkout: true
+          - name: show_output
+            run: |
+              echo "image x86: ${{ steps.revise_image.outputs.Compile_Ascend_X86 }}"
+              echo "image arm: ${{ steps.revise_image.outputs.Compile_Ascend_ARM }}"
         runs-on: ['self-hosted', 'arch=x64', 'spec=small']
         container:
           image: swr.cn-north-4.myhuaweicloud.com/ci_cann/ubuntu20.04.05_x86:k8s_v1.1006
@@ -66,8 +82,9 @@ stages:
     fail-fast: true
 
   stage2:
-    name: CodeCheck
+    name: Compile
     jobs:
+      # CodeCheck 与编译 job 同 stage 并行；编译通过后才进入 UT。
       JOB_codecheck:
         permissions:
           repository: read
@@ -112,25 +129,24 @@ stages:
         runs-on: ['self-hosted', 'arch=x64', 'spec=small']
         container:
           image: swr.cn-north-4.myhuaweicloud.com/ci_cann/${{ jobs.JOB_image.outputs.precommit }}
-    pre:
-      - type: auto
-    fail-fast: false
-
-  stage3:
-    name: ReferenceTest
-    jobs:
-      # Python 算子测试（build.sh 统一入口）
-      JOB_pytorch:
+      JOB_compile_1:
         permissions:
           repository: read
           id-token: write
-        name: PyTorch_Reference_Tests
+        name: Compile_1
         steps:
+          - name: Resolve_checkout_sha
+            identifier: resolve_sha
+            run: |
+              sha="${{ atomgit.event.pull_request.merge_commit_sha }}"
+              [ -n "$sha" ] || sha="${{ atomgit.event.pull_request.head.sha }}"
+              [ -n "$sha" ] || sha="${{ atomgit.sha }}"
+              echo "sha=$sha" >> "$ATOMGIT_OUTPUT"
           - name: Checkout_code
             identifier: process_checkout
             uses: checkout
             with:
-              ref: ${{ atomgit.event.pull_request.merge_commit_sha }}
+              ref: ${{ steps.resolve_sha.outputs.sha }}
               allow-unsafe-pr-checkout: true
           -
             name: oidc_auth
@@ -148,14 +164,108 @@ stages:
               bucket: "ascend-ci"
               key: "${{ env.obs_path }}/pr_filelist.txt"
               path: ${{ steps.process_checkout.outputs.path }}
-          - name: Run_GPR_tests
+          - name: Build
             run: |
               bash ${{ steps.process_checkout.outputs.path }}/build.sh \
-                --python prediction/SmallData \
-                -f pr_filelist.txt
-        runs-on: ['self-hosted', 'arch=x64', 'spec=small']
+                -f pr_filelist.txt --build-only --shard=1/2
+        runs-on: ['self-hosted', 'arch=arm64', 'spec=xlarge']
         container:
-          image: swr.cn-north-4.myhuaweicloud.com/ci_cann/ubuntu20.04.05_x86:k8s_v1.1006
+          image: swr.cn-north-4.myhuaweicloud.com/ci_cann/${{ jobs.JOB_image.outputs.Compile_Ascend_ARM }}
+      JOB_compile_2:
+        permissions:
+          repository: read
+          id-token: write
+        name: Compile_2
+        steps:
+          - name: Resolve_checkout_sha
+            identifier: resolve_sha
+            run: |
+              sha="${{ atomgit.event.pull_request.merge_commit_sha }}"
+              [ -n "$sha" ] || sha="${{ atomgit.event.pull_request.head.sha }}"
+              [ -n "$sha" ] || sha="${{ atomgit.sha }}"
+              echo "sha=$sha" >> "$ATOMGIT_OUTPUT"
+          - name: Checkout_code
+            identifier: process_checkout
+            uses: checkout
+            with:
+              ref: ${{ steps.resolve_sha.outputs.sha }}
+              allow-unsafe-pr-checkout: true
+          -
+            name: oidc_auth
+            uses: huaweicloud-oidc-auth
+            with:
+              audience: ${{ secrets.audience }}
+              agency_urn: ${{ secrets.agency_urn }}
+              provider_urn: ${{ secrets.provider_urn }}
+              region: cn-north-4
+              duration: 3600
+          - name: Download_pr_filelist
+            uses: obs-download
+            with:
+              endpoint: "https://obs.cn-north-4.myhuaweicloud.com"
+              bucket: "ascend-ci"
+              key: "${{ env.obs_path }}/pr_filelist.txt"
+              path: ${{ steps.process_checkout.outputs.path }}
+          - name: Build
+            run: |
+              bash ${{ steps.process_checkout.outputs.path }}/build.sh \
+                -f pr_filelist.txt --build-only --shard=2/2
+        runs-on: ['self-hosted', 'arch=arm64', 'spec=xlarge']
+        container:
+          image: swr.cn-north-4.myhuaweicloud.com/ci_cann/${{ jobs.JOB_image.outputs.Compile_Ascend_ARM }}
+      JOB_compile_pypto:
+        permissions:
+          repository: read
+          id-token: write
+        name: Compile_PyPTO
+        if: env.PYPTO_ENABLED == 'true'
+        steps:
+          - name: Resolve_checkout_sha
+            identifier: resolve_sha
+            run: |
+              sha="${{ atomgit.event.pull_request.merge_commit_sha }}"
+              [ -n "$sha" ] || sha="${{ atomgit.event.pull_request.head.sha }}"
+              [ -n "$sha" ] || sha="${{ atomgit.sha }}"
+              echo "sha=$sha" >> "$ATOMGIT_OUTPUT"
+          - name: Checkout_code
+            identifier: process_checkout
+            uses: checkout
+            with:
+              ref: ${{ steps.resolve_sha.outputs.sha }}
+              allow-unsafe-pr-checkout: true
+          -
+            name: oidc_auth
+            uses: huaweicloud-oidc-auth
+            with:
+              audience: ${{ secrets.audience }}
+              agency_urn: ${{ secrets.agency_urn }}
+              provider_urn: ${{ secrets.provider_urn }}
+              region: cn-north-4
+              duration: 3600
+          - name: Download_pr_filelist
+            uses: obs-download
+            with:
+              endpoint: "https://obs.cn-north-4.myhuaweicloud.com"
+              bucket: "ascend-ci"
+              key: "${{ env.obs_path }}/pr_filelist.txt"
+              path: ${{ steps.process_checkout.outputs.path }}
+          - name: Check_pypto
+            run: |
+              python3 -c "import pypto; print('pypto', pypto.__version__)"
+          - name: Build
+            run: |
+              bash ${{ steps.process_checkout.outputs.path }}/build.sh \
+                -f pr_filelist.txt --backend=pypto --build-only
+        runs-on: ['self-hosted', 'arch=arm64', 'spec=xlarge']
+        container:
+          image: ${{ vars.PYPTO_IMAGE || format('swr.cn-north-4.myhuaweicloud.com/ci_cann/{0}', jobs.JOB_image.outputs.Compile_Ascend_ARM) }}
+    pre:
+      - type: auto
+    fail-fast: false
+
+  stage_reference:
+    name: ReferenceTest
+    jobs:
       JOB_prediction_reference:
         permissions:
           repository: read
@@ -191,10 +301,8 @@ stages:
               bash ${{ steps.process_checkout.outputs.path }}/test_reference_policy.sh
           - name: Run_reference_tests
             run: |
-              bash ${{ steps.process_checkout.outputs.path }}/build.sh \
-                --reference-test prediction/ProcessControl/ --reference=auto \
-                -f pr_filelist.txt \
-                --common-dirs="prediction/ProcessControl/PIDModelFit/common/ prediction/ProcessControl/TimeSeriesForecast/common/ prediction/ProcessControl/NonTemporalPrediction/"
+              MATCHEM_REQUIRE_CANN=0 bash ${{ steps.process_checkout.outputs.path }}/build.sh \
+                --reference-test --reference=auto -f pr_filelist.txt
         runs-on: ['self-hosted', 'arch=x64', 'spec=small']
         container:
           image: swr.cn-north-4.myhuaweicloud.com/ci_cann/ubuntu20.04.05_x86:k8s_v1.1006
@@ -202,21 +310,29 @@ stages:
       - type: auto
     fail-fast: true
 
-  stage4:
-    name: AscendCBuildTest
+  stage3:
+    name: UT
     jobs:
-      # ARM 算子编译测试（build.sh 统一入口）
-      JOB_ai4md:
+      # UT 只做测试：ARM 编译 + ctest。shard 只表示并发度，不表示族。
+      # --ut=auto：镜像有 GTest 才真正跑 ctest；镜像补齐 GTest 后改成 required。
+      JOB_ut_1:
         permissions:
           repository: read
           id-token: write
-        name: AI4MD_Build_and_Test
+        name: UT_Build_and_Test_1
         steps:
+          - name: Resolve_checkout_sha
+            identifier: resolve_sha
+            run: |
+              sha="${{ atomgit.event.pull_request.merge_commit_sha }}"
+              [ -n "$sha" ] || sha="${{ atomgit.event.pull_request.head.sha }}"
+              [ -n "$sha" ] || sha="${{ atomgit.sha }}"
+              echo "sha=$sha" >> "$ATOMGIT_OUTPUT"
           - name: Checkout_code
             identifier: process_checkout
             uses: checkout
             with:
-              ref: ${{ atomgit.event.pull_request.merge_commit_sha }}
+              ref: ${{ steps.resolve_sha.outputs.sha }}
               allow-unsafe-pr-checkout: true
           -
             name: oidc_auth
@@ -237,22 +353,28 @@ stages:
           - name: Build_and_Test
             run: |
               bash ${{ steps.process_checkout.outputs.path }}/build.sh \
-                -f pr_filelist.txt --test \
-                --scope=simulation/AI4MD/
+                -f pr_filelist.txt --test --shard=1/2 --ut=auto
         runs-on: ['self-hosted', 'arch=arm64', 'spec=xlarge']
         container:
           image: swr.cn-north-4.myhuaweicloud.com/ci_cann/${{ jobs.JOB_image.outputs.Compile_Ascend_ARM }}
-      JOB_ai4pde:
+      JOB_ut_2:
         permissions:
           repository: read
           id-token: write
-        name: AI4PDE_Build_and_Test
+        name: UT_Build_and_Test_2
         steps:
+          - name: Resolve_checkout_sha
+            identifier: resolve_sha
+            run: |
+              sha="${{ atomgit.event.pull_request.merge_commit_sha }}"
+              [ -n "$sha" ] || sha="${{ atomgit.event.pull_request.head.sha }}"
+              [ -n "$sha" ] || sha="${{ atomgit.sha }}"
+              echo "sha=$sha" >> "$ATOMGIT_OUTPUT"
           - name: Checkout_code
             identifier: process_checkout
             uses: checkout
             with:
-              ref: ${{ atomgit.event.pull_request.merge_commit_sha }}
+              ref: ${{ steps.resolve_sha.outputs.sha }}
               allow-unsafe-pr-checkout: true
           -
             name: oidc_auth
@@ -273,23 +395,29 @@ stages:
           - name: Build_and_Test
             run: |
               bash ${{ steps.process_checkout.outputs.path }}/build.sh \
-                -f pr_filelist.txt --test \
-                --scope=simulation/AI4PDE/ \
-                --common-dirs="simulation/AI4PDE/pde_common/"
+                -f pr_filelist.txt --test --shard=2/2 --ut=auto
         runs-on: ['self-hosted', 'arch=arm64', 'spec=xlarge']
         container:
           image: swr.cn-north-4.myhuaweicloud.com/ci_cann/${{ jobs.JOB_image.outputs.Compile_Ascend_ARM }}
-      JOB_prediction:
+      JOB_ut_pypto:
         permissions:
           repository: read
           id-token: write
-        name: Prediction_Build_and_Test
+        name: UT_PyPTO
+        if: env.PYPTO_ENABLED == 'true'
         steps:
+          - name: Resolve_checkout_sha
+            identifier: resolve_sha
+            run: |
+              sha="${{ atomgit.event.pull_request.merge_commit_sha }}"
+              [ -n "$sha" ] || sha="${{ atomgit.event.pull_request.head.sha }}"
+              [ -n "$sha" ] || sha="${{ atomgit.sha }}"
+              echo "sha=$sha" >> "$ATOMGIT_OUTPUT"
           - name: Checkout_code
             identifier: process_checkout
             uses: checkout
             with:
-              ref: ${{ atomgit.event.pull_request.merge_commit_sha }}
+              ref: ${{ steps.resolve_sha.outputs.sha }}
               allow-unsafe-pr-checkout: true
           -
             name: oidc_auth
@@ -307,51 +435,16 @@ stages:
               bucket: "ascend-ci"
               key: "${{ env.obs_path }}/pr_filelist.txt"
               path: ${{ steps.process_checkout.outputs.path }}
-          - name: Build_and_Test
+          - name: Check_pypto
+            run: |
+              python3 -c "import pypto; print('pypto', pypto.__version__)"
+          - name: Build
             run: |
               bash ${{ steps.process_checkout.outputs.path }}/build.sh \
-                -f pr_filelist.txt --test \
-                --scope=prediction/ProcessControl/ \
-                --common-dirs="prediction/ProcessControl/PIDModelFit/common/ prediction/ProcessControl/TimeSeriesForecast/common/ prediction/ProcessControl/NonTemporalPrediction/"
+                -f pr_filelist.txt --backend=pypto --test
         runs-on: ['self-hosted', 'arch=arm64', 'spec=xlarge']
         container:
-          image: swr.cn-north-4.myhuaweicloud.com/ci_cann/${{ jobs.JOB_image.outputs.Compile_Ascend_ARM }}
-      JOB_dao:
-        permissions:
-          repository: read
-          id-token: write
-        name: Material_Property_DAO
-        steps:
-          - name: Checkout_code
-            identifier: process_checkout
-            uses: checkout
-            with:
-              ref: ${{ atomgit.event.pull_request.merge_commit_sha }}
-              allow-unsafe-pr-checkout: true
-          -
-            name: oidc_auth
-            uses: huaweicloud-oidc-auth
-            with:
-              audience: ${{ secrets.audience }}
-              agency_urn: ${{ secrets.agency_urn }}
-              provider_urn: ${{ secrets.provider_urn }}
-              region: cn-north-4
-              duration: 3600
-          - name: Download_pr_filelist
-            uses: obs-download
-            with:
-              endpoint: "https://obs.cn-north-4.myhuaweicloud.com"
-              bucket: "ascend-ci"
-              key: "${{ env.obs_path }}/pr_filelist.txt"
-              path: ${{ steps.process_checkout.outputs.path }}
-          - name: Check_NPU_and_run_DAO_tests
-            run: |
-              bash ${{ steps.process_checkout.outputs.path }}/build.sh \
-                --python simulation/MaterialPropertyPrediction/DAO \
-                -f pr_filelist.txt
-        runs-on: ['self-hosted', 'arch=arm64', 'spec=xlarge']
-        container:
-          image: swr.cn-north-4.myhuaweicloud.com/ci_cann/${{ jobs.JOB_image.outputs.Compile_Ascend_ARM }}
+          image: ${{ vars.PYPTO_IMAGE || format('swr.cn-north-4.myhuaweicloud.com/ci_cann/{0}', jobs.JOB_image.outputs.Compile_Ascend_ARM) }}
     pre:
       - type: auto
     fail-fast: false

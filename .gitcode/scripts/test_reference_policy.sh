@@ -23,4 +23,4 @@ if ! python3 -c "import pytest, yaml" >/dev/null 2>&1; then
 fi
 
 python3 -c "import pytest, yaml"
-python3 -m pytest tests/ut/test_reference_modes.py tests/ut/test_style_policy.py -q
+python3 -m pytest tests/ut/test_reference_modes.py tests/ut/test_style_policy.py tests/ut/test_cann_toolkit_discovery.py -q

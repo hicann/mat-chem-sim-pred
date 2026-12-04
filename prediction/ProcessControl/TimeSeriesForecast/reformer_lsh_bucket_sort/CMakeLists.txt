@@ -13,30 +13,33 @@ project(reformer_lsh_bucket_sort LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-if(NOT DEFINED ENV{ASCEND_CANN_PACKAGE_PATH})
-    if(DEFINED ENV{ASCEND_TOOLKIT_HOME})
-        set(ASCEND_CANN_PACKAGE_PATH $ENV{ASCEND_TOOLKIT_HOME})
+# The repository entry point supplies the toolchain for aggregated builds.
+if(NOT ASCENDC_CMAKE_LOADED)
+    if(NOT DEFINED ENV{ASCEND_CANN_PACKAGE_PATH})
+        if(DEFINED ENV{ASCEND_TOOLKIT_HOME})
+            set(ASCEND_CANN_PACKAGE_PATH $ENV{ASCEND_TOOLKIT_HOME})
+        else()
+            set(ASCEND_CANN_PACKAGE_PATH "/usr/local/Ascend/ascend-toolkit/latest")
+        endif()
     else()
-        set(ASCEND_CANN_PACKAGE_PATH "/usr/local/Ascend/ascend-toolkit/latest")
+        set(ASCEND_CANN_PACKAGE_PATH $ENV{ASCEND_CANN_PACKAGE_PATH})
     endif()
-else()
-    set(ASCEND_CANN_PACKAGE_PATH $ENV{ASCEND_CANN_PACKAGE_PATH})
-endif()
-set(SOC_VERSION "Ascend910B1" CACHE STRING "SOC version")
+    set(SOC_VERSION "Ascend910B1" CACHE STRING "SOC version")
 
-foreach(candidate
-    "${ASCEND_CANN_PACKAGE_PATH}/tikcpp/ascendc_kernel_cmake"
-    "${ASCEND_CANN_PACKAGE_PATH}/x86_64-linux/tikcpp/ascendc_kernel_cmake"
-    "${ASCEND_CANN_PACKAGE_PATH}/aarch64-linux/tikcpp/ascendc_kernel_cmake")
-    if(EXISTS "${candidate}")
-        set(ASCENDC_CMAKE_PATH "${candidate}")
-        break()
+    foreach(candidate
+        "${ASCEND_CANN_PACKAGE_PATH}/tikcpp/ascendc_kernel_cmake"
+        "${ASCEND_CANN_PACKAGE_PATH}/x86_64-linux/tikcpp/ascendc_kernel_cmake"
+        "${ASCEND_CANN_PACKAGE_PATH}/aarch64-linux/tikcpp/ascendc_kernel_cmake")
+        if(EXISTS "${candidate}")
+            set(ASCENDC_CMAKE_PATH "${candidate}")
+            break()
+        endif()
+    endforeach()
+    if(NOT ASCENDC_CMAKE_PATH)
+        message(FATAL_ERROR "Cannot find ascendc_kernel_cmake")
     endif()
-endforeach()
-if(NOT ASCENDC_CMAKE_PATH)
-    message(FATAL_ERROR "Cannot find ascendc_kernel_cmake")
+    include(${ASCENDC_CMAKE_PATH}/ascendc.cmake)
 endif()
-include(${ASCENDC_CMAKE_PATH}/ascendc.cmake)
 
 ascendc_library(reformer_lsh_bucket_sort_kernel_lib SHARED op_kernel/reformer_lsh_bucket_sort_kernel.cpp)
 ascendc_include_directories(reformer_lsh_bucket_sort_kernel_lib PRIVATE

@@ -1,11 +1,15 @@
 # Copyright (c) 2026 Huawei Technologies Co., Ltd.
 # Licensed under the CANN Open Software License Agreement Version 2.0.
 
+import sys
+from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
 import pytest
-from reference import csr_arma_stack_propagate
+
+sys.path.insert(0, str(Path(__file__).parents[2]))
+from spectral_reference import csr_arma_stack_propagate
 
 
 class ArmaInputs(NamedTuple):

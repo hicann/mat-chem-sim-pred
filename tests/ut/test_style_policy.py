@@ -87,7 +87,9 @@ def test_style_job_is_advisory(workflow):
 def test_codecheck_and_prediction_reference_are_blocking(workflow):
     jobs = workflow["stages"]["stage2"]["jobs"]
     assert not jobs["JOB_codecheck"].get("continue-on-error", False)
-    reference = workflow["stages"]["stage3"]["jobs"]["JOB_prediction_reference"]
+    reference = workflow["stages"]["stage_reference"]["jobs"][
+        "JOB_prediction_reference"
+    ]
     assert not reference.get("continue-on-error", False)
     assert any(
         step.get("uses") == "obs-download"

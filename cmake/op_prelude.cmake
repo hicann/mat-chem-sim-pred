@@ -1,3 +1,4 @@
+# ----------------------------------------------------------------------------
 # Copyright (c) 2026 Huawei Technologies Co., Ltd.
 # This program is free software, you can redistribute it and/or modify it under the terms and conditions of
 # CANN Open Software License Agreement Version 2.0 (the "License").
@@ -75,6 +76,8 @@ endif()
 # 2) 常见安装根兜底（本机 /usr/local/Ascend、CI 镜像 /home/<user>/Ascend、/opt/Ascend）
 if(NOT ASCENDC_CMAKE_PATH)
     set(_matchem_cann_roots
+        "$ENV{ASCEND_CANN_PACKAGE_PATH}"
+        "$ENV{ASCEND_TOOLKIT_HOME}"
         "/usr/local/Ascend/ascend-toolkit/latest"
         "/usr/local/Ascend/ascend-toolkit"
         "/opt/Ascend/ascend-toolkit/latest"
@@ -99,6 +102,7 @@ if(NOT ASCENDC_CMAKE_PATH)
             "${_root}/aarch64-linux/tikcpp/ascendc_kernel_cmake")
             if(EXISTS "${_candidate}/ascendc.cmake")
                 set(ASCENDC_CMAKE_PATH "${_candidate}")
+                set(ASCEND_CANN_PACKAGE_PATH "${_root}")
                 break()
             endif()
         endforeach()
@@ -118,18 +122,15 @@ if(NOT ASCENDC_CMAKE_PATH)
         if(_ascendc_hits)
             list(GET _ascendc_hits 0 _first_ascendc_cmake)
             get_filename_component(ASCENDC_CMAKE_PATH "${_first_ascendc_cmake}" DIRECTORY)
+            get_filename_component(_toolkit_root "${ASCENDC_CMAKE_PATH}/../.." ABSOLUTE)
+            get_filename_component(_layout "${_toolkit_root}" NAME)
+            if(_layout MATCHES "^(compiler|aarch64-linux|x86_64-linux)$")
+                get_filename_component(_toolkit_root "${_toolkit_root}" DIRECTORY)
+            endif()
+            set(ASCEND_CANN_PACKAGE_PATH "${_toolkit_root}")
             break()
         endif()
     endforeach()
-endif()
-
-# 从 ascendc.cmake 位置反推 toolkit 根（<cann>/<arch>-linux/tikcpp/ascendc_kernel_cmake），
-# 供算子里的 include 路径使用。
-if(ASCENDC_CMAKE_PATH AND (NOT DEFINED ASCEND_CANN_PACKAGE_PATH OR NOT ASCEND_CANN_PACKAGE_PATH))
-    get_filename_component(_p1 "${ASCENDC_CMAKE_PATH}" DIRECTORY)   # tikcpp
-    get_filename_component(_p2 "${_p1}" DIRECTORY)                 # <arch>-linux
-    get_filename_component(_p3 "${_p2}" DIRECTORY)                 # <cann>
-    set(ASCEND_CANN_PACKAGE_PATH "${_p3}")
 endif()
 
 if(NOT ASCENDC_CMAKE_PATH)
@@ -146,10 +147,12 @@ if(NOT ASCENDC_CMAKE_PATH)
         "真机编译请 source <CANN>/set_env.sh 或 export ASCEND_TOOLKIT_HOME=<CANN>；"
         "需要缺 CANN 即失败时设 MATCHEM_REQUIRE_CANN=1。")
     set(MATCHEM_CANN_AVAILABLE FALSE CACHE BOOL "CANN toolchain available" FORCE)
+    unset(MATCHEM_CANN_TOOLKIT_ROOT CACHE)
     return()
 endif()
 
 set(MATCHEM_CANN_AVAILABLE TRUE CACHE BOOL "CANN toolchain available" FORCE)
+set(MATCHEM_CANN_TOOLKIT_ROOT "${ASCEND_CANN_PACKAGE_PATH}" CACHE INTERNAL "Detected CANN toolkit root")
 
 message(STATUS "[matchem] CANN: ${ASCEND_CANN_PACKAGE_PATH}")
 message(STATUS "[matchem] ascendc.cmake: ${ASCENDC_CMAKE_PATH}/ascendc.cmake")

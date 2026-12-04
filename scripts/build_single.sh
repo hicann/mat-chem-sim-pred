@@ -1,4 +1,5 @@
 #!/bin/bash
+# ----------------------------------------------------------------------------
 # Copyright (c) 2026 Huawei Technologies Co., Ltd.
 # This program is free software, you can redistribute it and/or modify it under the terms and conditions of
 # CANN Open Software License Agreement Version 2.0 (the "License").
@@ -34,7 +35,7 @@ build_single_pypto() {
     return 0
 }
 
-build_single() {
+build_single() (
     local op="$1" want_tests=false
     if [ "$(op_backend "$op")" != ascendc ]; then
         build_single_pypto "$op"
@@ -80,6 +81,10 @@ build_single() {
         return 0
     fi
 
+    local toolkit_root
+    toolkit_root="$(sed -n 's/^MATCHEM_CANN_TOOLKIT_ROOT:INTERNAL=//p' "$build_dir/CMakeCache.txt")"
+    [ -z "$toolkit_root" ] || source_detected_cann_env "$toolkit_root"
+
     cmake --build "$build_dir" -j "$JOBS" \
         || { echo "[FAIL] $op — compile failed"; return 1; }
 
@@ -91,7 +96,7 @@ build_single() {
     fi
     echo "[ OK ] $op"
     return 0
-}
+)
 
 clean_single() {
     local op="$1"

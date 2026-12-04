@@ -1,4 +1,5 @@
 #!/bin/bash
+# ----------------------------------------------------------------------------
 # Copyright (c) 2026 Huawei Technologies Co., Ltd.
 # This program is free software, you can redistribute it and/or modify it under the terms and conditions of
 # CANN Open Software License Agreement Version 2.0 (the "License").
@@ -8,28 +9,14 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------
 # 参考实现测试：遍历算子的 tests/ 目录运行 pytest。
-# 默认 auto：测试可使用等价 golden 或内联预期值，不强制 reference/ 目录。
-# required 显式保留旧目录契约；所有模式都运行选中的 pytest 测试。
+# 默认 auto：测试按实际依赖运行，required 显式保留旧目录契约。
 
 reference_required_for_op() {
+    local op="$1"
     case "$REFERENCE_MODE" in
         required) return 0 ;;
         auto|off) return 1 ;;
     esac
-}
-
-# reference 测试的"共享目录是否有变更"判定。
-# 只认调用方传入的 --common-dirs：编译侧的 GLOBAL_BUILD_PATHS（顶层 CMakeLists / cmake/）
-# 语义不适用于 reference 测试——否则任何触及 cmake/ 的 PR 都会全量跑一遍，
-# 把上游缺 reference 的算子全暴露成失败（与旧实现行为不一致）。
-reference_common_changed() {
-    local filelist="$1" dirs="$2" cdir
-    [ -f "$filelist" ] || return 1
-    [ -n "$dirs" ] || return 1
-    for cdir in $dirs; do
-        grep -q "^${cdir%/}/" "$filelist" 2>/dev/null && return 0
-    done
-    return 1
 }
 
 run_reference_tests() {
@@ -38,7 +25,7 @@ run_reference_tests() {
     local -a missing_ref=()
 
     local common_changed=false
-    if reference_common_changed "$filelist" "$common_dirs_str"; then
+    if common_dirs_changed "$filelist" "$common_dirs_str"; then
         common_changed=true
     fi
 
@@ -65,8 +52,8 @@ PY
         if [ "$common_changed" = false ] && [ -n "$filelist" ] && [ -f "$filelist" ]; then
             grep -q "^${op}/" "$filelist" 2>/dev/null || continue
         fi
-        # 只有 required 校验旧布局；auto 由 pytest 解析实际 import，避免名称文本匹配误拦截。
-        if reference_required_for_op; then
+        # 只有 required 校验旧布局；auto 由 pytest 解析实际 import。
+        if reference_required_for_op "$op"; then
             if [ ! -f "$op/reference/reference.py" ] && [ ! -f "$op/reference/__init__.py" ]; then
                 echo "[REF-MISSING] $op — tests/ 存在但缺少 reference/reference.py"
                 missing_ref+=("$op")
@@ -83,5 +70,14 @@ PY
         fi
     done
 
-    finish_reference_run "$overall_rc" "$ran_test" "${missing_ref[@]}"
+    if [ ${#missing_ref[@]} -gt 0 ]; then
+        echo "----------------------------------------------------------------"
+        echo "[REF-MISSING] ${#missing_ref[@]} operator(s) missing reference/:"
+        printf '  %s\n' "${missing_ref[@]}"
+    fi
+
+    if [ "$ran_test" = false ] && [ ${#missing_ref[@]} -eq 0 ]; then
+        echo "No operator files changed; reference tests are skipped."
+    fi
+    return $overall_rc
 }

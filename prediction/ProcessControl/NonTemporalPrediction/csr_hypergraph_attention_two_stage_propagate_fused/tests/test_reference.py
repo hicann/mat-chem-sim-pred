@@ -45,3 +45,18 @@ def test_dispatch_guard_rejects_mapping_and_training():
     values = list(inputs())
     values[5] = np.array([0, 1, 2, 4], np.int32)
     assert not is_supported(*values)
+
+
+def test_single_edge_matches_closed_form():
+    result = reference(
+        np.array([0, 2], np.int32),
+        np.array([0, 1], np.int32),
+        np.array([2.0], np.float32),
+        np.array([0, 1, 2], np.int32),
+        np.array([0, 0], np.int32),
+        np.array([0, 1], np.int32),
+        np.array([4.0, 1.0], np.float32),
+        np.array([[[2.0]], [[6.0]]], np.float32),
+        np.log(np.array([[1.0], [3.0]], np.float32)),
+    )
+    np.testing.assert_allclose(result.ravel(), [10.0, 7.5], rtol=1e-6)
