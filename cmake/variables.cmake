@@ -18,9 +18,7 @@
 
 # 算子族根目录（相对仓库根）
 #
-# 只列出"目录已经是新布局"或"旧根仍参与构建"的目录。尚未迁移的族不在这里：
-# prediction/ProcessControl/PIDModelFit（12 个算子）迁移会把整族既有的静态检查
-# 债务当成新文件送进社区 CodeCheck，因此随该族的去重重构单独提交，不并入本 PR。
+# 已迁移的族使用新根，尚未迁移的族保留旧根参与构建。
 set(MATCHEM_OP_CATEGORIES
     # 新布局：一级能力族（新算子按族落位，无需改本文件以外的任何构建脚本）
     "md"
@@ -31,6 +29,7 @@ set(MATCHEM_OP_CATEGORIES
     # 兼容层（迁移期）：未迁移的算子仍在上游旧路径下，按旧根发现；迁完一族删一行
     "simulation/AI4MD"
     "simulation/AI4PDE"
+    "prediction/ProcessControl/PIDModelFit"
     "prediction/ProcessControl/TimeSeriesForecast"
     "prediction/ProcessControl/NonTemporalPrediction"
 )
@@ -86,13 +85,12 @@ set(MATCHEM_SKIP_OPERATORS
 
 # Python 参考实现：无 CMakeLists.txt，通过 build.sh --python 运行 pytest
 set(MATCHEM_PYTHON_OPERATORS
-    "experimental/DAO"
-    "experimental/SmallData"
+    "simulation/MaterialPropertyPrediction/DAO"
+    "prediction/SmallData"
 )
 
 # 其中必须跑在 NPU 上的 Python 算子（CI 在 ARM/NPU job 里执行）。
-# 暂不纳入 CI：DAO 依赖 pypto/CANN 版本匹配，先在 experimental 里保留，
-# 需要时把 "experimental/DAO" 加回本列表并恢复 JOB_npu。
+# DAO 依赖匹配的 PyPTO/CANN 环境，暂不纳入 NPU CI。
 set(MATCHEM_NPU_PYTHON_OPERATORS
 )
 
