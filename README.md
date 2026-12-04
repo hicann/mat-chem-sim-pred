@@ -35,8 +35,9 @@ mat-chem-sim-pred/
 │   │   └── gpr.py                           #   GP 回归 + BO 参考实现 🔧
 │   └── ProcessControl/                      # 工业过程控制与预测
 │       ├── PIDModelFit/                     #   PID 整定全流程算子（12 个）✅
-│       ├── TimeSeriesForecast/              #   时序预测模型算子（13 个）✅
-│       └── NonTemporalPrediction/           #   图学习、点云与分子图几何算子（26 个）✅
+│       └── TimeSeriesForecast/              #   时序预测模型算子（13 个）✅
+├── graph/                                   # 图学习算子（20 个）
+├── geometry/                                # 点云和分子几何算子（6 个）
 ├── template/                                # 贡献模板
 │   ├── algorithm.md                         #   算法说明模板
 │   ├── references.md                        #   参考文献模板
@@ -142,7 +143,7 @@ mat-chem-sim-pred/
 
 > TimeSeriesForecast 提供 `docs/`（文档与 TorchAir 性能报告）和 `deliverables/`（评审与交付材料）两个支撑目录。
 
-### 预测优化 — 非时序预测模型（NonTemporalPrediction）
+### 预测优化 — 非时序预测模型（graph/、geometry/）
 
 26 个算子覆盖图学习、点云和三维几何、分子图几何三个方向，将 PyTorch Geometric 及点云网络参考实现中的稀疏图传播、注意力聚合、邻域查询或分子图多体几何计算下沉为单个 NPU kernel：
 
@@ -175,7 +176,7 @@ mat-chem-sim-pred/
 | | `dimenet_triplet_angle_fused` | DimeNet / DimeNet++ | 三元组角度 `atan2` 几何计算 | ✅ Ascend C |
 | | `gemnet_quadruplet_geometry_fused` | GemNet | 官方 GemNet 四元组几何（角度与投影扭转角） | ✅ Ascend C |
 
-> NonTemporalPrediction 目录暂无汇总 README；各算子目录下均含独立 `README.md`/`docs/`/`tests/`。
+> 参见 [图学习](graph/README.md)与[点云和分子几何](geometry/README.md)族说明。
 
 ## 贡献模板
 

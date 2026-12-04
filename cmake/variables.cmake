@@ -31,7 +31,6 @@ set(MATCHEM_OP_CATEGORIES
     "simulation/AI4PDE"
     "prediction/ProcessControl/PIDModelFit"
     "prediction/ProcessControl/TimeSeriesForecast"
-    "prediction/ProcessControl/NonTemporalPrediction"
 )
 
 # 暂不纳入构建的算子（实现未完成，补齐后从此处移除）
@@ -50,9 +49,9 @@ set(MATCHEM_SKIP_OPERATORS
     # 上游以来一直未完成的算子
     "simulation/AI4MD/Dissipative_particle_dynamics"
     # CI 首次真编译暴露缺陷、修复前不参与构建（issue #6）；迁移前按上游旧路径挡住
-    "prediction/ProcessControl/NonTemporalPrediction/csr_appnp_propagate_fused"
-    "prediction/ProcessControl/NonTemporalPrediction/edgepool_sorted_rank_contract_fused"
-    "prediction/ProcessControl/NonTemporalPrediction/gemnet_quadruplet_geometry_fused"
+    "graph/csr_appnp_propagate_fused"
+    "graph/edgepool_sorted_rank_contract_fused"
+    "geometry/gemnet_quadruplet_geometry_fused"
     "prediction/ProcessControl/TimeSeriesForecast/anomaly_association_discrepancy_kl_fused"
     "prediction/ProcessControl/TimeSeriesForecast/autocorr_fused_aggregate"
     "prediction/ProcessControl/TimeSeriesForecast/autoformer_inference_aggregate_fused"

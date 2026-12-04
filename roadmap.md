@@ -28,13 +28,13 @@
 | 合计 | 9 | 42 | 11 | 8 | 31 |
 
 > 注意：
-> 
+>
 > “规划类别数”指材料性质预测与结构生成、机器学习分子动力学、AI for PDE、表格数据建模、工业过程控制、时序数据建模、小数据预测优化、非时序图学习与预测、点云和分子图几何九类；
-> 
+>
 > “规划条目数”是下方明细表中的模型或能力数量。
-> 
+>
 > “已有实现”包含 PyTorch 参考实现；“其中 Ascend C”只统计已有对应 CANN/Ascend C 实现。
-> 
+>
 > 工业过程控制按完整能力链路归并为一个条目，不按独立算子重复计数。非时序预测按图学习、点云与三维几何、分子图几何三个能力条目归并统计。
 
 ## 科学计算
@@ -140,7 +140,7 @@
 | 图注意力与消息聚合 | GAT、GATv2、Graph Transformer、FiLM、LightGCN、Signed GCN 等 CSR 图注意力和消息聚合 | Ascend C 已实现 |
 | 稀疏图传播与谱图计算 | ARMA、超图注意力、ChebNet、GCNII、TAGCN 等稀疏传播、谱图基和残差计算 | Ascend C 已实现 |
 
-> 仓库在 `prediction/ProcessControl/NonTemporalPrediction/` 下提供图学习相关 Ascend C 算子，服务 Cora、MovieLens、Bitcoin 等图数据场景；上表将多种图模型组件归并为一个能力条目。
+> 仓库在 `graph/` 下提供图学习相关 Ascend C 算子，服务 Cora、MovieLens、Bitcoin 等图数据场景；上表将多种图模型组件归并为一个能力条目。
 
 ### 点云和三维几何
 
