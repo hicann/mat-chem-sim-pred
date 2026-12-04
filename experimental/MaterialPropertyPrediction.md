@@ -88,13 +88,13 @@
 
 ## 相关资源
 
-- **Materials Project**（https://next-gen.materialsproject.org/）：约 15 万无机晶体结构及性质数据
-- **OQMD**（https://oqmd.org/）：约 100 万材料条目
-- **NOMAD**（https://nomad-lab.eu/）：DFT 原始数据仓库
-- **MatBench**（https://matbench.materialsproject.org/）：材料性质预测基准
-- **MatGL**（https://github.com/materialsvirtuallab/matgl）：PyTorch 材料 GNN 统一库
-- **MACE**（https://github.com/ACEsuit/mace）：多体等变势能模型
-- **FAIR-Chem**（https://github.com/FAIR-Chem/fairchem）：Open Catalyst 系列模型
+- **[Materials Project](https://next-gen.materialsproject.org/)**：约 15 万无机晶体结构及性质数据
+- **[OQMD](https://www.oqmd.org/materials/)**：约 100 万材料条目
+- **[NOMAD](https://nomad-lab.eu/)**：DFT 原始数据仓库
+- **[MatBench](https://matbench.materialsproject.org/)**：材料性质预测基准
+- **[MatGL](https://github.com/materialyzeai/matgl)**：PyTorch 材料 GNN 统一库
+- **[MACE](https://github.com/ACEsuit/mace)**：多体等变势能模型
+- **[FAIR-Chem](https://github.com/facebookresearch/fairchem)**：Open Catalyst 系列模型
 
 ## 本仓库中的定位
 
@@ -109,4 +109,4 @@
 - 聚合物性质预测算子（Polymer GNN）
 - 配方-结构-性能多模态融合算子
 
-> 详细规划与待迁移模型清单请参见 [roadmap.md](../../roadmap.md) 。
+> 详细规划与待迁移模型清单请参见 [roadmap.md](../roadmap.md) 。

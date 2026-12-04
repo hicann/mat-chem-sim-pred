@@ -22,14 +22,12 @@ mat-chem-sim-pred 是基于华为 CANN（Ascend C）计算框架的化工行业�
 
 ```
 mat-chem-sim-pred/
-├── simulation/                    # 科学计算方向
-│   └── MaterialPropertyPrediction/ # 材料性质预测（PyTorch 参考）
 ├── md/                            # 分子动力学算子
 ├── pde/                           # PDE 代理算子和公共模块
 ├── prediction/                     # 预测优化方向
-│   ├── SmallData/                  # 小数据预测优化（PyTorch 参考）
 │   └── ProcessControl/             # 工业过程控制
 │       └── PIDModelFit/            # PID 模型辨识与整定（12 个算子）
+├── experimental/                  # DAO（PyPTO）与 SmallData（PyTorch）
 ├── template/                       # 算子贡献模板
 │   ├── algorithm.md
 │   ├── references.md

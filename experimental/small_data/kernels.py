@@ -1,9 +1,20 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+
 """
 高斯过程核函数 — 协方差函数集合，支持 RBF、Matern、Periodic 等常用核。
 
 每个核函数提供 NumPy 参考实现和 PyTorch 实现，
 方便后续迁移到 Ascend C 时验证正确性。
 """
+
+import math
 
 import torch
 import torch.nn as nn
@@ -90,13 +101,13 @@ class MaternKernel(Kernel):
     def forward(self, x1: torch.Tensor, x2: torch.Tensor) -> torch.Tensor:
         dist = torch.cdist(x1 / self.length_scale, x2 / self.length_scale)
 
-        if self.nu == 0.5:
+        if math.isclose(self.nu, 0.5, rel_tol=0.0, abs_tol=0.0):
             return self.variance * torch.exp(-dist)
-        elif self.nu == 1.5:
+        elif math.isclose(self.nu, 1.5, rel_tol=0.0, abs_tol=0.0):
             sqrt3 = torch.tensor(1.7320508075688772, device=dist.device)
             scaled = sqrt3 * dist
             return self.variance * (1 + scaled) * torch.exp(-scaled)
-        elif self.nu == 2.5:
+        elif math.isclose(self.nu, 2.5, rel_tol=0.0, abs_tol=0.0):
             sqrt5 = torch.tensor(2.23606797749979, device=dist.device)
             scaled = sqrt5 * dist
             return self.variance * (1 + scaled + scaled ** 2 / 3) * torch.exp(-scaled)
@@ -110,12 +121,12 @@ def matern_kernel_np(x1: np.ndarray, x2: np.ndarray,
     """NumPy reference for Matern kernel."""
     dist = np.sqrt(np.sum((x1[:, None] / length_scale - x2[None] / length_scale) ** 2, axis=-1))
 
-    if nu == 0.5:
+    if math.isclose(nu, 0.5, rel_tol=0.0, abs_tol=0.0):
         return variance * np.exp(-dist)
-    elif nu == 1.5:
+    elif math.isclose(nu, 1.5, rel_tol=0.0, abs_tol=0.0):
         scaled = 1.7320508075688772 * dist
         return variance * (1 + scaled) * np.exp(-scaled)
-    elif nu == 2.5:
+    elif math.isclose(nu, 2.5, rel_tol=0.0, abs_tol=0.0):
         scaled = 2.23606797749979 * dist
         return variance * (1 + scaled + scaled ** 2 / 3) * np.exp(-scaled)
     else:

@@ -1,3 +1,12 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+
 """
 Gaussian Process Regression (GPR) — PyTorch Reference Implementation.
 
@@ -61,13 +70,14 @@ class GaussianProcessRegressor(nn.Module):
         self.train_y = y
 
         n = x.shape[0]
-        K = self.kernel(x, x)
-        K = K + self.noise ** 2 * torch.eye(n, device=x.device, dtype=x.dtype)
+        covariance = self.kernel(x, x)
+        covariance = covariance + self.noise ** 2 * torch.eye(n, device=x.device, dtype=x.dtype)
 
-        L = torch.linalg.cholesky(K)
-        alpha = torch.cholesky_solve(y.unsqueeze(-1), L)
+        cholesky = torch.linalg.cholesky(covariance)
+        alpha = torch.cholesky_solve(y.unsqueeze(-1), cholesky)
 
-        self._L = L
+        # Retain the fitted cache key used in serialized model instances.
+        setattr(self, "_L", cholesky)
         self._alpha = alpha.squeeze(-1)
 
         return self
@@ -86,15 +96,15 @@ class GaussianProcessRegressor(nn.Module):
         """
         if not hasattr(self, 'train_x') or self.train_x is None:
             raise RuntimeError("GP model has not been fitted. Call fit() before predict().")
-        K_s = self.kernel(x, self.train_x)
-        mu = K_s @ self._alpha
+        cross_covariance = self.kernel(x, self.train_x)
+        mu = cross_covariance @ self._alpha
 
         if not return_std:
             return mu, None
 
-        K_ss = self.kernel(x, x)
-        v = torch.linalg.solve(self._L, K_s.T)
-        var = K_ss.diag() - (v ** 2).sum(0)
+        test_covariance = self.kernel(x, x)
+        v = torch.linalg.solve(getattr(self, "_L"), cross_covariance.T)
+        var = test_covariance.diag() - (v ** 2).sum(0)
         var = var.clamp(min=0.0)
         return mu, var.sqrt()
 
@@ -119,14 +129,14 @@ class GaussianProcessRegressor(nn.Module):
             x, y = self.train_x, self.train_y
 
         n = x.shape[0]
-        K = self.kernel(x, x)
-        K = K + self.noise ** 2 * torch.eye(n, device=x.device, dtype=x.dtype)
+        covariance = self.kernel(x, x)
+        covariance = covariance + self.noise ** 2 * torch.eye(n, device=x.device, dtype=x.dtype)
 
-        L = torch.linalg.cholesky(K)
-        alpha = torch.cholesky_solve(y.unsqueeze(-1), L).squeeze(-1)
+        cholesky = torch.linalg.cholesky(covariance)
+        alpha = torch.cholesky_solve(y.unsqueeze(-1), cholesky).squeeze(-1)
 
         lml = -0.5 * (y @ alpha)
-        lml = lml - L.diag().log().sum()
+        lml = lml - cholesky.diag().log().sum()
         lml = lml - 0.5 * n * torch.log(2 * torch.tensor(torch.pi, device=x.device))
 
         return lml
@@ -165,8 +175,8 @@ class ExpectedImprovement(AcquisitionFunction):
         sqrt2 = torch.tensor(1.4142135623730951, device=mu.device, dtype=mu.dtype)
         sqrt2pi = torch.tensor(2.5066282746310002, device=mu.device, dtype=mu.dtype)
         phi = torch.exp(-0.5 * gamma ** 2) / sqrt2pi
-        Phi = 0.5 * (1 + torch.erf(gamma / sqrt2))
-        ei = (mu - y_best) * Phi + sigma * phi
+        cdf = 0.5 * (1 + torch.erf(gamma / sqrt2))
+        ei = (mu - y_best) * cdf + sigma * phi
         return ei.clamp(min=0.0)
 
 
@@ -174,7 +184,7 @@ class UpperConfidenceBound(AcquisitionFunction):
     """
     Upper Confidence Bound (UCB).
 
-    UCB(x) = μ + β * σ
+    Add the standard deviation scaled by beta to the predicted mean.
     """
 
     def __init__(self, beta: float = 2.0):
@@ -189,7 +199,7 @@ class ProbabilityOfImprovement(AcquisitionFunction):
     """
     Probability of Improvement (PI).
 
-    PI(x) = Φ((μ - f*) / σ)
+    Apply the standard normal CDF to the standardized predicted improvement.
     """
 
     def __call__(self, mu: torch.Tensor, sigma: torch.Tensor,
@@ -279,13 +289,13 @@ class BayesianOptimizer:
             best_x: best found parameters.
             best_y: best found value.
         """
-        for i in range(self.n_initial):
+        for _ in range(self.n_initial):
             x = torch.rand(self.bounds.shape[0])
             x = x * (self.bounds[:, 1] - self.bounds[:, 0]) + self.bounds[:, 0]
             y = objective(x)
             self.update(x, y)
 
-        for i in range(n_iter):
+        for _ in range(n_iter):
             x_next = self.suggest()
             y_next = objective(x_next)
             self.update(x_next, y_next)
@@ -304,19 +314,21 @@ def gp_predict_np(x_train: np.ndarray, y_train: np.ndarray,
     """NumPy reference for GP prediction."""
     n = x_train.shape[0]
 
-    K = variance * np.exp(-0.5 * np.sum((x_train[:, None] - x_train[None]) ** 2, axis=-1)
-                          / length_scale ** 2)
-    K += noise ** 2 * np.eye(n)
+    covariance = variance * np.exp(
+        -0.5 * np.sum((x_train[:, None] - x_train[None]) ** 2, axis=-1) / length_scale ** 2
+    )
+    covariance += noise ** 2 * np.eye(n)
 
-    L = np.linalg.cholesky(K)
-    alpha = np.linalg.solve(L.T, np.linalg.solve(L, y_train))
+    cholesky = np.linalg.cholesky(covariance)
+    alpha = np.linalg.solve(cholesky.T, np.linalg.solve(cholesky, y_train))
 
-    K_s = variance * np.exp(-0.5 * np.sum((x_test[:, None] - x_train[None]) ** 2, axis=-1)
-                            / length_scale ** 2)
-    mu = K_s @ alpha
+    cross_covariance = variance * np.exp(
+        -0.5 * np.sum((x_test[:, None] - x_train[None]) ** 2, axis=-1) / length_scale ** 2
+    )
+    mu = cross_covariance @ alpha
 
-    K_ss = variance * np.ones(x_test.shape[0])
-    v = np.linalg.solve(L, K_s.T)
-    var = K_ss - np.sum(v ** 2, axis=0)
+    test_covariance = variance * np.ones(x_test.shape[0])
+    v = np.linalg.solve(cholesky, cross_covariance.T)
+    var = test_covariance - np.sum(v ** 2, axis=0)
 
     return mu, np.sqrt(np.clip(var, 0, None))

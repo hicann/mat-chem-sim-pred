@@ -1,3 +1,12 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+
 """
 PyPTO kernel: diffusion process operators for crystal structure prediction.
 
@@ -9,6 +18,12 @@ Port of DAO's diffusion.py and diff_utils.py:
   - add_diffusion_noise
 """
 
+__all__ = [
+    "BetaScheduler", "SigmaScheduler",
+    "add_diffusion_noise", "add_diffusion_noise_np", "d_log_p_wrapped_normal",
+    "d_log_p_wrapped_normal_np", "sinusoidal_time_embeddings", "sinusoidal_time_embeddings_np",
+]
+
 import pypto as pt
 import numpy as np
 import torch
@@ -19,7 +34,7 @@ import torch
 # ---------------------------------------------------------------------------
 
 @pt.frontend.jit
-def SinusoidalTimeEmbeddings(
+def sinusoidal_time_embeddings(
     time: pt.Tensor([pt.DYNAMIC], pt.DT_FP32),
     out: pt.Tensor([pt.DYNAMIC, pt.DYNAMIC], pt.DT_FP32),
     dim: pt.Element(pt.DT_INT32),
@@ -237,19 +252,30 @@ def add_diffusion_noise_np(data, noise, alpha_cumprod):
     return c0 * data + c1 * noise
 
 
+_LEGACY_CALLABLES = {"SinusoidalTimeEmbeddings": sinusoidal_time_embeddings}
+__all__.extend(_LEGACY_CALLABLES)
+
+
+def __getattr__(name):
+    """Resolve the original DAO names for callers upgrading from the old layout."""
+    if name in _LEGACY_CALLABLES:
+        return _LEGACY_CALLABLES[name]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------
 
 def test_sinusoidal_time_embeddings():
     np.random.seed(42)
-    B, dim = 16, 128
-    time = np.random.uniform(0, 1, B).astype(np.float32)
+    batch_size, dim = 16, 128
+    time = np.random.uniform(0, 1, batch_size).astype(np.float32)
     expected = sinusoidal_time_embeddings_np(time, dim)
 
     t_t = torch.from_numpy(time).to('npu')
-    out_t = torch.zeros(B, dim, dtype=torch.float32, device='npu')
-    SinusoidalTimeEmbeddings(t_t, out_t, dim)
+    out_t = torch.zeros(batch_size, dim, dtype=torch.float32, device='npu')
+    sinusoidal_time_embeddings(t_t, out_t, dim)
     result = out_t.cpu().numpy()
     err = np.abs(result - expected).max()
     status = "PASS" if err < 1e-3 else f"FAIL (err={err:.2e})"
@@ -275,11 +301,11 @@ def test_beta_scheduler():
     params = scheduler.get_params(t)
     for k, v in params.items():
         assert v.shape == (8,), f"{k} shape mismatch: {v.shape}"
-    print(f"  BetaScheduler.get_params: PASS  (batch=8)")
+    print("  BetaScheduler.get_params: PASS  (batch=8)")
 
     scalar_params = scheduler.get_params(0)
     assert scalar_params['betas'].ndim == 0
-    print(f"  BetaScheduler.get_params (scalar): PASS")
+    print("  BetaScheduler.get_params (scalar): PASS")
 
 
 def test_sigma_scheduler():
@@ -294,14 +320,14 @@ def test_sigma_scheduler():
 
 def test_d_log_p_wrapped_normal():
     np.random.seed(42)
-    N = 32
-    z = np.random.randn(N, 3).astype(np.float32)
-    sigma = np.random.uniform(0.1, 2.0, (N, 1)).astype(np.float32)
+    num_samples = 32
+    z = np.random.randn(num_samples, 3).astype(np.float32)
+    sigma = np.random.uniform(0.1, 2.0, (num_samples, 1)).astype(np.float32)
     expected = d_log_p_wrapped_normal_np(z, sigma)
 
     z_t = torch.from_numpy(z).to('npu')
     s_t = torch.from_numpy(sigma).to('npu')
-    out_t = torch.zeros(N, 3, dtype=torch.float32, device='npu')
+    out_t = torch.zeros(num_samples, 3, dtype=torch.float32, device='npu')
     d_log_p_wrapped_normal(z_t, s_t, out_t)
     result = out_t.cpu().numpy()
     err = np.abs(result - expected).max()
@@ -311,16 +337,16 @@ def test_d_log_p_wrapped_normal():
 
 def test_add_diffusion_noise():
     np.random.seed(42)
-    N = 32
-    data = np.random.randn(N, 3).astype(np.float32)
-    noise = np.random.randn(N, 3).astype(np.float32)
-    alpha_cumprod = np.random.uniform(0.0, 1.0, (N, 1)).astype(np.float32)
+    num_samples = 32
+    data = np.random.randn(num_samples, 3).astype(np.float32)
+    noise = np.random.randn(num_samples, 3).astype(np.float32)
+    alpha_cumprod = np.random.uniform(0.0, 1.0, (num_samples, 1)).astype(np.float32)
     expected = add_diffusion_noise_np(data, noise, alpha_cumprod)
 
     d_t = torch.from_numpy(data).to('npu')
     n_t = torch.from_numpy(noise).to('npu')
     a_t = torch.from_numpy(alpha_cumprod).to('npu')
-    out_t = torch.zeros(N, 3, dtype=torch.float32, device='npu')
+    out_t = torch.zeros(num_samples, 3, dtype=torch.float32, device='npu')
     add_diffusion_noise(d_t, n_t, a_t, out_t)
     result = out_t.cpu().numpy()
     err = np.abs(result - expected).max()

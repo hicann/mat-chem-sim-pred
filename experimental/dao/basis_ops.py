@@ -1,3 +1,12 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+
 """
 PyPTO kernel: basis function operators for crystal structure prediction.
 
@@ -8,6 +17,11 @@ Port of DAO's utils.py (SinusoidsEmbedding) and gnn.py (DimeNet++ basis layers):
   - Legendre polynomial helper
 """
 
+__all__ = [
+    "bessel_basis_layer", "bessel_basis_np", "legende_poly", "legende_poly_np",
+    "sinusoids_embedding", "sinusoids_embedding_np", "spherical_basis_layer", "spherical_basis_np",
+]
+
 import pypto as pt
 import numpy as np
 
@@ -16,7 +30,7 @@ import numpy as np
 # SinusoidsEmbedding  --  DAO utils.py
 # ---------------------------------------------------------------------------
 
-def SinusoidsEmbedding(
+def sinusoids_embedding(
     x: pt.Tensor([pt.DYNAMIC, 3], pt.DT_FP32),
     out: pt.Tensor([pt.DYNAMIC, pt.DYNAMIC], pt.DT_FP32),
     n_frequencies: pt.Element(pt.DT_INT32),
@@ -26,7 +40,7 @@ def SinusoidsEmbedding(
     x: [N, 3] coordinates
     out: [N, n_frequencies * 6]
     """
-    N = x.shape[0]
+    num_points = x.shape[0]
     dim = n_frequencies * 6
     freqs = pt.arange(n_frequencies, pt.DT_FP32) * 6.283185307179586
 
@@ -38,7 +52,7 @@ def SinusoidsEmbedding(
     cos_part = pt.cos(x_proj)
 
     stacked = pt.stack([sin_part, cos_part], dim=-1)
-    out[:] = pt.reshape(stacked, [N, dim])
+    out[:] = pt.reshape(stacked, [num_points, dim])
 
 
 # ---------------------------------------------------------------------------
@@ -46,7 +60,7 @@ def SinusoidsEmbedding(
 # ---------------------------------------------------------------------------
 
 @pt.frontend.jit
-def BesselBasisLayer(
+def bessel_basis_layer(
     distances: pt.Tensor([pt.DYNAMIC], pt.DT_FP32),
     out: pt.Tensor([pt.DYNAMIC, pt.DYNAMIC], pt.DT_FP32),
     num_radial: pt.Element(pt.DT_INT32),
@@ -58,7 +72,6 @@ def BesselBasisLayer(
     distances: [E]
     out: [E, num_radial]
     """
-    E = distances.shape[0]
     pi = 3.141592653589793
 
     n_range = pt.arange(num_radial, pt.DT_FP32) + 1.0
@@ -99,8 +112,8 @@ def legende_poly(
     x: [N] evaluation points in [-1, 1]
     out: [N, l_max+1]
     """
-    N = x.shape[0]
-    out[:, 0] = pt.ones(N, pt.DT_FP32)
+    num_points = x.shape[0]
+    out[:, 0] = pt.ones(num_points, pt.DT_FP32)
     if l_max >= 1:
         out[:, 1] = x
     for l in pt.loop(range(1, l_max)):
@@ -113,11 +126,10 @@ def legende_poly(
 
 # ---------------------------------------------------------------------------
 # SphericalBasisLayer  --  PyG's SphericalBasisLayer (simplified)
-# Uses Legendre P_l(cos theta) as spherical harmonics (m=0)
-# combined with Bessel radial basis via outer product.
+# Combines the zonal Legendre harmonics with the Bessel radial basis.
 # ---------------------------------------------------------------------------
 
-def SphericalBasisLayer(
+def spherical_basis_layer(
     distances: pt.Tensor([pt.DYNAMIC], pt.DT_FP32),
     angles: pt.Tensor([pt.DYNAMIC], pt.DT_FP32),
     out: pt.Tensor([pt.DYNAMIC, pt.DYNAMIC], pt.DT_FP32),
@@ -126,27 +138,27 @@ def SphericalBasisLayer(
     cutoff: pt.Element(pt.DT_FP32),
     envelope_exponent: pt.Element(pt.DT_INT32),
 ):
-    """Simplified spherical basis: Legendre (m=0) x Bessel radial.
+    """Simplified spherical basis using zonal Legendre harmonics and Bessel functions.
 
     distances: [T] for each triplet
     angles: [T] in radians
     out: [T, num_spherical * num_radial]
     """
-    T = distances.shape[0]
+    num_triplets = distances.shape[0]
     l_max = num_spherical - 1
 
-    radial = pt.zeros([T, num_radial], pt.DT_FP32)
-    BesselBasisLayer(distances, radial, num_radial, cutoff, envelope_exponent)
+    radial = pt.zeros([num_triplets, num_radial], pt.DT_FP32)
+    bessel_basis_layer(distances, radial, num_radial, cutoff, envelope_exponent)
 
     cos_theta = pt.cos(angles)
-    legendre = pt.zeros([T, l_max + 1], pt.DT_FP32)
+    legendre = pt.zeros([num_triplets, l_max + 1], pt.DT_FP32)
     legende_poly(cos_theta, legendre, l_max)
 
-    legendre_3d = pt.reshape(legendre, [T, l_max + 1, 1])
-    radial_3d = pt.reshape(radial, [T, 1, num_radial])
+    legendre_3d = pt.reshape(legendre, [num_triplets, l_max + 1, 1])
+    radial_3d = pt.reshape(radial, [num_triplets, 1, num_radial])
     combined = legendre_3d * radial_3d
 
-    out[:] = pt.reshape(combined, [T, (l_max + 1) * num_radial])
+    out[:] = pt.reshape(combined, [num_triplets, (l_max + 1) * num_radial])
 
 
 # ---------------------------------------------------------------------------
@@ -154,15 +166,14 @@ def SphericalBasisLayer(
 # ---------------------------------------------------------------------------
 
 def sinusoids_embedding_np(x, n_frequencies):
-    N = x.shape[0]
+    num_points = x.shape[0]
     freqs = 2 * np.pi * np.arange(n_frequencies, dtype=np.float32)
     x_proj = x[:, :, None] * freqs[None, None, :]
     stacked = np.stack([np.sin(x_proj), np.cos(x_proj)], axis=-1)
-    return stacked.reshape(N, -1)
+    return stacked.reshape(num_points, -1)
 
 
 def bessel_basis_np(distances, num_radial, cutoff, envelope_exponent=5):
-    E = len(distances)
     n_range = np.arange(1, num_radial + 1, dtype=np.float32)
     freq = n_range * (np.pi / cutoff)
 
@@ -183,8 +194,8 @@ def bessel_basis_np(distances, num_radial, cutoff, envelope_exponent=5):
 
 
 def legende_poly_np(x, l_max):
-    N = len(x)
-    out = np.zeros((N, l_max + 1), dtype=np.float32)
+    num_points = len(x)
+    out = np.zeros((num_points, l_max + 1), dtype=np.float32)
     out[:, 0] = 1.0
     if l_max >= 1:
         out[:, 1] = x
@@ -203,6 +214,21 @@ def spherical_basis_np(distances, angles, num_spherical, num_radial,
     return combined.reshape(len(distances), -1)
 
 
+_LEGACY_CALLABLES = {
+    "SinusoidsEmbedding": sinusoids_embedding,
+    "BesselBasisLayer": bessel_basis_layer,
+    "SphericalBasisLayer": spherical_basis_layer,
+}
+__all__.extend(_LEGACY_CALLABLES)
+
+
+def __getattr__(name):
+    """Resolve the original DAO names for callers upgrading from the old layout."""
+    if name in _LEGACY_CALLABLES:
+        return _LEGACY_CALLABLES[name]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------
@@ -210,13 +236,13 @@ def spherical_basis_np(distances, angles, num_spherical, num_radial,
 def test_sinusoids_embedding():
     import torch
     np.random.seed(42)
-    N, n_freqs = 8, 4
-    x = np.random.randn(N, 3).astype(np.float32)
+    num_points, n_freqs = 8, 4
+    x = np.random.randn(num_points, 3).astype(np.float32)
     expected = sinusoids_embedding_np(x, n_freqs)
 
     x_t = torch.from_numpy(x).to('npu')
-    out_t = torch.zeros(N, n_freqs * 6, dtype=torch.float32, device='npu')
-    SinusoidsEmbedding(x_t, out_t, n_freqs)
+    out_t = torch.zeros(num_points, n_freqs * 6, dtype=torch.float32, device='npu')
+    sinusoids_embedding(x_t, out_t, n_freqs)
     result = out_t.cpu().numpy()
     err = np.abs(result - expected).max()
     status = "PASS" if err < 1e-3 else f"FAIL (err={err:.2e})"
@@ -226,13 +252,13 @@ def test_sinusoids_embedding():
 def test_bessel_basis():
     import torch
     np.random.seed(42)
-    E, num_radial, cutoff, env_exp = 32, 6, 5.0, 5
-    distances = np.random.uniform(0.1, 5.0, E).astype(np.float32)
+    num_distances, num_radial, cutoff, env_exp = 32, 6, 5.0, 5
+    distances = np.random.uniform(0.1, 5.0, num_distances).astype(np.float32)
     expected = bessel_basis_np(distances, num_radial, cutoff, env_exp)
 
     d_t = torch.from_numpy(distances).to('npu')
-    out_t = torch.zeros(E, num_radial, dtype=torch.float32, device='npu')
-    BesselBasisLayer(d_t, out_t, num_radial, cutoff, env_exp)
+    out_t = torch.zeros(num_distances, num_radial, dtype=torch.float32, device='npu')
+    bessel_basis_layer(d_t, out_t, num_radial, cutoff, env_exp)
     result = out_t.cpu().numpy()
     err = np.abs(result - expected).max()
     status = "PASS" if err < 1e-3 else f"FAIL (err={err:.2e})"
@@ -242,12 +268,12 @@ def test_bessel_basis():
 def test_legende_poly():
     import torch
     np.random.seed(42)
-    N, l_max = 16, 5
-    x = np.random.uniform(-1, 1, N).astype(np.float32)
+    num_points, l_max = 16, 5
+    x = np.random.uniform(-1, 1, num_points).astype(np.float32)
     expected = legende_poly_np(x, l_max)
 
     x_t = torch.from_numpy(x).to('npu')
-    out_t = torch.zeros(N, l_max + 1, dtype=torch.float32, device='npu')
+    out_t = torch.zeros(num_points, l_max + 1, dtype=torch.float32, device='npu')
     legende_poly(x_t, out_t, l_max)
     result = out_t.cpu().numpy()
     err = np.abs(result - expected).max()
@@ -258,17 +284,17 @@ def test_legende_poly():
 def test_spherical_basis():
     import torch
     np.random.seed(42)
-    T, num_sph, num_rad, cutoff, env_exp = 16, 4, 6, 5.0, 5
-    distances = np.random.uniform(0.1, 5.0, T).astype(np.float32)
-    angles = np.random.uniform(0, np.pi, T).astype(np.float32)
+    num_triplets, num_sph, num_rad, cutoff, env_exp = 16, 4, 6, 5.0, 5
+    distances = np.random.uniform(0.1, 5.0, num_triplets).astype(np.float32)
+    angles = np.random.uniform(0, np.pi, num_triplets).astype(np.float32)
     expected = spherical_basis_np(distances, angles, num_sph, num_rad,
                                    cutoff, env_exp)
 
     d_t = torch.from_numpy(distances).to('npu')
     a_t = torch.from_numpy(angles).to('npu')
-    out_t = torch.zeros(T, num_sph * num_rad, dtype=torch.float32,
+    out_t = torch.zeros(num_triplets, num_sph * num_rad, dtype=torch.float32,
                          device='npu')
-    SphericalBasisLayer(d_t, a_t, out_t, num_sph, num_rad, cutoff, env_exp)
+    spherical_basis_layer(d_t, a_t, out_t, num_sph, num_rad, cutoff, env_exp)
     result = out_t.cpu().numpy()
     err = np.abs(result - expected).max()
     status = "PASS" if err < 1e-3 else f"FAIL (err={err:.2e})"

@@ -1,3 +1,12 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+
 """
 PyPTO kernel: PBC radius graph construction.
 
@@ -7,7 +16,8 @@ Port of DAO's radius_graph_pbc() from dao/common/data_utils.py.
 import pypto as pt
 import torch
 import numpy as np
-from .lattice_ops import lattice_params_to_matrix
+from experimental.dao.lattice_ops import lattice_params_to_matrix
+from experimental.dao.pbc_ops import _numpy_periodic_offsets, _periodic_offsets
 
 
 # ---------------------------------------------------------------------------
@@ -28,23 +38,19 @@ def compute_pairwise_pbc_distances(
     distances_out      [N, N]    min PBC distance per pair
     offset_indices_out [N, N, 3]  fractional offset of the image used
     """
-    N = cart_coords.shape[0]
+    num_points = cart_coords.shape[0]
 
     # 27 fractional offsets spanning [-1, 0, 1]^3
-    n = pt.cast(pt.arange(3, pt.DT_INT32), pt.DT_FP32) - 1.0
-
-    ox = pt.reshape(pt.broadcast_to(pt.reshape(n, (3, 1, 1)), (3, 3, 3)), (27,))
-    oy = pt.reshape(pt.broadcast_to(pt.reshape(n, (1, 3, 1)), (3, 3, 3)), (27,))
-    oz = pt.reshape(pt.broadcast_to(pt.reshape(n, (1, 1, 3)), (3, 3, 3)), (27,))
-    offset_frac = pt.stack([ox, oy, oz], dim=-1)
+    axis = pt.cast(pt.arange(3, pt.DT_INT32), pt.DT_FP32) - 1.0
+    offset_frac = _periodic_offsets(axis)
 
     offset_cart = pt.einsum('nk,kl->nl', offset_frac, lattice)
 
     idx_range = pt.arange(27, pt.DT_FP32)
 
-    for i in pt.loop(range(N)):
+    for i in pt.loop(range(num_points)):
         ci = cart_coords[i]
-        for j in pt.loop(range(N)):
+        for j in pt.loop(range(num_points)):
             diff = ci - cart_coords[j]
             vecs = diff + offset_cart
             sq = pt.sum(vecs ** 2, dim=-1)
@@ -75,11 +81,11 @@ def _build_graph_from_distances(dist_matrix, offset_indices, radius, max_num_nei
         cell_offsets [E, 3]  int64
         num_bonds    [N]     int32
     """
-    N = dist_matrix.shape[0]
+    num_points = dist_matrix.shape[0]
     src_list, dst_list, off_list = [], [], []
-    num_bonds = np.zeros(N, dtype=np.int32)
+    num_bonds = np.zeros(num_points, dtype=np.int32)
 
-    for i in range(N):
+    for i in range(num_points):
         row = dist_matrix[i]
         valid = np.where((row > 0) & (row <= radius))[0]
         if len(valid) == 0:
@@ -94,12 +100,65 @@ def _build_graph_from_distances(dist_matrix, offset_indices, radius, max_num_nei
             off_list.append(offset_indices[i, j])
         num_bonds[i] = len(valid)
 
-    E = len(src_list)
-    edge_index = np.zeros((2, E), dtype=np.int64)
-    if E > 0:
+    edge_count = len(src_list)
+    edge_index = np.zeros((2, edge_count), dtype=np.int64)
+    if edge_count > 0:
         edge_index[0] = src_list
         edge_index[1] = dst_list
     cell_offsets = np.array(off_list, dtype=np.int64).reshape(-1, 3)
+    return edge_index, cell_offsets, num_bonds
+
+
+def _prepare_graph_lattice(lengths, angles, batch_size, device, lattice):
+    if lattice is not None:
+        lattice = np.asarray(lattice, dtype=np.float32)
+        return lattice[None] if lattice.ndim == 2 else lattice
+
+    lengths = np.asarray(lengths, dtype=np.float32)
+    angles = np.asarray(angles, dtype=np.float32)
+    if lengths.ndim == 1:
+        lengths = lengths[None]
+        angles = angles[None]
+    lt = torch.from_numpy(lengths).to(device)
+    at = torch.from_numpy(angles).to(device)
+    lat_out = torch.zeros(batch_size, 3, 3, dtype=torch.float32, device=device)
+    lattice_params_to_matrix(lt, at, lat_out)
+    return lat_out.cpu().numpy()
+
+
+def _single_graph(frac_coords, lattice, num_points, radius, max_num_neighbors, device):
+    frac_t = torch.from_numpy(frac_coords).to(device)
+    lat_t = torch.from_numpy(lattice).to(device)
+    cart_t = torch.mm(frac_t, lat_t.T)
+
+    dist_out = torch.zeros(num_points, num_points, dtype=torch.float32, device=device)
+    off_out = torch.zeros(num_points, num_points, 3, dtype=torch.int32, device=device)
+    compute_pairwise_pbc_distances(cart_t, lat_t, dist_out, off_out)
+    return _build_graph_from_distances(dist_out.cpu().numpy(), off_out.cpu().numpy(), radius, max_num_neighbors)
+
+
+def _merge_batch_graphs(batch_size, all_edge_index, all_cell_offsets, all_num_bonds):
+    if batch_size == 1:
+        return all_edge_index[0], all_cell_offsets[0], all_num_bonds[0]
+
+    nonzero = [i for i, ei in enumerate(all_edge_index) if ei.shape[1] > 0]
+    if len(nonzero) == 0:
+        edge_index = np.zeros((2, 0), dtype=np.int64)
+        cell_offsets = np.zeros((0, 3), dtype=np.int64)
+    else:
+        edge_total = sum(all_edge_index[i].shape[1] for i in nonzero)
+        edge_index = np.zeros((2, edge_total), dtype=np.int64)
+        cell_offsets = np.zeros((edge_total, 3), dtype=np.int64)
+        pos = 0
+        for i in nonzero:
+            ei = all_edge_index[i]
+            co = all_cell_offsets[i]
+            n_e = ei.shape[1]
+            edge_index[:, pos:pos + n_e] = ei
+            cell_offsets[pos:pos + n_e] = co
+            pos += n_e
+
+    num_bonds = np.concatenate(all_num_bonds)
     return edge_index, cell_offsets, num_bonds
 
 
@@ -141,22 +200,7 @@ def radius_graph_pbc(
     num_atoms = list(num_atoms)
     batch_size = len(num_atoms)
 
-    # --- Build lattice matrices ---
-    if lattice is not None:
-        lattice = np.asarray(lattice, dtype=np.float32)
-        if lattice.ndim == 2:
-            lattice = lattice[None]
-    else:
-        lengths = np.asarray(lengths, dtype=np.float32)
-        angles = np.asarray(angles, dtype=np.float32)
-        if lengths.ndim == 1:
-            lengths = lengths[None]
-            angles = angles[None]
-        lt = torch.from_numpy(lengths).to(device)
-        at = torch.from_numpy(angles).to(device)
-        lat_out = torch.zeros(batch_size, 3, 3, dtype=torch.float32, device=device)
-        lattice_params_to_matrix(lt, at, lat_out)
-        lattice = lat_out.cpu().numpy()
+    lattice = _prepare_graph_lattice(lengths, angles, batch_size, device, lattice)
 
     # --- Process each structure ---
     all_edge_index = []
@@ -173,21 +217,7 @@ def radius_graph_pbc(
         frac_b = frac_coords[atom_offset:atom_offset + n]
         lat_b = lattice[b] if lattice.ndim == 3 else lattice
 
-        # Step 1: PyPTO kernel on NPU
-        frac_t = torch.from_numpy(frac_b).to(device)
-        lat_t = torch.from_numpy(lat_b).to(device)
-        cart_t = torch.mm(frac_t, lat_t.T)
-
-        dist_out = torch.zeros(n, n, dtype=torch.float32, device=device)
-        off_out = torch.zeros(n, n, 3, dtype=torch.int32, device=device)
-        compute_pairwise_pbc_distances(cart_t, lat_t, dist_out, off_out)
-
-        # Step 2: Copy to CPU
-        dist_np = dist_out.cpu().numpy()
-        off_np = off_out.cpu().numpy()
-
-        # Step 3: Build graph on CPU
-        ei, co, nb = _build_graph_from_distances(dist_np, off_np, radius, max_num_neighbors)
+        ei, co, nb = _single_graph(frac_b, lat_b, n, radius, max_num_neighbors, device)
 
         # Offset indices to global atom positions
         if ei.shape[1] > 0:
@@ -201,34 +231,34 @@ def radius_graph_pbc(
 
         atom_offset += n
 
-    # --- Concatenate across batch ---
-    if batch_size == 1:
-        return all_edge_index[0], all_cell_offsets[0], all_num_bonds[0]
-
-    nonzero = [i for i, ei in enumerate(all_edge_index) if ei.shape[1] > 0]
-    if len(nonzero) == 0:
-        edge_index = np.zeros((2, 0), dtype=np.int64)
-        cell_offsets = np.zeros((0, 3), dtype=np.int64)
-    else:
-        E_total = sum(all_edge_index[i].shape[1] for i in nonzero)
-        edge_index = np.zeros((2, E_total), dtype=np.int64)
-        cell_offsets = np.zeros((E_total, 3), dtype=np.int64)
-        pos = 0
-        for i in nonzero:
-            ei = all_edge_index[i]
-            co = all_cell_offsets[i]
-            n_e = ei.shape[1]
-            edge_index[:, pos:pos + n_e] = ei
-            cell_offsets[pos:pos + n_e] = co
-            pos += n_e
-
-    num_bonds = np.concatenate(all_num_bonds)
-    return edge_index, cell_offsets, num_bonds
+    return _merge_batch_graphs(batch_size, all_edge_index, all_cell_offsets, all_num_bonds)
 
 
 # ---------------------------------------------------------------------------
 # NumPy reference (for validation)
 # ---------------------------------------------------------------------------
+
+def _dense_graph_reference(frac_coords, lattice):
+    """Return the distances and image offsets used by the reference graph."""
+    num_points = len(frac_coords)
+    cart = frac_coords @ lattice.T
+
+    offsets_frac, offsets_cart = _numpy_periodic_offsets(lattice)
+
+    dist_matrix = np.zeros((num_points, num_points), dtype=np.float32)
+    offset_matrix = np.zeros((num_points, num_points, 3), dtype=np.int32)
+
+    for i in range(num_points):
+        for j in range(num_points):
+            diff = cart[i] - cart[j]
+            vecs = diff + offsets_cart
+            sq = np.sum(vecs ** 2, axis=-1)
+            idx = np.argmin(sq)
+            dist_matrix[i, j] = np.sqrt(sq[idx])
+            offset_matrix[i, j] = offsets_frac[idx].astype(np.int32)
+
+    return dist_matrix, offset_matrix
+
 
 def radius_graph_pbc_np(frac_coords, lattice, radius, max_num_neighbors):
     """Pure NumPy reference for radius_graph_pbc.
@@ -243,29 +273,7 @@ def radius_graph_pbc_np(frac_coords, lattice, radius, max_num_neighbors):
         cell_offsets [E, 3]
         num_bonds    [N]
     """
-    N = len(frac_coords)
-    cart = frac_coords @ lattice.T
-
-    offsets_frac = []
-    for ix in (-1, 0, 1):
-        for iy in (-1, 0, 1):
-            for iz in (-1, 0, 1):
-                offsets_frac.append([ix, iy, iz])
-    offsets_frac = np.array(offsets_frac, dtype=np.float32)
-    offsets_cart = offsets_frac @ lattice
-
-    dist_matrix = np.zeros((N, N), dtype=np.float32)
-    offset_matrix = np.zeros((N, N, 3), dtype=np.int32)
-
-    for i in range(N):
-        for j in range(N):
-            diff = cart[i] - cart[j]
-            vecs = diff + offsets_cart
-            sq = np.sum(vecs ** 2, axis=-1)
-            idx = np.argmin(sq)
-            dist_matrix[i, j] = np.sqrt(sq[idx])
-            offset_matrix[i, j] = offsets_frac[idx].astype(np.int32)
-
+    dist_matrix, offset_matrix = _dense_graph_reference(frac_coords, lattice)
     return _build_graph_from_distances(dist_matrix, offset_matrix, radius, max_num_neighbors)
 
 
@@ -275,44 +283,26 @@ def radius_graph_pbc_np(frac_coords, lattice, radius, max_num_neighbors):
 
 def test_compute_pairwise_pbc_distances():
     np.random.seed(42)
-    N = 8
+    num_points = 8
     lattice = np.array([
         [5.0, 0.0, 0.0],
         [0.0, 5.0, 0.0],
         [0.0, 0.0, 5.0],
     ], dtype=np.float32)
-    frac = np.random.rand(N, 3).astype(np.float32)
+    frac = np.random.rand(num_points, 3).astype(np.float32)
     cart = frac @ lattice.T
 
     cart_t = torch.from_numpy(cart).to('npu')
     lat_t = torch.from_numpy(lattice).to('npu')
-    d_out = torch.zeros(N, N, dtype=torch.float32, device='npu')
-    o_out = torch.zeros(N, N, 3, dtype=torch.int32, device='npu')
+    d_out = torch.zeros(num_points, num_points, dtype=torch.float32, device='npu')
+    o_out = torch.zeros(num_points, num_points, 3, dtype=torch.int32, device='npu')
 
     compute_pairwise_pbc_distances(cart_t, lat_t, d_out, o_out)
 
     d_npu = d_out.cpu().numpy()
     o_npu = o_out.cpu().numpy()
 
-    # NumPy reference distances
-    offsets_frac = []
-    for ix in (-1, 0, 1):
-        for iy in (-1, 0, 1):
-            for iz in (-1, 0, 1):
-                offsets_frac.append([ix, iy, iz])
-    offsets_frac = np.array(offsets_frac, dtype=np.float32)
-    offsets_cart = offsets_frac @ lattice
-
-    d_np = np.zeros((N, N), dtype=np.float32)
-    o_np = np.zeros((N, N, 3), dtype=np.int32)
-    for i in range(N):
-        for j in range(N):
-            diff = cart[i] - cart[j]
-            vecs = diff + offsets_cart
-            sq = np.sum(vecs ** 2, axis=-1)
-            idx = np.argmin(sq)
-            d_np[i, j] = np.sqrt(sq[idx])
-            o_np[i, j] = offsets_frac[idx].astype(np.int32)
+    d_np, o_np = _dense_graph_reference(frac, lattice)
 
     err_d = np.abs(d_npu - d_np).max()
     err_o = np.abs(o_npu - o_np).max()
@@ -324,20 +314,20 @@ def test_compute_pairwise_pbc_distances():
 
 def test_radius_graph_pbc():
     np.random.seed(42)
-    N = 12
+    num_points = 12
     lattice = np.array([
         [8.0, 0.0, 0.0],
         [0.0, 8.0, 0.0],
         [0.0, 0.0, 8.0],
     ], dtype=np.float32)
-    frac = np.random.rand(N, 3).astype(np.float32)
+    frac = np.random.rand(num_points, 3).astype(np.float32)
 
     radius = 4.0
     max_neighbors = 6
 
     # Run NPU pipeline
     ei_npu, co_npu, nb_npu = radius_graph_pbc(
-        frac, None, None, N, radius, max_neighbors, 'npu', lattice=lattice,
+        frac, None, None, num_points, radius, max_neighbors, 'npu', lattice=lattice,
     )
 
     # Run NumPy reference

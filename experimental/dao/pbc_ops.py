@@ -1,3 +1,12 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+
 """
 PyPTO kernel: PBC distance operations.
 
@@ -12,6 +21,15 @@ import numpy as np
 # ---------------------------------------------------------------------------
 # Dense all-pairs PBC distance matrix  (27 periodic images)
 # ---------------------------------------------------------------------------
+
+@pt.frontend.function
+def _periodic_offsets(axis: pt.Tensor) -> pt.Tensor:
+    """Enumerate the 27 neighboring cells in fractional coordinates."""
+    ox = pt.reshape(pt.broadcast_to(pt.reshape(axis, (3, 1, 1)), (3, 3, 3)), (27,))
+    oy = pt.reshape(pt.broadcast_to(pt.reshape(axis, (1, 3, 1)), (3, 3, 3)), (27,))
+    oz = pt.reshape(pt.broadcast_to(pt.reshape(axis, (1, 1, 3)), (3, 3, 3)), (27,))
+    return pt.stack([ox, oy, oz], dim=-1)
+
 
 @pt.frontend.jit
 def get_pbc_distances(
@@ -46,17 +64,8 @@ def get_pbc_distances(
     cart = pt.einsum('bi,bij->bj', frac_coords, lattice_nodes)
 
     # 27 PBC offsets in fractional space  [27, 3]
-    o = pt.cast(pt.arange(3, pt.DT_INT32), pt.DT_FP32) - 1.0
-    ox = pt.reshape(o, (3, 1, 1))
-    ox = pt.broadcast_to(ox, (3, 3, 3))
-    ox = pt.reshape(ox, (27,))
-    oy = pt.reshape(o, (1, 3, 1))
-    oy = pt.broadcast_to(oy, (3, 3, 3))
-    oy = pt.reshape(oy, (27,))
-    oz = pt.reshape(o, (1, 1, 3))
-    oz = pt.broadcast_to(oz, (3, 3, 3))
-    oz = pt.reshape(oz, (27,))
-    offset_frac = pt.stack([ox, oy, oz], dim=-1)
+    axis = pt.cast(pt.arange(3, pt.DT_INT32), pt.DT_FP32) - 1.0
+    offset_frac = _periodic_offsets(axis)
 
     # Cartesian offset for each atom  [total_atoms, 27, 3]
     offset_cart = pt.zeros([total_atoms, 27, 3], pt.DT_FP32)
@@ -92,26 +101,17 @@ def min_distance_sqr_pbc(
     lattice      [3, 3]
     dist_sqr_out [N, M]   min PBC squared distance per pair
     """
-    N = coords_a.shape[0]
-    M = coords_b.shape[0]
+    num_points = coords_a.shape[0]
+    num_other_points = coords_b.shape[0]
 
     # Cartesian PBC offsets  [27, 3]
-    o = pt.cast(pt.arange(3, pt.DT_INT32), pt.DT_FP32) - 1.0
-    ox = pt.reshape(o, (3, 1, 1))
-    ox = pt.broadcast_to(ox, (3, 3, 3))
-    ox = pt.reshape(ox, (27,))
-    oy = pt.reshape(o, (1, 3, 1))
-    oy = pt.broadcast_to(oy, (3, 3, 3))
-    oy = pt.reshape(oy, (27,))
-    oz = pt.reshape(o, (1, 1, 3))
-    oz = pt.broadcast_to(oz, (3, 3, 3))
-    oz = pt.reshape(oz, (27,))
-    offset_frac = pt.stack([ox, oy, oz], dim=-1)
+    axis = pt.cast(pt.arange(3, pt.DT_INT32), pt.DT_FP32) - 1.0
+    offset_frac = _periodic_offsets(axis)
     offset_cart = pt.einsum('nk,kl->nl', offset_frac, lattice)
 
-    for i in pt.loop(range(N)):
+    for i in pt.loop(range(num_points)):
         ci = coords_a[i]
-        for j in pt.loop(range(M)):
+        for j in pt.loop(range(num_other_points)):
             diff = ci - coords_b[j]
             vecs = diff + offset_cart
             sq = pt.sum(vecs ** 2, dim=-1)
@@ -122,24 +122,26 @@ def min_distance_sqr_pbc(
 # NumPy reference (for validation)
 # ---------------------------------------------------------------------------
 
+def _numpy_periodic_offsets(lattice):
+    """Return fractional and Cartesian offsets in device enumeration order."""
+    axis = np.arange(-1, 2, dtype=np.float32)
+    grid = np.meshgrid(axis, axis, axis, indexing="ij")
+    offsets_frac = np.stack(grid, axis=-1).reshape(-1, 3)
+    return offsets_frac, offsets_frac @ lattice
+
+
 def get_pbc_distances_np(frac_coords, lattice, num_atoms=None):
     """NumPy reference for get_pbc_distances."""
-    N = len(frac_coords)
+    num_points = len(frac_coords)
     cart = frac_coords @ lattice.T
 
-    offsets_frac = []
-    for ix in (-1, 0, 1):
-        for iy in (-1, 0, 1):
-            for iz in (-1, 0, 1):
-                offsets_frac.append([ix, iy, iz])
-    offsets_frac = np.array(offsets_frac, dtype=np.float32)
-    offsets_cart = offsets_frac @ lattice
+    _, offsets_cart = _numpy_periodic_offsets(lattice)
 
-    dist_matrix = np.zeros((N, N), dtype=np.float32)
-    vec_matrix = np.zeros((N, N, 3), dtype=np.float32)
+    dist_matrix = np.zeros((num_points, num_points), dtype=np.float32)
+    vec_matrix = np.zeros((num_points, num_points, 3), dtype=np.float32)
 
-    for i in range(N):
-        for j in range(N):
+    for i in range(num_points):
+        for j in range(num_points):
             diff = cart[i] - cart[j]
             vecs = diff + offsets_cart
             sq = np.sum(vecs ** 2, axis=-1)
@@ -152,19 +154,13 @@ def get_pbc_distances_np(frac_coords, lattice, num_atoms=None):
 
 def min_distance_sqr_pbc_np(coords_a, coords_b, lattice):
     """NumPy reference for min_distance_sqr_pbc."""
-    N, M = len(coords_a), len(coords_b)
+    num_points, num_other_points = len(coords_a), len(coords_b)
 
-    offsets_frac = []
-    for ix in (-1, 0, 1):
-        for iy in (-1, 0, 1):
-            for iz in (-1, 0, 1):
-                offsets_frac.append([ix, iy, iz])
-    offsets_frac = np.array(offsets_frac, dtype=np.float32)
-    offsets_cart = offsets_frac @ lattice
+    _, offsets_cart = _numpy_periodic_offsets(lattice)
 
-    result = np.zeros((N, M), dtype=np.float32)
-    for i in range(N):
-        for j in range(M):
+    result = np.zeros((num_points, num_other_points), dtype=np.float32)
+    for i in range(num_points):
+        for j in range(num_other_points):
             diff = coords_a[i] - coords_b[j]
             vecs = diff + offsets_cart
             sq = np.sum(vecs ** 2, axis=-1)
@@ -179,19 +175,19 @@ def min_distance_sqr_pbc_np(coords_a, coords_b, lattice):
 
 def test_get_pbc_distances():
     np.random.seed(42)
-    N = 8
+    num_points = 8
     lattice = np.array([
         [5.0, 0.0, 0.0],
         [0.0, 5.0, 0.0],
         [0.0, 0.0, 5.0],
     ], dtype=np.float32)
-    frac = np.random.rand(N, 3).astype(np.float32)
+    frac = np.random.rand(num_points, 3).astype(np.float32)
 
     f_t = torch.from_numpy(frac).to('npu')
     l_t = torch.from_numpy(lattice[None]).to('npu')
-    na_t = torch.tensor([N], dtype=torch.int32, device='npu')
-    d_out = torch.zeros(N, N, dtype=torch.float32, device='npu')
-    v_out = torch.zeros(N, N, 3, dtype=torch.float32, device='npu')
+    na_t = torch.tensor([num_points], dtype=torch.int32, device='npu')
+    d_out = torch.zeros(num_points, num_points, dtype=torch.float32, device='npu')
+    v_out = torch.zeros(num_points, num_points, 3, dtype=torch.float32, device='npu')
 
     get_pbc_distances(f_t, l_t, na_t, d_out, v_out)
 
@@ -214,14 +210,14 @@ def test_min_distance_sqr_pbc():
         [1.0, 5.0, 0.0],
         [0.0, 0.0, 5.0],
     ], dtype=np.float32)
-    N, M = 6, 4
-    coords_a = np.random.randn(N, 3).astype(np.float32) * 2.0
-    coords_b = np.random.randn(M, 3).astype(np.float32) * 2.0
+    num_points, num_other_points = 6, 4
+    coords_a = np.random.randn(num_points, 3).astype(np.float32) * 2.0
+    coords_b = np.random.randn(num_other_points, 3).astype(np.float32) * 2.0
 
     a_t = torch.from_numpy(coords_a).to('npu')
     b_t = torch.from_numpy(coords_b).to('npu')
     l_t = torch.from_numpy(lattice).to('npu')
-    d_out = torch.zeros(N, M, dtype=torch.float32, device='npu')
+    d_out = torch.zeros(num_points, num_other_points, dtype=torch.float32, device='npu')
 
     min_distance_sqr_pbc(a_t, b_t, l_t, d_out)
 

@@ -1,23 +1,38 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+
 """
 GPR 测试 — 验证高斯过程回归实现正确性。
 
 Usage:
-    pytest prediction/SmallData/test_gpr.py -v
-    python -m prediction.SmallData.test_gpr
+    pytest experimental/small_data/test_gpr.py -v
+    python -m experimental.small_data.test_gpr
 """
 
 import numpy as np
 import torch
 
-from .kernels import RBFKernel, MaternKernel, PeriodicKernel, SumKernel
-from .kernels import rbf_kernel_np, matern_kernel_np
-from .gpr import (
+from experimental.small_data.gpr import (
     GaussianProcessRegressor,
     ExpectedImprovement,
     UpperConfidenceBound,
     ProbabilityOfImprovement,
     BayesianOptimizer,
     gp_predict_np,
+)
+from experimental.small_data.kernels import (
+    MaternKernel,
+    PeriodicKernel,
+    RBFKernel,
+    SumKernel,
+    matern_kernel_np,
+    rbf_kernel_np,
 )
 
 
@@ -29,7 +44,7 @@ def check(label, result, expected, rtol=RTOL, atol=ATOL):
     try:
         np.testing.assert_allclose(result, expected, rtol=rtol, atol=atol)
         print(f"  {label}:  PASS")
-    except AssertionError as e:
+    except AssertionError:
         err = np.abs(result - expected).max()
         print(f"  {label}:  FAIL (max_err={err:.2e})")
 
@@ -40,10 +55,10 @@ def test_rbf_kernel():
     x2 = np.random.randn(6, 3).astype(np.float32)
 
     kernel = RBFKernel(length_scale=1.5, variance=2.0)
-    K_t = kernel(torch.from_numpy(x1), torch.from_numpy(x2))
-    K_np = rbf_kernel_np(x1, x2, length_scale=1.5, variance=2.0)
+    torch_covariance = kernel(torch.from_numpy(x1), torch.from_numpy(x2))
+    numpy_covariance = rbf_kernel_np(x1, x2, length_scale=1.5, variance=2.0)
 
-    check("RBF kernel", K_t.detach().numpy(), K_np)
+    check("RBF kernel", torch_covariance.detach().numpy(), numpy_covariance)
 
 
 def test_matern_kernel():
@@ -53,9 +68,9 @@ def test_matern_kernel():
 
     for nu in [0.5, 1.5, 2.5]:
         kernel = MaternKernel(length_scale=1.0, variance=1.0, nu=nu)
-        K_t = kernel(torch.from_numpy(x1), torch.from_numpy(x2))
-        K_np = matern_kernel_np(x1, x2, length_scale=1.0, variance=1.0, nu=nu)
-        check(f"Matern nu={nu}", K_t.detach().numpy(), K_np)
+        torch_covariance = kernel(torch.from_numpy(x1), torch.from_numpy(x2))
+        numpy_covariance = matern_kernel_np(x1, x2, length_scale=1.0, variance=1.0, nu=nu)
+        check(f"Matern nu={nu}", torch_covariance.detach().numpy(), numpy_covariance)
 
 
 def test_sum_kernel():
@@ -67,11 +82,11 @@ def test_sum_kernel():
     k_sum = SumKernel(k1, k2)
 
     x_t = torch.from_numpy(x)
-    K = k_sum(x_t, x_t)
-    K1 = k1(x_t, x_t)
-    K2 = k2(x_t, x_t)
+    sum_covariance = k_sum(x_t, x_t)
+    covariance1 = k1(x_t, x_t)
+    covariance2 = k2(x_t, x_t)
 
-    diff = (K - (K1 + K2)).abs().max().item()
+    diff = (sum_covariance - (covariance1 + covariance2)).abs().max().item()
     assert diff < 1e-6, f"SumKernel error: {diff}"
     print(f"  SumKernel validation: PASS (max_diff={diff:.2e})")
 
@@ -154,7 +169,7 @@ def test_gp_training():
     optimizer = torch.optim.Adam(gp.parameters(), lr=1e-2)
     losses = []
 
-    for epoch in range(100):
+    for _ in range(100):
         optimizer.zero_grad()
         loss = gp.negative_log_marginal_likelihood(x, y)
         loss.backward()
@@ -211,7 +226,7 @@ def test_bo_on_simple_function():
 
     best_x, best_y = bo.maximize(objective, n_iter=10)
     print(f"  BO result: x={best_x.item():.4f}, y={best_y.item():.4f}")
-    print(f"  True optimum: x=0.5, y=1.0")
+    print("  True optimum: x=0.5, y=1.0")
     assert abs(best_x.item() - 0.5) < 0.2, f"BO failed: got x={best_x.item()}"
 
 

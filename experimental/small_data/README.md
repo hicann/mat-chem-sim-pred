@@ -143,12 +143,12 @@ GP 是小数据回归的经典方法：
 
 ## 相关资源
 
-- **GPyTorch**（https://github.com/cornellius-gp/gpytorch）：高斯过程高效工具库
-- **BoTorch**（https://github.com/pytorch/botorch）：贝叶斯优化库
-- **scikit-optimize**（https://github.com/scikit-optimize/scikit-optimize）：轻量 BO 工具
-- **learn2learn**（https://github.com/learnables/learn2learn）：小样本学习框架
-- **Open Catalyst Project**（https://opencatalystproject.org/）：催化领域公开基准
-- **HEBO**（https://github.com/huawei-noah/HEBO）：华为诺亚方舟 BO 框架
+- **[GPyTorch](https://github.com/cornellius-gp/gpytorch)**：高斯过程高效工具库
+- **[BoTorch](https://github.com/meta-pytorch/botorch)**：贝叶斯优化库
+- **[scikit-optimize](https://github.com/scikit-optimize/scikit-optimize)**：轻量 BO 工具
+- **[learn2learn](https://github.com/learnables/learn2learn)**：小样本学习框架
+- **[Open Catalyst Project](https://opencatalystproject.org/)**：催化领域公开基准
+- **[HEBO](https://github.com/huawei-noah/HEBO)**：华为诺亚方舟 BO 框架
 
 ## 本仓库中的定位
 

@@ -14,9 +14,6 @@
 
 ```
 mat-chem-sim-pred/
-├── simulation/                              # 材料性质预测
-│   └── MaterialPropertyPrediction/          #   PyTorch 参考实现
-│       └── DAO/
 ├── md/                                      # 分子动力学基础计算
 │   ├── lennard_jones/
 │   ├── gaff2/
@@ -31,12 +28,12 @@ mat-chem-sim-pred/
 │   ├── deeponet/
 │   └── pde_common/
 ├── prediction/                              # 预测优化方向
-│   ├── SmallData/                           # 小数据预测优化模型
-│   │   ├── kernels.py                       #   GP 核函数参考实现 🔧
-│   │   └── gpr.py                           #   GP 回归 + BO 参考实现 🔧
 │   └── ProcessControl/                      # 工业过程控制与预测
 │       ├── PIDModelFit/                     #   PID 整定全流程算子（12 个）✅
 │       └── TimeSeriesForecast/              #   时序预测模型算子（13 个）✅
+├── experimental/                            # 试验性 Python 项目
+│   ├── dao/                                  # 材料性质预测算子（PyPTO）
+│   └── small_data/                            # GP 回归和贝叶斯优化（PyTorch）
 ├── graph/                                   # 图学习算子（20 个）
 ├── geometry/                                # 点云和分子几何算子（6 个）
 ├── template/                                # 贡献模板

@@ -1,4 +1,12 @@
 #!/bin/bash
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
 # =============================================================================
 # postCreateCommand: 容器首次启动后的自动化环境配置
 # =============================================================================
@@ -78,7 +86,7 @@ print(f'TabNet 导入成功 ✅')
 from prediction.TimeSeries.timesnet import TimesNet
 print(f'TimesNet 导入成功 ✅')
 
-from prediction.SmallData.kernels import RBFKernel
+from experimental.small_data.kernels import RBFKernel
 print(f'GPR kernels 导入成功 ✅')
 " 2>&1 || echo "⚠ 部分模块导入失败"
 

@@ -81,8 +81,8 @@ set(MATCHEM_SKIP_OPERATORS
 
 # Python 参考实现：无 CMakeLists.txt，通过 build.sh --python 运行 pytest
 set(MATCHEM_PYTHON_OPERATORS
-    "simulation/MaterialPropertyPrediction/DAO"
-    "prediction/SmallData"
+    "experimental/dao"
+    "experimental/small_data"
 )
 
 # 其中必须跑在 NPU 上的 Python 算子（CI 在 ARM/NPU job 里执行）。

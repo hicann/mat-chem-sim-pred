@@ -1,3 +1,12 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+
 """
 PyPTO kernel: lattice parameter conversions.
 
@@ -32,7 +41,7 @@ def lattice_params_to_matrix(
     cos_g = pt.cos(angles_r[:, 2])
     sin_a = pt.sin(angles_r[:, 0])
     sin_b = pt.sin(angles_r[:, 1])
-    sin_g = pt.sin(angles_r[:, 2])
+    _sin_g = pt.sin(angles_r[:, 2])
 
     val = (cos_a * cos_b - cos_g) / (sin_a * sin_b)
     val = pt.clamp(val, -1.0, 1.0)
@@ -71,7 +80,7 @@ def lattice_params_to_matrix_single(
     angles_r = angles * deg2rad
 
     cos_a, cos_b, cos_g = pt.cos(angles_r[0]), pt.cos(angles_r[1]), pt.cos(angles_r[2])
-    sin_a, sin_b, sin_g = pt.sin(angles_r[0]), pt.sin(angles_r[1]), pt.sin(angles_r[2])
+    sin_a, sin_b, _sin_g = pt.sin(angles_r[0]), pt.sin(angles_r[1]), pt.sin(angles_r[2])
 
     val = (cos_a * cos_b - cos_g) / (sin_a * sin_b)
     val = pt.clamp(val, -1.0, 1.0)
@@ -107,11 +116,7 @@ def frac_to_cart_coords(
     num_atoms: pt.Tensor([pt.DYNAMIC], pt.DT_INT32),
     cart_out: pt.Tensor([pt.DYNAMIC, 3], pt.DT_FP32),
 ):
-    """frac_coords [total_atoms, 3] → cartesian.
-
-    lattice_nodes = repeat_interleave(lattices, num_atoms, dim=0)
-    cart = einsum('bi,bij->bj', frac_coords, lattice_nodes)
-    """
+    """Convert fractional coordinates with each atom's batch lattice."""
     batch_size = lattices.shape[0]
     total_atoms = frac_coords.shape[0]
 
@@ -208,7 +213,7 @@ def lattice_params_to_matrix_np(lengths, angles):
     a, b, c = lengths
     alpha, beta, gamma = np.radians(angles)
     cos_a, cos_b, cos_g = np.cos([alpha, beta, gamma])
-    sin_a, sin_b, sin_g = np.sin([alpha, beta, gamma])
+    sin_a, sin_b, _sin_g = np.sin([alpha, beta, gamma])
 
     val = (cos_a * cos_b - cos_g) / (sin_a * sin_b)
     val = np.clip(val, -1, 1)
