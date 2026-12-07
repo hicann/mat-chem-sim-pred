@@ -29,8 +29,8 @@ mat-chem-sim-pred/
 │   └── pde_common/
 ├── prediction/                              # 预测优化方向
 │   └── ProcessControl/                      # 工业过程控制与预测
-│       ├── PIDModelFit/                     #   PID 整定全流程算子（12 个）✅
-│       └── TimeSeriesForecast/              #   时序预测模型算子（13 个）✅
+│       └── PIDModelFit/                     #   PID 整定全流程算子（12 个）✅
+├── time_series/                             # 时序预测模型算子（21 个）
 ├── experimental/                            # 试验性 Python 项目
 │   ├── dao/                                  # 材料性质预测算子（PyPTO）
 │   └── small_data/                            # GP 回归和贝叶斯优化（PyTorch）
@@ -119,7 +119,7 @@ mat-chem-sim-pred/
 
 > PIDModelFit 提供 `common/`（CPU/NumPy reference）、`docs/`（设计文档与测试报告）、`e2e/`（全链路验证驱动）三个支撑模块。
 
-### 预测优化 — 时序预测模型（TimeSeriesForecast）
+### 预测优化 — 时序预测模型（time_series/）
 
 13 个算子面向时序预测模型的核心子图，将递归扫描、lag 聚合、LSH 分桶与框架不支持路径下沉为 NPU kernel，减少 kernel launch 与中间 Tensor 物化开销：
 
@@ -139,7 +139,7 @@ mat-chem-sim-pred/
 | | `reformer_lsh_qkv_gather` | Reformer | 复用 LSH index 整理 query/key 与 value | ✅ Ascend C |
 | | `autoformer_inference_aggregate_fused` | Autoformer | 均值归约 + TopK + softmax + 循环移位加权聚合融合 | ✅ Ascend C |
 
-> TimeSeriesForecast 提供 `docs/`（文档与 TorchAir 性能报告）和 `deliverables/`（评审与交付材料）两个支撑目录。
+> [时序预测算子族](time_series/README.md)提供 `docs/`（文档与 TorchAir 性能报告）和 `deliverables/`（评审与交付材料）两个支撑目录。
 
 ### 预测优化 — 非时序预测模型（graph/、geometry/）
 

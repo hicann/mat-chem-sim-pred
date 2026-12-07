@@ -129,9 +129,9 @@
 | 时序预训练 | 对比学习或掩码重建时序表征 | 规划中 |
 | 时序异常检测 | 基于 Autoencoder、VAE 或 Transformer 的异常检测 | 规划中 |
 
-> 仓库在 `prediction/ProcessControl/TimeSeriesForecast/` 下提供 13 个 Ascend C fused operators，覆盖 Mamba/SSM、Autoformer、Reformer、Koopa/DMD、TiRex/xLSTM、CfC、coRNN、SRU、UnICORNN 和 LTC 等模型或模型族。上表按模型或能力类别归并为 1 个已实现条目，不按 13 个独立算子重复计数。
+> 仓库在 `time_series/` 下提供 13 个 Ascend C fused operators，覆盖 Mamba/SSM、Autoformer、Reformer、Koopa/DMD、TiRex/xLSTM、CfC、coRNN、SRU、UnICORNN 和 LTC 等模型或模型族。上表按模型或能力类别归并为 1 个已实现条目，不按 13 个独立算子重复计数。
 
-> 仓库已有 `prediction/ProcessControl/TimeSeriesForecast/` 下多个时序计算组件，包括选择性扫描、lag 聚合、LSH 分桶和连续时间 RNN 扫描等实现；上表按“模型或能力类别”归并计数，不按算子数量重复计算。
+> 仓库已有 `time_series/` 下多个时序计算组件，包括选择性扫描、lag 聚合、LSH 分桶和连续时间 RNN 扫描等实现；上表按“模型或能力类别”归并计数，不按算子数量重复计算。
 
 ### 非时序图学习与预测
 

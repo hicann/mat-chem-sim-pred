@@ -41,7 +41,7 @@ repos:
           - "--Werror"
           - "--"
         # 沿用 opencann 对五个存量算子的格式豁免，路径按本仓当前布局映射。
-        exclude: ^build/|tests/third_party/|^(md/deepmd_radial_env_descriptor_fused|prediction/ProcessControl/TimeSeriesForecast/(fused_rfft_spectral_filter|fused_revin_patch_unfold_linear|mamba2_ssd_chunk_scan_grad|mlstm_chunkwise_matrix_memory))/
+        exclude: ^build/|tests/third_party/|^(md/deepmd_radial_env_descriptor_fused|time_series/(fused_rfft_spectral_filter|fused_revin_patch_unfold_linear|mamba2_ssd_chunk_scan_grad|mlstm_chunkwise_matrix_memory))/
 
   # Python 代码检查
   - repo: https://gitcode.com/gh_mirrors/ru/ruff-pre-commit

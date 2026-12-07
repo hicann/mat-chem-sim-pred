@@ -59,7 +59,7 @@ BASELINE: dict[str, list[str]] = {
         "prediction/ProcessControl/PIDModelFit/pid_step_response_features",
         "prediction/ProcessControl/PIDModelFit/pid_tuning_rule_batch",
         "prediction/ProcessControl/PIDModelFit/pid_windowed_residual_diagnostics",
-        "prediction/ProcessControl/TimeSeriesForecast/selective_scan_1d",
+        "time_series/selective_scan_1d",
         "graph/attentional_aggregation_fused",
         "graph/csr_agnn_cosine_attention_aggregate_fused",
         "graph/csr_arma_stack_propagate_fused",
