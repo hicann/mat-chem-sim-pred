@@ -27,7 +27,7 @@ R5 不再以固定 `reference/` 目录作为门禁。Python 参考测试默认 a
 | 有 `msopgen/*.json` | 15（全部在 `time_series/`） |
 | 缺 `msopgen` 的存量算子 | 44（已登记为例外） |
 | UT cpp | 30，其中仅 1 个使用 GTest |
-| 能打出的算子包 | 0（打包链路已就绪，待真机验证） |
+| 已验证打包、安装和实机调用的算子 | 1（`fused_rfft_spectral_filter`，Ascend910B1 目标） |
 
 所以现在的“正规”只能做到：
 
@@ -41,7 +41,7 @@ R5 不再以固定 `reference/` 目录作为门禁。Python 参考测试默认 a
 
 | 批次 | 范围 | 现状 | 主要工作 | 完成判据 |
 |---|---|---|---|---|
-| B0 | 基础设施 | 打包脚本、SOC 清单、R7 | 真机跑通一个 `.run` | cfc_scan_fused 可安装、可调用 |
+| B0 | 基础设施 | 打包脚本、SOC 清单、R7 | 真机跑通一个 `.run` | `fused_rfft_spectral_filter` 可安装、可调用 |
 | B1 | `time_series/` 17 个 | 15 个有 msopgen JSON | 补 2 个 JSON、补真 UT、逐 op 打包 | 17/17 有 JSON，至少 3 个有断言 UT |
 | B2a | `graph/` 16 个 | 0 个 JSON，16 个有 model_e2e | 补 JSON、把 e2e 收编成 UT/ST | 16/16 有 JSON，UT 覆盖 Graph 类 |
 | B2b | `geometry/` 6 个 | 0 个 JSON，6 个有 model_e2e | 补 JSON、把 e2e 收编成 UT/ST | 6/6 有 JSON，UT 覆盖几何类 |
@@ -93,3 +93,20 @@ python3 -m pytest tests/ut -q
 ```
 
 R7 失败说明新算子没有 `msopgen/*.json`；不要把它加进例外表，补原型定义。
+
+
+## 6. OPP 打包与安装验证
+
+在 Actions 中手动运行 `opp-package_mat-chem-sim-pred`。默认以 `Ascend910B1` 和 `aclnn` 打包 `fused_rfft_spectral_filter`。`ops` 接受空格分隔的算子名或仓库内路径。留空 `device` 时，流水线只验证每个 `.run` 的隔离安装和二进制产物。具备 NPU 的 Runner 可以为 `fused_rfft_spectral_filter` 填写逻辑设备号，执行该算子的 ACLNN 数值验证。
+
+在具备 CANN 和 Ascend 910B 的 ARM 环境中，从仓库根目录运行：
+
+```bash
+bash build.sh --package --package-require-all --soc=Ascend910B1 \
+  --framework=aclnn --package-out=build_out/opp --ops=fused_rfft_spectral_filter
+bash scripts/verify_opp_package.sh build_out/opp build_out/opp_install 0
+```
+
+将 `0` 替换为本机逻辑设备号。安装目录需为新路径。示例链接本次 `.run` 安装得到的 `libcust_opapi.so`，并通过该包的 `ASCEND_CUSTOM_OPP_PATH` 加载内核。`verification.tsv` 记录包的 SHA-256、安装结果和 smoke 状态，执行 smoke 时同时保留其数值日志。
+
+流水线用 OIDC 上传归档，按目标 SOC、源码提交和运行编号区分制品。归档包含 `.run`、`manifest.json`、`source_commit` 和验证记录。当前实机验证覆盖 Ascend910B1 目标包在 910B3 上运行，最大绝对误差为 `7.45e-7`，原示例阈值为 `1e-4`。其它 SOC 需分别验证工具链、安装和实机调用。

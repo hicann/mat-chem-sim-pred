@@ -1,0 +1,118 @@
+#
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+#
+# 手动验证 .run 打包与隔离安装。提供逻辑设备号时运行 ACLNN 数值示例。
+name: opp-package_mat-chem-sim-pred
+
+on:
+  workflow_dispatch:
+    inputs:
+      soc:
+        description: "Target SOC version"
+        required: true
+        default: "Ascend910B1"
+        type: string
+      framework:
+        description: "msopgen framework argument"
+        required: true
+        default: "aclnn"
+        type: string
+      ops:
+        description: "Space-separated Ascend C operator names or paths"
+        required: false
+        default: "fused_rfft_spectral_filter"
+        type: string
+      device:
+        description: "Logical device for fused_rfft_spectral_filter smoke, blank to verify installation only"
+        required: false
+        default: ""
+        type: string
+
+env:
+  MATCHEM_REQUIRE_CANN: "1"
+  online: ${{ vars.APPLY_LABEL }}
+
+stages:
+  stage1:
+    name: Package
+    jobs:
+      JOB_package:
+        name: Build_OPP_Package
+        permissions:
+          repository: read
+          id-token: write
+        steps:
+          - name: Checkout_code
+            identifier: process_checkout
+            uses: checkout
+            with:
+              ref: ${{ atomgit.sha }}
+          - name: Build_and_verify_package
+            identifier: package
+            env:
+              OPP_SOC: ${{ inputs.soc }}
+              OPP_FRAMEWORK: ${{ inputs.framework }}
+              OPP_OPERATORS: ${{ inputs.ops }}
+              OPP_DEVICE: ${{ inputs.device }}
+            run: |
+              set -euo pipefail
+              REPO_ROOT="${{ steps.process_checkout.outputs.path }}"
+              cd "$REPO_ROOT"
+              source scripts/lib/common.sh
+              source scripts/lib/config.sh
+              source scripts/lib/ops.sh
+              [[ "$OPP_SOC" =~ ^[A-Za-z0-9_]+$ ]] || die "invalid SOC version"
+              [[ "$OPP_FRAMEWORK" =~ ^[A-Za-z0-9_]+$ ]] || die "invalid msopgen framework"
+              [[ "${OPP_OPERATORS:-}" != *$'\n'* ]] || die "operators must be on one line"
+              read -r -a requested <<< "${OPP_OPERATORS:-fused_rfft_spectral_filter}"
+              [ "${#requested[@]}" -gt 0 ] || die "select at least one operator"
+              load_repo_config
+              discover_operators
+              operators=()
+              declare -A seen=()
+              for op in "${requested[@]}"; do
+                [[ "$op" =~ ^[A-Za-z0-9_][A-Za-z0-9_-]*(/[A-Za-z0-9_][A-Za-z0-9_-]*)*$ ]] || die "invalid operator: $op"
+                resolved="$(resolve_operator "$op")" || die "unknown operator: $op"
+                if [[ "$op" == */* ]] && [ "$resolved" != "$op" ]; then
+                  die "operator path does not exist: $op"
+                fi
+                [ "$(op_backend "$resolved")" = ascendc ] || die "$op is not an Ascend C operator"
+                [ -z "${seen[$resolved]:-}" ] || die "duplicate operator: $op"
+                seen[$resolved]=1
+                operators+=("$resolved")
+              done
+              bash build.sh --package --package-require-all --soc="$OPP_SOC" \
+                --framework="$OPP_FRAMEWORK" --package-out=build_out/opp "${operators[@]}"
+              bash scripts/verify_opp_package.sh build_out/opp build_out/opp_install "${OPP_DEVICE:-}"
+              commit="$(git rev-parse HEAD)"
+              printf '%s\n' "$commit" > build_out/opp/source_commit
+              artifact="opp_${OPP_SOC}_${commit:0:12}.tar.gz"
+              tar -czf "build_out/$artifact" -C build_out/opp .
+              [[ "$ATOMGIT_RUN_ID" =~ ^[A-Za-z0-9_-]+$ ]] || die "invalid AtomGit run identifier"
+              printf 'artifact=%s\nsoc=%s\ncommit=%s\nrun_id=%s\n' \
+                "$artifact" "$OPP_SOC" "$commit" "$ATOMGIT_RUN_ID" >> "$ATOMGIT_OUTPUT"
+          - name: oidc_auth
+            uses: huaweicloud-oidc-auth
+            with:
+              audience: ${{ secrets.audience }}
+              agency_urn: ${{ secrets.agency_urn }}
+              provider_urn: ${{ secrets.provider_urn }}
+              region: cn-north-4
+              duration: 3600
+          - name: Upload_package
+            uses: obs-upload
+            with:
+              endpoint: "https://obs.cn-north-4.myhuaweicloud.com"
+              bucket: "ascend-ci"
+              artifact-path: "${{ steps.process_checkout.outputs.path }}/build_out/${{ steps.package.outputs.artifact }}"
+              object-prefix: "${{ vars.OBS_PATH }}/opp/${{ steps.package.outputs.soc }}/${{ steps.package.outputs.commit }}/${{ steps.package.outputs.run_id }}/${{ atomgit.run_attempt }}/"
+        runs-on: ['self-hosted', 'arch=arm64', 'spec=xlarge']
+        container:
+          image: swr.cn-north-4.myhuaweicloud.com/ci_cann/ubuntu24.04_arm:lv6_v2.1027
+    fail-fast: true

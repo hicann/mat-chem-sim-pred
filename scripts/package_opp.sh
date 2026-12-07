@@ -114,6 +114,16 @@ for op in "${OPS[@]}"; do
     cp -rf "$op/op_host/." "$project/op_host/"
     cp -rf "$op/op_kernel/." "$project/op_kernel/"
 
+    # Split Host sources already register the operator. Keep only that registration.
+    if [ -f "$op/op_host/${name}_def.cpp" ] && [ ! -f "$op/op_host/${name}.cpp" ]; then
+        rm -f -- "$project/op_host/${name}.cpp"
+    fi
+    # msopgen associates the generated kernel filename with the operator metadata.
+    if [ -f "$op/op_kernel/${name}_kernel.cpp" ] && [ -f "$project/op_kernel/${name}.cpp" ] \
+        && [ ! -f "$op/op_kernel/${name}.cpp" ]; then
+        mv -f -- "$project/op_kernel/${name}_kernel.cpp" "$project/op_kernel/${name}.cpp"
+    fi
+
     # 族共享头：op_host 里的 "../../common/..." 依赖族 common/。
     family="$(dirname "$op")"
     if [ -d "$family/common" ]; then
