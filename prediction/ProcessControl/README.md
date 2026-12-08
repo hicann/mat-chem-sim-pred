@@ -6,7 +6,7 @@
 
 | 方向 | 算子/模型 | 状态 | 说明 |
 |------|-----------|------|------|
-| PID 模型辨识 | [PIDModelFit](PIDModelFit/README.md) | ✅ Ascend C 就绪 | 面向 FOPDT/IPDT/SOPDT 低阶过程模型的多回路、多候选并行辨识（12 个算子） |
+| PID 模型辨识 | [pid](../../pid/README.md) | ✅ Ascend C 就绪 | 面向 FOPDT/IPDT/SOPDT 低阶过程模型的多回路、多候选并行辨识（12 个算子） |
 | 时序预测模型 | [`time_series/`](../../time_series/README.md) | ✅ Ascend C 就绪 | 面向 SSM/Mamba、Autoformer/Reformer 等预测模型的高价值 fused operators（21 个算子目录，当前构建 3 个） |
 | 图学习 | [graph](../../graph/README.md) | ✅ Ascend C 就绪 | CSR 图传播、图注意力和图池化（20 个算子） |
 | 点云和分子几何 | [geometry](../../geometry/README.md) | ✅ Ascend C 就绪 | 点云采样、邻域查询和分子图几何（6 个算子） |

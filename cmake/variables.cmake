@@ -25,9 +25,8 @@ set(MATCHEM_OP_CATEGORIES
     "pde"
     "graph"
     "geometry"
+    "pid"
     "time_series"
-    # 兼容层（迁移期）：未迁移的算子仍在上游旧路径下，按旧根发现；迁完一族删一行
-    "prediction/ProcessControl/PIDModelFit"
 )
 
 # 暂不纳入构建的算子（实现未完成，补齐后从此处移除）

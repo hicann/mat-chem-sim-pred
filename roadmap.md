@@ -116,7 +116,7 @@
 |---|---|---|
 | PID 模型辨识与整定全流程 | 支持 FOPDT、IPDT、SOPDT 过程模型的批量辨识、残差诊断、Ziegler-Nichols/IMC/Cohen-Coon 参数生成、候选闭环仿真与评分、响应特征提取、控制性能和过程能力评估 | Ascend C 已实现 |
 
-> 仓库在 `prediction/ProcessControl/PIDModelFit/` 下提供 12 个独立 Ascend C 算子，并配套 CPU/NumPy reference、设计文档、测试报告和端到端验证工具。上表按完整 PID 整定能力链路归并计数。
+> 仓库在 `pid/` 下提供 12 个独立 Ascend C 算子，并配套 CPU/NumPy reference、设计文档、测试报告和端到端验证工具。上表按完整 PID 整定能力链路归并计数。
 
 ### 时序数据建模
 

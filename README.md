@@ -29,7 +29,7 @@ mat-chem-sim-pred/
 │   └── pde_common/
 ├── prediction/                              # 预测优化方向
 │   └── ProcessControl/                      # 工业过程控制与预测
-│       └── PIDModelFit/                     #   PID 整定全流程算子（12 个）✅
+├── pid/                                     # PID 整定全流程算子（12 个）
 ├── time_series/                             # 时序预测模型算子（21 个）
 ├── experimental/                            # 试验性 Python 项目
 │   ├── dao/                                  # 材料性质预测算子（PyPTO）
@@ -98,7 +98,7 @@ mat-chem-sim-pred/
 | `fno` | FNO 傅里叶神经网络算子推理 | ✅ Ascend C |
 | `deeponet` | DeepONet 深度算子网络推理 | ✅ Ascend C |
 
-### 预测优化 — PID 整定全流程（PIDModelFit）
+### 预测优化 — PID 整定全流程（pid/）
 
 12 个算子按 PID 整定 6 个阶段组织，覆盖从模型辨识到性能评估的完整链路：
 
@@ -117,7 +117,7 @@ mat-chem-sim-pred/
 | **⑥ 控制性能与过程能力评估** | `pid_control_performance_metrics` | 控制性能指标（IAE/ISE/ITAE 等） | ✅ Ascend C |
 | | `pid_process_capability_metrics` | 过程能力指数（Cp/Cpk 等） | ✅ Ascend C |
 
-> PIDModelFit 提供 `common/`（CPU/NumPy reference）、`docs/`（设计文档与测试报告）、`e2e/`（全链路验证驱动）三个支撑模块。
+> `pid/` 提供 `common/`（CPU/NumPy reference）、`docs/`（设计文档与测试报告）、`e2e/`（全链路验证驱动）三个支撑模块。
 
 ### 预测优化 — 时序预测模型（time_series/）
 

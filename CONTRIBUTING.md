@@ -26,8 +26,11 @@ mat-chem-sim-pred/
 ├── pde/                           # PDE 代理算子和公共模块
 ├── prediction/                     # 预测优化方向
 │   └── ProcessControl/             # 工业过程控制
-│       └── PIDModelFit/            # PID 模型辨识与整定（12 个算子）
-├── experimental/                  # DAO（PyPTO）与 SmallData（PyTorch）
+│       └── TimeSeriesForecast/    # 时序预测算子
+├── pid/                            # PID 模型辨识与整定（12 个算子）
+├── experimental/                   # 试验性 Python 项目
+│   ├── dao/                        # 材料性质预测算子（PyPTO）
+│   └── small_data/                 # GP 回归和贝叶斯优化（PyTorch）
 ├── template/                       # 算子贡献模板
 │   ├── algorithm.md
 │   ├── references.md
@@ -61,7 +64,7 @@ mat-chem-sim-pred/
 | `fno/` | 傅里叶神经算子推理算子 |
 | `deeponet/` | DeepONet 推理算子 |
 
-**prediction/ProcessControl/PIDModelFit — PID 模型辨识与整定**（12 个，Ascend C 就绪）
+**pid — PID 模型辨识与整定**（12 个，Ascend C 就绪）
 
 | 阶段 | 算子 | 公开接口 |
 |------|------|----------|
@@ -225,16 +228,16 @@ git log --pretty=fuller
 
 ### 3.2 公共模块复用
 
-如果多个算子共享等价的数学逻辑（如 PIDModelFit 下三个 `*_basis_gemm_fit` 共用 basis-GEMM 底座），可以放在同级 `common/` 目录。但需满足：
+如果多个算子共享等价的数学逻辑（如 `pid/` 下三个 `*_basis_gemm_fit` 共用 basis-GEMM 底座），可以放在同级 `common/` 目录。但需满足：
 
 - `common/` 只放真正跨算子复用的等价逻辑
 - 不得把不同业务语义混成一个带 `family` 参数的大算子
 - 每个公开算子仍需独立目录、独立 Host API、独立 kernel 入口、独立测试
 
-PIDModelFit 的 `common/` 目录是可参考的实践案例：
+`pid/` 的 `common/` 目录是可参考的实践案例：
 
 ```
-PIDModelFit/
+pid/
 ├── common/
 │   ├── pid_basis_gemm_fit_common.h
 │   ├── pid_basis_gemm_fit_host_impl.h
