@@ -23,15 +23,14 @@ R5 不再以固定 `reference/` 目录作为门禁。Python 参考测试默认 a
 
 | 指标 | 数值 |
 |---|---|
-| 纳入构建的算子 | 59 |
-| 有 `msopgen/*.json` | 15（全部在 `time_series/`） |
-| 缺 `msopgen` 的存量算子 | 44（已登记为例外） |
-| UT cpp | 30，其中仅 1 个使用 GTest |
+| 算子目录与常规构建范围 | 见[算子清单](../op_list.md) |
+| 包含 `msopgen/*.json` 的算子目录 | 20（`md/` 1 个，`time_series/` 19 个） |
+| 已纳入常规构建且包含 `msopgen/*.json` 的算子 | 2（`fused_rfft_spectral_filter`、`reformer_lsh_bucket_sort`） |
 | 已验证打包、安装和实机调用的算子 | 1（`fused_rfft_spectral_filter`，Ascend910B1 目标） |
 
 所以现在的“正规”只能做到：
 
-- 新算子：必须满足 S1–S6，否则 R7 直接失败；
+- 新算子按 S1–S6 评估交付条件。R7 检查纳入构建的算子是否具备 `msopgen` 原型；
 - 存量算子：按族分批补，例外表逐批缩短；
 - CI：先跑编译/UT，打包用手动流水线验证，不阻塞 PR。
 
@@ -42,37 +41,30 @@ R5 不再以固定 `reference/` 目录作为门禁。Python 参考测试默认 a
 | 批次 | 范围 | 现状 | 主要工作 | 完成判据 |
 |---|---|---|---|---|
 | B0 | 基础设施 | 打包脚本、SOC 清单、R7 | 真机跑通一个 `.run` | `fused_rfft_spectral_filter` 可安装、可调用 |
-| B1 | `time_series/` 17 个 | 15 个有 msopgen JSON | 补 2 个 JSON、补真 UT、逐 op 打包 | 17/17 有 JSON，至少 3 个有断言 UT |
-| B2a | `graph/` 16 个 | 0 个 JSON，16 个有 model_e2e | 补 JSON、把 e2e 收编成 UT/ST | 16/16 有 JSON，UT 覆盖 Graph 类 |
+| B1 | `time_series/` | 已有 19 个原型 | 补齐原型、补有断言的 UT、逐算子打包 | 原型覆盖本族，至少 3 个有断言 UT |
+| B2a | `graph/` | 有 model_e2e 示例 | 补原型、把 E2E 收编成 UT/ST | 原型覆盖本族，UT 覆盖图学习算子 |
 | B2b | `geometry/` 6 个 | 0 个 JSON，6 个有 model_e2e | 补 JSON、把 e2e 收编成 UT/ST | 6/6 有 JSON，UT 覆盖几何类 |
 | B3 | `pid/` 12 个 | 0 个 JSON，12 个有 Python tests | 补 JSON、把 Python 测试转成 C++ UT 或保留为 reference | 12/12 有 JSON |
-| B4 | `md/` + `pde/` 8 个 | 0 个 JSON，部分缺 tests/reference | 补 JSON、补 tests/reference | 8/8 满足 S1–S5 |
+| B4 | `md/` + `pde/` | 已有 1 个原型，部分缺正确性基准 | 补原型和测试基准 | 两个算子族满足 S1–S5 |
 
 每批的退出条件一致：
 
 1. 该族所有算子出现在 `msopgen` 覆盖列表；
 2. `--package-require-all --shard` 能对该族打包；
 3. 至少一个算子有真实断言的 UT，并在 UT stage 跑过；
-4. `layout_exceptions.json` 对应条目删除。
+4. 从 `tests/ut/test_repo_layout.py` 的 `BASELINE` 删除已补齐的例外条目。
 
 ## 4. CI 门禁的翻转顺序
 
-  阶段 1（现在）
-    Compile: --build-only
-    UT:      --test --ut=auto
-    Package: 手动流水线
-    reference: 不跑
+当前 PR 门禁在 ARM 上执行 `--build-only`，在 x86 上执行 `--reference-test --reference=auto`，
+并在 ARM 的 UT 阶段执行 `--test --ut=auto`。仅在环境提供 GTest 时执行 Ascend C 单测。
+OPP 打包走第 6 节的独立手动流程。
 
-  阶段 2（B1 完成后）
-    Compile: --build-only
-    UT:      --test --ut=required（镜像装 GTest）
-    Package: 手动流水线 + 每 PR 对 time_series 跑 --package
-    reference: 仍在 UT 内部消费，不单列 stage
+计划在 B1 完成后为 UT 镜像补齐 GTest，再将 UT 切换到 `--ut=required`，
+并验证时序算子的 PR 产包流程。
 
-  阶段 3（B2/B3 完成后）
-    Compile: --package + 上传 OBS
-    UT:      下载包 + 安装 + ctest
-    PreSmoke: 对 master/标签跑最小真机用例
+B2/B3 完成后，计划由 Compile 阶段产包并上传 OBS，UT 下载包后安装并运行 ctest，
+再对 master 或标签运行最小真机用例。
 
 原则：先在“被改动的路径”上强制，再逐步扩到全仓；不搞一次性全量整改。
 
