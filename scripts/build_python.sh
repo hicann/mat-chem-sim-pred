@@ -70,6 +70,11 @@ if missing:
     subprocess.check_call([sys.executable, "-m", "pip", "install", *missing])
 PY
 
+    # 算子目录自带 requirements.txt 时按需安装其依赖
+    if [ -f "${op}/requirements.txt" ]; then
+        "$python_bin" -m pip install -r "${op}/requirements.txt"
+    fi
+
     # DAO 依赖 pypto（tile 框架）：仅当源码确实引用时按需安装
     if grep -RqsE '^[[:space:]]*(import pypto|from pypto)' "$op" --include='*.py'; then
         "$python_bin" - <<'PY'

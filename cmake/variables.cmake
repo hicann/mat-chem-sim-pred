@@ -81,6 +81,7 @@ set(MATCHEM_SKIP_OPERATORS
 set(MATCHEM_PYTHON_OPERATORS
     "experimental/dao"
     "experimental/small_data"
+    "experimental/matrca"
 )
 
 # 其中必须跑在 NPU 上的 Python 算子（CI 在 ARM/NPU job 里执行）。

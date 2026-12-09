@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+# Domain pack: 7xxx-series Al-Zn-Mg-Cu wrought alloy (composition in wt%, Al = balance).
+name: aluminium_7xxx
+description: Al-Zn-Mg-Cu alloy, yield strength diagnosis after solution + ageing
+target: {name: yield_strength, unit: MPa, direction: maximize}
+
+tiers: [composition, process]
+
+features:
+  - {name: Zn, unit: wt%, tier: composition, bounds: [4.0, 8.0],   tunable: true}
+  - {name: Mg, unit: wt%, tier: composition, bounds: [1.0, 3.0],   tunable: true}
+  - {name: Cu, unit: wt%, tier: composition, bounds: [1.0, 2.5],   tunable: true}
+  - {name: Zr, unit: wt%, tier: composition, bounds: [0.05, 0.20], tunable: true}
+  - {name: Fe, unit: wt%, tier: composition}
+  - {name: Si, unit: wt%, tier: composition}
+  - {name: Al, unit: wt%, tier: composition, bounds: [80.0, 95.0]}
+  - {name: solution_temp, unit: degC, tier: process, bounds: [460, 490], tunable: true}
+  - {name: aging_temp,    unit: degC, tier: process, bounds: [110, 160], tunable: true}
+  - {name: aging_time,    unit: h,    tier: process, bounds: [4, 30],    tunable: true}
+  - {name: quench_medium, type: categorical, tier: process, categories: [air, polymer, water]}
+
+required_edges:
+  - [Zn, yield_strength, MgZn2 析出强化]
+  - [Mg, yield_strength, MgZn2 析出强化]
+  - [aging_temp, yield_strength, 时效温度决定析出相尺寸]
+forbidden_edges: []
+
+constraints:
+  - {type: sum, features: [Zn, Mg, Cu, Zr, Fe, Si, Al], total: 100.0, balance: Al, tol: 0.01,
+     description: 成分总和 100 wt%，Al 为余量}
+
+synthetic: {generator: aluminium_7xxx, n: 400}

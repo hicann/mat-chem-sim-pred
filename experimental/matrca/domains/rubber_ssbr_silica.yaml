@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+# Domain pack: SSBR / silica passenger-tyre tread compound.
+# Everything material-specific lives here; the engine has no rubber-specific code.
+name: rubber_ssbr_silica
+description: SSBR/BR silica tread compound, tensile strength diagnosis
+target: {name: Tensile, unit: MPa, direction: maximize}
+
+# Causal order: an edge from a later tier to an earlier one is forbidden;
+# the target property is always last.
+tiers: [polymer, formulation]
+
+features:
+  - {name: Oil_amount,  unit: phr, tier: formulation, bounds: [0, 30],  tunable: true}
+  - {name: SSBR,        unit: phr, tier: formulation}
+  - {name: BR_CB24,     unit: phr, tier: formulation}
+  - {name: SiO2_1165MP, unit: phr, tier: formulation, bounds: [55, 90], tunable: true}
+  - {name: Si69,        unit: phr, tier: formulation, bounds: [4, 12],  tunable: true}
+  - {name: TDAE,        unit: phr, tier: formulation, bounds: [0, 35],  tunable: true}
+  - {name: ZnO,         unit: phr, tier: formulation}
+  - {name: SA,          unit: phr, tier: formulation}
+  - {name: PPD6,        unit: phr, tier: formulation}
+  - {name: TMQ,         unit: phr, tier: formulation}
+  - {name: Paraffin,    unit: phr, tier: formulation}
+  - {name: CB_N375,     unit: phr, tier: formulation, bounds: [0, 20],  tunable: true}
+  - {name: CuD,         unit: phr, tier: formulation}
+  - {name: NS,          unit: phr, tier: formulation, bounds: [1, 3],   tunable: true}
+  - {name: S,           unit: phr, tier: formulation, bounds: [1, 2.5], tunable: true}
+  - {name: Styrene,     unit: "%", tier: polymer}
+  - {name: Vinyl,       unit: "%", tier: polymer}
+  - {name: Oil_type,               type: categorical, tier: formulation}
+  - {name: Structure_type,         type: categorical, tier: polymer}
+  - {name: Functionalization_type, type: categorical, tier: polymer}
+
+required_edges:
+  - [Si69,       Tensile, 硅烷偶联 → 补强 → 拉伸]
+  - [S,          Tensile, 硫磺 → 交联密度 → 拉伸]
+  - [NS,         Tensile, CBS促进剂 → 交联速率 → 拉伸]
+  - [Oil_amount, Tensile, 油料 → 稀释 → 拉伸（负效应）]
+  - [CB_N375,    Tensile, 炭黑 → 补强 → 拉伸]
+forbidden_edges: []
+
+constraints:
+  - {type: ratio, numerator: Si69, denominator: SiO2_1165MP, min: 0.06, max: 0.13,
+     description: 硅烷/白炭黑 质量比}
+
+synthetic: {generator: rubber_ssbr_silica, n: 300}

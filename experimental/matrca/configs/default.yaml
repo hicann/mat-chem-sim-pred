@@ -1,0 +1,38 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+# MatRCA run configuration (analysis budgets and model). Material knowledge lives in domains/*.yaml.
+# Every key is optional; CLI flags (--data, --output, --device, --arch, --history) override this file.
+# model.arch: mlp | ft_transformer ; model.lr: null -> 1e-3 (mlp) / 3e-3 (ft_transformer)
+# intervention.target_value: null -> baseline mean prediction -/+ target_tolerance (direction-aware)
+seed: 42
+output_dir: output
+data: {path: null, n_synthetic: null, test_size: 0.15}
+model:
+  arch: mlp
+  hidden: [64, 32]
+  d_token: 32
+  n_layers: 2
+  n_heads: 4
+  dropout: 0.0
+  lr: null
+  weight_decay: 0.001
+  max_epochs: 3000
+  patience: 200
+  val_fraction: 0.15
+  batch_size: 0
+  device: auto
+anomaly: {sigma: 1.5, fallback_percentile: 15.0}
+explain: {n_background: 80, n_permutations: 128, stability_runs: 30, stability_permutations: 32,
+  perturb_std: 0.01, cv_stable: 0.1, cv_unstable: 0.3, h_top_k: 6, h_grid: 8, h_threshold: 0.1}
+causal: {alpha: 0.05, top_n: 8, min_samples: 100, max_depth: null}
+intervention: {n_refutation: 20, refute_ratio: 0.3, backdoor_pool: 6, max_backdoor: 4,
+  cate_covariates: 6, target_value: null, target_tolerance: 0.5, max_vary: 5, n_counterfactuals: 3,
+  cf_restarts: 64, cf_steps: 300, cf_lr: 0.05, cf_l1_weight: 0.05}
+report: {top_k: 5, history_file: null, history_prior: 0.5, w_stability: 0.3, w_deviation: 0.25,
+  w_causal: 0.25, w_history: 0.2}
