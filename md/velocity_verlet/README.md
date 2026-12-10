@@ -12,7 +12,7 @@
 ## 文件结构
 
 ```
-velocity-verlet/
+velocity_verlet/
 ├── README.md
 ├── CMakeLists.txt
 ├── op_kernel/

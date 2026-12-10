@@ -12,7 +12,7 @@ Ewald求和 + PME加速的长程静电计算:
 ## 文件结构
 
 ```
-PME/
+pme/
 ├── README.md
 ├── CMakeLists.txt       # 可独立编译
 ├── op_kernel/

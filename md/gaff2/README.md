@@ -14,7 +14,7 @@
 ## 文件结构
 
 ```
-GAFF2/
+gaff2/
 ├── README.md            # 本文件
 ├── CMakeLists.txt       # 可独立编译 (含CANN引导)
 ├── op_kernel/           # Ascend C NPU kernel

@@ -44,4 +44,4 @@ cmake -S . -B build -DMATCHEM_OP=geometry/farthest_point_sampling_fused
 cmake --build build -j
 ```
 
-逐算子说明与状态见 [仓库算子清单](../README.md)。
+逐算子说明与状态见 [docs/zh/op_list.md](../docs/zh/op_list.md)。

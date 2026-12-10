@@ -46,4 +46,4 @@ cmake -S . -B build -DMATCHEM_OP=graph/csr_sage_mean_root_relu_fused
 cmake --build build -j
 ```
 
-逐算子说明与状态见 [仓库算子清单](../README.md)。
+逐算子说明与状态见 [docs/zh/op_list.md](../docs/zh/op_list.md)。

@@ -123,3 +123,4 @@ Python 项目在 `MATCHEM_PYTHON_OPERATORS` 中单独登记，可用 `bash build
 
 - [DAO](../../experimental/dao/) 面向材料性质预测，依赖配套的 PyPTO 和 CANN 环境。
 - [SmallData](../../experimental/small_data/README.md) 提供基于 PyTorch 的高斯过程回归和贝叶斯优化。
+- [MatRCA](../../experimental/matrca/README.md) 提供面向材料研发与生产的根因分析（SHAP 归因、PC 因果发现与约束反事实）PyTorch 参考实现。

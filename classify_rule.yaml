@@ -1,0 +1,28 @@
+# Open-source and release packaging scope classification (read by community tooling).
+# release   : paths included in release packages
+# unrelease : paths excluded from release packages (tests, examples, build outputs, experimental)
+mat_chem_sim_pred:
+  team: "mat_chem_sim_pred"
+  src:
+    release:
+      - md
+      - pde
+      - graph
+      - geometry
+      - pid
+      - time_series
+      - common
+      - cmake
+      - scripts
+    unrelease:
+      - "*/tests"
+      - "*/examples"
+      - "**/build"
+      - "**/build_out"
+      - "**/__pycache__"
+      - "**/.pytest_cache"
+      - "experimental"
+      - "tutorial"
+  llt:
+    ut_check: true
+    st_check: false

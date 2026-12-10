@@ -145,7 +145,7 @@ common_dirs_changed() {
     for cdir in $common_dirs_str; do
         prefix="${cdir%/}"
         if is_direct_match_dir "$prefix"; then
-            grep -qE "^${prefix}/[^/]+$" "$filelist" 2>/dev/null && return 0
+            grep -E "^${prefix}/[^/]+$" "$filelist" 2>/dev/null | grep -qvE '\.md$' && return 0
         else
             grep -q "^${prefix}/" "$filelist" 2>/dev/null && return 0
         fi

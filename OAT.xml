@@ -28,8 +28,10 @@
                 <filteritem type="filename" name="*.md" desc="Markdown documents"/>
                 <filteritem type="filename" name="requirements.txt" desc="Dependency declaration"/>
                 <filteritem type="filename" name=".gitignore" desc="Git ignore rules"/>
+                <filteritem type="filename" name=".gitattributes" desc="Git attributes config"/>
                 <filteritem type="filename" name=".clang-format" desc="Code style config"/>
                 <filteritem type="filename" name=".gitkeep" desc="Git directory placeholder, no license header required"/>
+                <filteritem type="filename" name="Third_Party_Open_Source_Software_Notice" desc="Third-party open source software notice"/>
             </filefilter>
             <filefilter name="copyrightPolicyFilter" desc="Filters for copyright header policies">
                 <filteritem type="filename" name="*.yaml" desc="YAML config files"/>
@@ -37,8 +39,10 @@
                 <filteritem type="filename" name="*.md" desc="Markdown documents"/>
                 <filteritem type="filename" name="requirements.txt" desc="Dependency declaration"/>
                 <filteritem type="filename" name=".gitignore" desc="Git ignore rules"/>
+                <filteritem type="filename" name=".gitattributes" desc="Git attributes config"/>
                 <filteritem type="filename" name=".clang-format" desc="Code style config"/>
                 <filteritem type="filename" name=".gitkeep" desc="Git directory placeholder, no copyright header required"/>
+                <filteritem type="filename" name="Third_Party_Open_Source_Software_Notice" desc="Third-party open source software notice"/>
             </filefilter>
             <filefilter name="licenseFileNamePolicyFilter" desc="Filters for LICENSE file policies">
             </filefilter>

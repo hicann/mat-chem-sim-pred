@@ -31,8 +31,12 @@ def test_residual_diagnostics_matches_cpu_loop():
     vectorized = residual_diagnostics(case.actual, case.predicted, max_lag=12)
     loop = residual_diagnostics_cpu_loop(case.actual, case.predicted, max_lag=12)
 
-    np.testing.assert_allclose(vectorized.metrics, loop.metrics, rtol=2.0e-5, atol=2.0e-4)
-    np.testing.assert_allclose(vectorized.autocorr, loop.autocorr, rtol=2.0e-5, atol=2.0e-4)
+    np.testing.assert_allclose(
+        vectorized.metrics, loop.metrics, rtol=2.0e-5, atol=2.0e-4
+    )
+    np.testing.assert_allclose(
+        vectorized.autocorr, loop.autocorr, rtol=2.0e-5, atol=2.0e-4
+    )
 
 
 def test_residual_diagnostics_known_case():
@@ -61,3 +65,24 @@ def test_residual_diagnostics_metric_sanity():
     assert np.all(result.metrics[:, idx["rmse"]] >= 0.0)
     assert np.all(result.metrics[:, idx["durbin_watson"]] >= 0.0)
     assert np.all(np.abs(result.autocorr) <= 1.0 + 1.0e-5)
+
+
+def test_perfect_prediction_has_zero_residual_metrics():
+    actual = np.array([[1.0, 2.0, 3.0, 4.0]], dtype=np.float32)
+    result = residual_diagnostics(actual, actual, max_lag=2)
+    indices = [METRIC_NAMES.index(name) for name in ("mean_residual", "mae", "rmse")]
+    np.testing.assert_array_equal(result.metrics[:, indices], np.zeros((1, 3)))
+    np.testing.assert_array_equal(result.autocorr, np.zeros((1, 2)))
+
+
+def test_mixed_batch_keeps_residual_metrics_independent():
+    actual = np.array([[1.0, 2.0, 3.0, 4.0], [1.0, 2.0, 3.0, 4.0]], dtype=np.float32)
+    predicted = actual.copy()
+    predicted[1] += np.array([-1.0, 1.0, -1.0, 1.0], dtype=np.float32)
+
+    result = residual_diagnostics(actual, predicted, max_lag=2)
+
+    np.testing.assert_array_equal(
+        result.metrics[:, METRIC_NAMES.index("rmse")], [0.0, 1.0]
+    )
+    np.testing.assert_array_equal(result.autocorr, [[0.0, 0.0], [-0.75, 0.5]])

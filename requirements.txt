@@ -1,0 +1,7 @@
+# Python baseline dependencies for CPU reference implementations and pytest.
+# Not used during Ascend C operator compilation.
+# On Ascend NPU environments, keep torch / torch_npu and numpy versions matched
+# to the installed CANN Toolkit instead of upgrading them blindly via pip.
+numpy>=1.24,<3
+pytest>=7.0
+torch>=2.0

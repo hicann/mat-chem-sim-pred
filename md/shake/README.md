@@ -12,7 +12,7 @@
 ## 文件结构
 
 ```
-SHAKE/
+shake/
 ├── README.md
 ├── CMakeLists.txt
 ├── op_kernel/

@@ -1,0 +1,28 @@
+# Third-Party Open Source Software List
+#
+# Note: The following dependencies are used only for reference implementations,
+# testing, or build tooling and are not distributed with this repository's source.
+# Exact versions are determined by the CI container images, root requirements.txt,
+# and per-project requirements.txt files. Update this file when introducing new
+# third-party dependencies.
+third_party:
+  - name: numpy
+    license: BSD-3-Clause
+    usage: CPU reference implementations and unit tests
+    distributed: false
+  - name: pytorch
+    license: BSD-3-Clause
+    usage: Reference implementations and model tests
+    distributed: false
+  - name: pytest
+    license: MIT
+    usage: Python test runner
+    distributed: false
+  - name: pyyaml
+    license: MIT
+    usage: Configuration parsing for CI, scripts, and MatRCA domain specs
+    distributed: false
+  - name: pypto
+    license: CANN Open Software License Agreement Version 2.0
+    usage: Tile programming framework for experimental/dao reference
+    distributed: false

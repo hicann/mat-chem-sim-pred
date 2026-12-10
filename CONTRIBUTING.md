@@ -16,70 +16,32 @@ See LICENSE in the root of the software repository for the full text of the Lice
 
 ## 1 仓库定位与已有算子
 
-mat-chem-sim-pred 是基于华为 CANN（Ascend C）计算框架的化工行业专用算子库，聚焦**科学计算**与**预测优化**两大方向，构建"模拟 → 数据 → 预测 → 设计 → 优化"的全链路化工 AI 算子体系。仓库整体采用 [Apache 2.0](https://www.apache.org/licenses/) 许可证；按 CANN 社区惯例，所有源文件版权声明头使用 CANN Open Software License Agreement Version 2.0 格式（详见第 7 节）。
+mat-chem-sim-pred 是基于华为 CANN（Ascend C）计算框架的工业制造算子库，聚焦工业制造的**研发**（设计、仿真、试制）与**生产**（控制、质量、运行优化）两类负载；以材料、化学与过程工业为起点，逐步覆盖流程工业与离散制造。仓库整体采用 [Apache 2.0](https://www.apache.org/licenses/) 许可证；按 CANN 社区惯例，所有源文件版权声明头使用 CANN Open Software License Agreement Version 2.0 格式（详见第 7 节）。
 
 ### 1.1 仓库结构
 
-```
+```text
 mat-chem-sim-pred/
-├── md/                            # 分子动力学算子
-├── pde/                           # PDE 代理算子和公共模块
-├── prediction/                     # 预测优化方向
-│   └── ProcessControl/             # 工业过程控制
-│       └── TimeSeriesForecast/    # 时序预测算子
-├── pid/                            # PID 模型辨识与整定（12 个算子）
-├── experimental/                   # 试验性 Python 项目
-│   ├── dao/                        # 材料性质预测算子（PyPTO）
-│   └── small_data/                 # GP 回归和贝叶斯优化（PyTorch）
-├── template/                       # 算子贡献模板
-│   ├── algorithm.md
-│   ├── references.md
-│   ├── operator_example.md
-│   └── test_architecture.md
-├── roadmap.md
-├── FAQ.md
-└── AGENTS.md
+├── md/            # 分子动力学（7 个算子）
+├── pde/           # AI for PDE（3 个算子 + pde_common）
+├── graph/         # 图学习（20 个算子）
+├── geometry/      # 点云与分子几何（6 个算子）
+├── pid/           # PID 模型辨识与整定（12 个算子）
+├── time_series/   # 时序预测（21 个算子）
+├── common/        # 跨算子公共层
+├── cmake/         # 构建配置与算子族单一配置源（variables.cmake）
+├── docs/zh/       # 文档中心
+├── examples/      # 跨算子示例（占位）
+├── experimental/  # 试验区与 Python 参考实现（dao、small_data、matrca）
+├── scripts/       # build.sh 与 OPP 打包/校验的实现
+├── tests/ut/      # 目录契约、打包契约与参考策略测试（无需 CANN）
+└── template/      # 贡献模板
 ```
 
 ### 1.2 已有算子清单
 
-贡献新算子前，建议先阅读已有算子代码作为参考。
-
-**md — 机器学习分子动力学**（6 个，Ascend C 就绪）
-
-| 算子目录 | 公开接口 | 功能 |
-|----------|----------|------|
-| `lennard_jones/` | LJ 力场 | Lennard-Jones 势能计算 |
-| `gaff2/` | GAFF2 力场 | GAFF2 分子力场 |
-| `pme/` | PME 静电 | 粒子网格 Ewald 静电求和 |
-| `shake/` | SHAKE 约束 | 键长约束算法 |
-| `velocity_verlet/` | Velocity Verlet 积分 | 分子动力学积分器 |
-| `dissipative_particle_dynamics/` | DPD | 耗散粒子动力学 |
-
-**pde — AI for PDE**（3 个，Ascend C 就绪）
-
-| 算子目录 | 功能 |
-|----------|------|
-| `pinn/` | 物理信息神经网络推理算子 |
-| `fno/` | 傅里叶神经算子推理算子 |
-| `deeponet/` | DeepONet 推理算子 |
-
-**pid — PID 模型辨识与整定**（12 个，Ascend C 就绪）
-
-| 阶段 | 算子 | 公开接口 |
-|------|------|----------|
-| 模型辨识 | `pid_fopdt_basis_gemm_fit` | `aclnnPidFopdtBasisGemmFit` |
-| 模型辨识 | `pid_ipdt_basis_gemm_fit` | `aclnnPidIpdtBasisGemmFit` |
-| 模型辨识 | `pid_sopdt_basis_gemm_fit` | `aclnnPidSopdtBasisGemmFit` |
-| 模型诊断 | `pid_residual_diagnostics` | 残差诊断 |
-| 模型诊断 | `pid_windowed_residual_diagnostics` | 窗口残差诊断 |
-| PID 参数生成 | `pid_tuning_rule_batch` | Ziegler-Nichols / IMC / Cohen-Coon |
-| 候选仿真 | `pid_fopdt_batch_rollout_score` | FOPDT 闭环仿真评分 |
-| 候选仿真 | `pid_ipdt_batch_rollout_score` | IPDT 闭环仿真评分 |
-| 候选仿真 | `pid_sopdt_batch_rollout_score` | SOPDT 闭环仿真评分 |
-| 特征提取 | `pid_step_response_features` | 阶跃响应特征提取 |
-| 性能评估 | `pid_control_performance_metrics` | 控制性能指标 |
-| 性能评估 | `pid_process_capability_metrics` | 过程能力指标 |
+完整清单与常规构建范围见 [docs/zh/op_list.md](docs/zh/op_list.md)，能力矩阵见 [README.md](README.md)。
+新增算子前，先读同族已有算子的 `CMakeLists.txt`、`op_host/`、`op_kernel/` 与 `tests/`。
 
 ---
 
@@ -187,10 +149,11 @@ git log --pretty=fuller
 
 ### 3.1 标准目录
 
-新建算子使用小写加下划线命名。根据算子所属领域放入对应一级目录：
+新建算子使用小写加下划线命名，按能力归属放入 `cmake/variables.cmake` 登记的一级算子族目录：
 
-- 分子动力学算子放入 `md/<算子名>/`，PDE 算子放入 `pde/<算子名>/`。
-- 其他科学计算算子与预测优化算子沿用各自算子族的目录。
+- 研发域：`md/<算子名>/`、`pde/<算子名>/`、`graph/<算子名>/`、`geometry/<算子名>/`；
+- 生产域：`pid/<算子名>/`、`time_series/<算子名>/`；
+- 尚未定型的原型或纯 Python 参考实现放入 `experimental/`。
 
 以下是可按算子规模裁剪的完整结构（参考 `template/operator_example.md`）；文档允许集中在 README：
 
@@ -660,32 +623,15 @@ if (n_atoms <= 0 || n_atoms > 65535) {
 ### 12.3 参考链接
 
 - GitCode PR 帮助文档：https://docs.gitcode.com/docs/help/home/org_project/pullrequests/
-- GitCode CLA 帮助文档：https://docs.gitcode.com/v1-docs/docs/pulls/cla/
+- CANN CLA 签署指南：https://gitcode.com/cann/infrastructure/blob/main/docs/cla/cla%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.md
 - CANN community 仓库：https://gitcode.com/cann/community
-- 本仓库贡献指南公告：https://gitcode.com/cann/mat-chem-sim-pred/discussions/1
+- 本仓库讨论区：https://gitcode.com/cann/mat-chem-sim-pred/discussions
 
 ---
 
 ## 13 维护团队
 
-### Maintainer
-
-- 黄剑兴 huangjianxing4@huawei.com
-- 张玉橙 zhangyucheng23@huawei.com
-- 周吉彬 zhoujibin@dicp.ac.cn
-- 高菲 gaofei06@petrochina.com.cn
-
-### Committer
-
-- 刘非 liuf23357@gmail.com
-- 刘海东 aliutec@163.com
-- 高梓博 gaozibo@petrochina.com.cn
-- 马博文 iambowen.m@qq.com
-- 刘达林 liudalin@huawei.com
-- 赵俊 roomdream@qq.com
-- 郑柳琪 2557692481@qq.com
-- 张强豪 1964035193@qq.com
-- 李姝漫 1404537011@qq.com
+仓库设 Maintainer / Committer 两级角色，完整成员名单、各参与方分工、角色职责与合入流程统一维护在 [MAINTAINERS.md](MAINTAINERS.md)，本节不再重复列出。
 
 如有疑问，按场景选择沟通渠道：
 

@@ -1,0 +1,20 @@
+Third-Party Open Source Software Notice
+
+See LICENSE in the repository root for the repository license text and
+CONTRIBUTING.md for source file copyright header conventions.
+
+The following third-party software packages are used only for reference
+implementations, testing, or build tooling and are not distributed with
+this repository's source code. Exact versions are determined by CI images,
+requirements.txt, and per-project requirements.txt files:
+
+  - NumPy (BSD-3-Clause)
+  - PyTorch (BSD-3-Clause)
+  - pytest (MIT)
+  - PyYAML (MIT)
+  - pypto (CANN Open Software License Agreement Version 2.0)
+
+Please refer to each upstream project's distribution for full license texts
+and copyright notices. When introducing new third-party code or dependencies,
+document the source and license in the PR and update
+Third_Party_Open_Source_Software_List.yaml.
