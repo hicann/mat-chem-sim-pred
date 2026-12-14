@@ -75,12 +75,20 @@ static int32_t EwaldHost_LaunchKernel(void* args, uint32_t argsSize, aclrtStream
     if (args == nullptr || argsSize != sizeof(EwaldForceArgs)) return -1;
 
     if (!g_ewald_handle) return -1;
+    if (stream == nullptr) return -1;
 
     void* overflow_dev = nullptr;
-    aclrtMalloc(&overflow_dev, 8, ACL_MEM_MALLOC_HUGE_FIRST);
-    if (overflow_dev) {
-        uint64_t zero = 0;
-        aclrtMemcpy(overflow_dev, 8, &zero, 8, ACL_MEMCPY_HOST_TO_DEVICE);
+    aclError aclRet = aclrtMalloc(&overflow_dev, 8, ACL_MEM_MALLOC_HUGE_FIRST);
+    if (aclRet != ACL_SUCCESS || overflow_dev == nullptr) {
+        fprintf(stderr, "[Ewald] aclrtMalloc overflow buffer failed (ret=%d)\n", (int32_t)aclRet);
+        return -1;
+    }
+    uint64_t zero = 0;
+    aclRet = aclrtMemcpy(overflow_dev, 8, &zero, 8, ACL_MEMCPY_HOST_TO_DEVICE);
+    if (aclRet != ACL_SUCCESS) {
+        fprintf(stderr, "[Ewald] aclrtMemcpy overflow buffer failed (ret=%d)\n", (int32_t)aclRet);
+        aclrtFree(overflow_dev);
+        return -1;
     }
 
     struct {
@@ -95,13 +103,63 @@ static int32_t EwaldHost_LaunchKernel(void* args, uint32_t argsSize, aclrtStream
     uint32_t ret = LaunchAscendKernel(g_ewald_handle, 0, 1,
         (void**)&__args, sizeof(__args), stream);
 
-    if (overflow_dev) aclrtFree(overflow_dev);
-    return (int32_t)ret;
+    // The kernel may still write the overflow flag asynchronously: wait for the
+    // stream to drain before releasing the device buffer to avoid a UAF.
+    aclError syncRet = aclrtSynchronizeStream(stream);
+    aclrtFree(overflow_dev);
+
+    if (ret != 0) {
+        fprintf(stderr, "[Ewald] LaunchAscendKernel failed (ret=%u)\n", ret);
+        return (int32_t)ret;
+    }
+    if (syncRet != ACL_SUCCESS) {
+        fprintf(stderr, "[Ewald] aclrtSynchronizeStream failed (ret=%d)\n", (int32_t)syncRet);
+        return -1;
+    }
+    return 0;
 }
 
 // ============================================================
 // EwaldHost implementation
 // ============================================================
+
+namespace {
+
+struct EwaldBufferSizes {
+    int32_t coords      = 0;
+    int32_t types       = 0;
+    int32_t type_params = 0;
+    int32_t pot         = 0;
+};
+
+int32_t ValidateEwaldInitParams(int32_t n_atoms, int32_t n_types, float box_size)
+{
+    if (n_atoms <= 0 || n_types <= 0 || !std::isfinite(box_size) || box_size <= 0.0f) {
+        fprintf(stderr, "[Ewald] Initialize rejected invalid params (n_atoms=%d, n_types=%d, box_size=%f)\n",
+                n_atoms, n_types, box_size);
+        return -1;
+    }
+    return 0;
+}
+
+bool ComputeEwaldBufferSizes(int32_t n_atoms, int32_t n_types, EwaldBufferSizes& sizes)
+{
+    const int64_t coords_sz64      = static_cast<int64_t>(n_atoms) * 3 * static_cast<int64_t>(sizeof(float));
+    const int64_t types_sz64       = static_cast<int64_t>(n_atoms) * static_cast<int64_t>(sizeof(int32_t));
+    const int64_t type_params_sz64 = static_cast<int64_t>(n_types) * 3 * static_cast<int64_t>(sizeof(float));
+    const int64_t pot_sz64         = 3 * static_cast<int64_t>(sizeof(float));
+    if (coords_sz64 > INT32_MAX || types_sz64 > INT32_MAX || type_params_sz64 > INT32_MAX) {
+        fprintf(stderr, "[Ewald] Initialize rejected buffer size overflow\n");
+        return false;
+    }
+    sizes.coords      = static_cast<int32_t>(coords_sz64);
+    sizes.types       = static_cast<int32_t>(types_sz64);
+    sizes.type_params = static_cast<int32_t>(type_params_sz64);
+    sizes.pot         = static_cast<int32_t>(pot_sz64);
+    return true;
+}
+
+} // namespace
 
 int32_t EwaldHost::Initialize(
     int32_t n_atoms, int32_t n_types,
@@ -111,11 +169,32 @@ int32_t EwaldHost::Initialize(
     aclrtStream external_stream)
 {
     if (initialized_) return 0;
+    if (ValidateEwaldInitParams(n_atoms, n_types, box_size) != 0) return -1;
+
     device_id_ = device_id;
 
     if (!g_ewald_loaded) {
         int32_t ret = EwaldHost_InitKernel();
         if (ret != 0) return ret;
+    }
+
+    EwaldBufferSizes sizes;
+    if (!ComputeEwaldBufferSizes(n_atoms, n_types, sizes)) return -1;
+
+    pot_host_ = (float*)malloc(sizes.pot);
+    if (pot_host_ == nullptr) {
+        fprintf(stderr, "[Ewald] malloc pot_host_ failed\n");
+        return -1;
+    }
+
+    if (InitContextAndStream(device_id, external_context, external_stream) != 0) {
+        free(pot_host_);
+        pot_host_ = nullptr;
+        return -1;
+    }
+    if (AllocDeviceBuffers(sizes.coords, sizes.types, sizes.type_params, sizes.pot) != 0) {
+        ReleaseInitResources();
+        return -1;
     }
 
     config_.n_atoms     = n_atoms;
@@ -127,39 +206,6 @@ int32_t EwaldHost::Initialize(
     config_.ewald_alpha = ewald_alpha;
     config_.kmax        = kmax;
 
-    int32_t coords_sz     = n_atoms * 3 * sizeof(float);
-    int32_t types_sz      = n_atoms * sizeof(int32_t);
-    int32_t type_params_sz = n_types * 3 * sizeof(float);
-    int32_t pot_sz        = 3 * sizeof(float);
-
-    pot_host_ = (float*)malloc(pot_sz);
-
-    // Use external context/stream if provided, otherwise create our own
-    if (external_context && external_stream) {
-        context_ = external_context;
-        stream_ = external_stream;
-        owns_context_ = false;
-        owns_stream_ = false;
-    } else {
-        aclrtSetDevice(device_id_);
-        aclrtContext ctx = nullptr;
-        aclrtCreateContext(&ctx, device_id_);
-        context_ = ctx;
-        aclrtCreateStream(&stream_);
-        owns_context_ = true;
-        owns_stream_ = true;
-    }
-
-    // Allocate device memory (not forces — linked externally)
-    if (coords_sz > 0)
-        aclrtMalloc(&coords_, coords_sz, ACL_MEM_MALLOC_HUGE_FIRST);
-    if (types_sz > 0)
-        aclrtMalloc(&types_, types_sz, ACL_MEM_MALLOC_HUGE_FIRST);
-    if (type_params_sz > 0)
-        aclrtMalloc(&type_params_, type_params_sz, ACL_MEM_MALLOC_HUGE_FIRST);
-    if (pot_sz > 0)
-        aclrtMalloc(&pot_, pot_sz, ACL_MEM_MALLOC_HUGE_FIRST);
-
     // Setup GM (forces will be linked separately)
     gm_.coords_gm       = coords_;
     gm_.types_gm        = types_;
@@ -169,6 +215,92 @@ int32_t EwaldHost::Initialize(
 
     initialized_ = true;
     return 0;
+}
+
+int32_t EwaldHost::InitContextAndStream(
+    int32_t device_id,
+    aclrtContext external_context,
+    aclrtStream external_stream)
+{
+    // Use external context/stream if provided, otherwise create our own
+    if (external_context && external_stream) {
+        context_ = external_context;
+        stream_ = external_stream;
+        owns_context_ = false;
+        owns_stream_ = false;
+        return 0;
+    }
+
+    if (aclrtSetDevice(device_id) != ACL_SUCCESS) {
+        fprintf(stderr, "[Ewald] aclrtSetDevice failed\n");
+        return -1;
+    }
+    aclrtContext ctx = nullptr;
+    if (aclrtCreateContext(&ctx, device_id) != ACL_SUCCESS || ctx == nullptr) {
+        fprintf(stderr, "[Ewald] aclrtCreateContext failed\n");
+        return -1;
+    }
+    context_ = ctx;
+    owns_context_ = true;
+    if (aclrtCreateStream(&stream_) != ACL_SUCCESS || stream_ == nullptr) {
+        fprintf(stderr, "[Ewald] aclrtCreateStream failed\n");
+        aclrtDestroyContext(context_);
+        context_ = nullptr;
+        owns_context_ = false;
+        return -1;
+    }
+    owns_stream_ = true;
+    return 0;
+}
+
+int32_t EwaldHost::AllocDeviceBuffers(
+    int32_t coords_sz, int32_t types_sz,
+    int32_t type_params_sz, int32_t pot_sz)
+{
+    // Allocate device memory (not forces — linked externally)
+    if (coords_sz > 0 &&
+        (aclrtMalloc(&coords_, coords_sz, ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS || coords_ == nullptr)) {
+        fprintf(stderr, "[Ewald] aclrtMalloc coords_ failed\n");
+        return -1;
+    }
+    if (types_sz > 0 &&
+        (aclrtMalloc(&types_, types_sz, ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS || types_ == nullptr)) {
+        fprintf(stderr, "[Ewald] aclrtMalloc types_ failed\n");
+        return -1;
+    }
+    if (type_params_sz > 0 &&
+        (aclrtMalloc(&type_params_, type_params_sz, ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS ||
+         type_params_ == nullptr)) {
+        fprintf(stderr, "[Ewald] aclrtMalloc type_params_ failed\n");
+        return -1;
+    }
+    if (aclrtMalloc(&pot_, pot_sz, ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS || pot_ == nullptr) {
+        fprintf(stderr, "[Ewald] aclrtMalloc pot_ failed\n");
+        return -1;
+    }
+    return 0;
+}
+
+void EwaldHost::ReleaseInitResources()
+{
+    if (coords_) aclrtFree(coords_);
+    if (types_) aclrtFree(types_);
+    if (type_params_) aclrtFree(type_params_);
+    if (pot_) aclrtFree(pot_);
+    if (pot_host_) free(pot_host_);
+    // Only destroy context/stream if we own them
+    if (owns_stream_ && stream_) aclrtDestroyStream(stream_);
+    if (owns_context_ && context_) aclrtDestroyContext(context_);
+
+    coords_ = nullptr;
+    types_ = nullptr;
+    type_params_ = nullptr;
+    pot_ = nullptr;
+    pot_host_ = nullptr;
+    stream_ = nullptr;
+    context_ = nullptr;
+    owns_context_ = true;
+    owns_stream_ = true;
 }
 
 int32_t EwaldHost::SetCoordinates(const float* host_coords) {
@@ -223,21 +355,7 @@ float EwaldHost::ComputeForces() {
 void EwaldHost::Finalize() {
     if (!initialized_) return;
 
-    if (coords_) aclrtFree(coords_);
-    if (types_) aclrtFree(types_);
-    if (type_params_) aclrtFree(type_params_);
-    if (pot_) aclrtFree(pot_);
-    // forces_ is linked, NOT owned
-
-    if (pot_host_) free(pot_host_);
-
-    // Only destroy context/stream if we own them
-    if (owns_stream_ && stream_) aclrtDestroyStream(stream_);
-    if (owns_context_ && context_) aclrtDestroyContext(context_);
-
-    coords_ = types_ = type_params_ = forces_ = pot_ = nullptr;
-    pot_host_ = nullptr;
-    stream_ = nullptr;
-    context_ = nullptr;
+    ReleaseInitResources();
+    forces_ = nullptr;  // linked, NOT owned — only drop the reference
     initialized_ = false;
 }

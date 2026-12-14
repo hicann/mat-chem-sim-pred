@@ -103,6 +103,11 @@ public:
     bool IsInitialized() const { return initialized_; }
 
 private:
+    // Initialize 拆分出的子步骤（控制单函数圈复杂度/长度在 CodeCheck 阈值内）
+    int32_t InitContextAndStream(int32_t device_id, aclrtContext external_context, aclrtStream external_stream);
+    int32_t AllocDeviceBuffers(int32_t coords_sz, int32_t types_sz, int32_t type_params_sz, int32_t pot_sz);
+    void ReleaseInitResources();
+
     bool initialized_;
     int32_t device_id_;
     aclrtContext context_;
