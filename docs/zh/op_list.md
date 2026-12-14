@@ -109,6 +109,7 @@
 | [`mamba2_ssd_chunk_scan`](../../time_series/mamba2_ssd_chunk_scan/README.md) | Mamba-2 SSD 分块扫描的四阶段 Cube-Vector 融合 | 暂缓 |
 | [`mamba2_ssd_chunk_scan_grad`](../../time_series/mamba2_ssd_chunk_scan_grad/README.md) | Mamba-2 SSD 分块扫描的反向梯度融合 | 暂缓 |
 | [`mlstm_chunkwise_matrix_memory`](../../time_series/mlstm_chunkwise_matrix_memory/README.md) | mLSTM 分块矩阵记忆（chunkwise matrix memory）融合 | 暂缓 |
+| [`mpc_box_projected_rollout_fused`](../../time_series/mpc_box_projected_rollout_fused/README.md) | 盒约束投影梯度 MPC 滚动优化融合 | 纳入 |
 | [`reformer_lsh_bucket_sort`](../../time_series/reformer_lsh_bucket_sort/README.md) | LSH 分桶排序 + sticker/inverse 构造融合 | 纳入 |
 | [`reformer_lsh_qkv_gather`](../../time_series/reformer_lsh_qkv_gather/README.md) | 复用 LSH index 整理 query/key 与 value | 暂缓 |
 | [`s6scan_fused`](../../time_series/s6scan_fused/README.md) | S6 扫描 + softplus + 累积融合 | 暂缓 |

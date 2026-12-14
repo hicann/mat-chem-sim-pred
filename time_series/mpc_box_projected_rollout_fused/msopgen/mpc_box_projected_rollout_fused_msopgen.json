@@ -1,0 +1,136 @@
+{
+  "op": {
+    "name": "MpcBoxProjectedRolloutFused",
+    "language": "cpp",
+    "attr": [
+      {
+        "name": "batch",
+        "type": "int"
+      },
+      {
+        "name": "horizon",
+        "type": "int"
+      },
+      {
+        "name": "nx",
+        "type": "int"
+      },
+      {
+        "name": "nu",
+        "type": "int"
+      },
+      {
+        "name": "num_iters",
+        "type": "int"
+      },
+      {
+        "name": "step_size",
+        "type": "float"
+      }
+    ],
+    "input": [
+      {
+        "name": "x0",
+        "dtype": [
+          "float"
+        ],
+        "format": [
+          "ND"
+        ]
+      },
+      {
+        "name": "uInit",
+        "dtype": [
+          "float"
+        ],
+        "format": [
+          "ND"
+        ]
+      },
+      {
+        "name": "A",
+        "dtype": [
+          "float"
+        ],
+        "format": [
+          "ND"
+        ]
+      },
+      {
+        "name": "BMat",
+        "dtype": [
+          "float"
+        ],
+        "format": [
+          "ND"
+        ]
+      },
+      {
+        "name": "xRef",
+        "dtype": [
+          "float"
+        ],
+        "format": [
+          "ND"
+        ]
+      },
+      {
+        "name": "qDiag",
+        "dtype": [
+          "float"
+        ],
+        "format": [
+          "ND"
+        ]
+      },
+      {
+        "name": "rDiag",
+        "dtype": [
+          "float"
+        ],
+        "format": [
+          "ND"
+        ]
+      },
+      {
+        "name": "uMin",
+        "dtype": [
+          "float"
+        ],
+        "format": [
+          "ND"
+        ]
+      },
+      {
+        "name": "uMax",
+        "dtype": [
+          "float"
+        ],
+        "format": [
+          "ND"
+        ]
+      }
+    ],
+    "output": [
+      {
+        "name": "uOpt",
+        "dtype": [
+          "float"
+        ],
+        "format": [
+          "ND"
+        ]
+      },
+      {
+        "name": "u0Cmd",
+        "dtype": [
+          "float"
+        ],
+        "format": [
+          "ND"
+        ]
+      }
+    ]
+  },
+  "comment": "Pilot msopgen stub for MpcBoxProjectedRolloutFused. SoC and packaging path are finalized in the target repository."
+}
