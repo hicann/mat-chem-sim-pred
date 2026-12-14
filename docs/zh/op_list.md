@@ -101,6 +101,7 @@
 | [`batch_spd_inv_fp32`](../../time_series/batch_spd_inv_fp32/README.md) | 批量 SPD 矩阵求逆，替换 `torch.linalg.lstsq` CPU fallback | 暂缓 |
 | [`cfc_scan_fused`](../../time_series/cfc_scan_fused/README.md) | CfC 递归扫描融合 | 暂缓 |
 | [`cornn_scan_fused`](../../time_series/cornn_scan_fused/README.md) | coRNN 递归扫描融合 | 暂缓 |
+| [`cusum_alarm_batch_fused`](../../time_series/cusum_alarm_batch_fused/README.md) | 批量双侧 CUSUM 漂移检测与报警状态机融合 | 纳入 |
 | [`fused_kan_spline_basis_linear`](../../time_series/fused_kan_spline_basis_linear/README.md) | TimeKAN 三阶 Cox-de Boor B 样条基 + SiLU 残差收缩融合 | 暂缓 |
 | [`fused_revin_patch_unfold_linear`](../../time_series/fused_revin_patch_unfold_linear/README.md) | RevIN 归一化 + patch unfold + 线性投影融合 | 暂缓 |
 | [`fused_rfft_spectral_filter`](../../time_series/fused_rfft_spectral_filter/README.md) | 实序列 FFT + 频域谱滤波 + IFFT 融合 | 纳入 |

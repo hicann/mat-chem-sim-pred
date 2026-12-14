@@ -1,0 +1,23 @@
+{
+  "op": {
+    "name": "CusumAlarmBatchFused",
+    "language": "cpp",
+    "attr": [
+      {"name": "batch_size", "type": "int"},
+      {"name": "seq_len", "type": "int"},
+      {"name": "reset_on_alarm", "type": "int"}
+    ],
+    "input": [
+      {"name": "x", "dtype": ["float"], "format": ["ND"]},
+      {"name": "mu", "dtype": ["float"], "format": ["ND"]},
+      {"name": "driftK", "dtype": ["float"], "format": ["ND"]},
+      {"name": "thresholdH", "dtype": ["float"], "format": ["ND"]}
+    ],
+    "output": [
+      {"name": "sPos", "dtype": ["float"], "format": ["ND"]},
+      {"name": "sNeg", "dtype": ["float"], "format": ["ND"]},
+      {"name": "alarms", "dtype": ["float"], "format": ["ND"]}
+    ]
+  },
+  "comment": "Pilot msopgen stub for CusumAlarmBatchFused. SoC and packaging path are finalized in the target repository."
+}

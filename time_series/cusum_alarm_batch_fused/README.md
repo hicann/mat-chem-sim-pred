@@ -1,0 +1,22 @@
+# Batched two-sided CUSUM alarm
+
+FP32 input [B,T], per-batch mean, drift and threshold; output positive and negative accumulators and alarm flags. Reset after alarm is optional. Each call starts at zero.
+
+This is a review candidate using an experimental direct-launch C ABI, despite the aclnn-prefixed symbol name. It is not the standard two-stage aclTensor/workspace/executor ACLNN interface. The caller is responsible for valid device allocations, dtype, layout, non-overlap and stream lifetime. OpDef/msopgen files are scaffolding and are not linked by this prototype CMake.
+
+See [algorithm](docs/algorithm.md), [API](docs/api_reference.md), and [benchmark](docs/benchmark.md).
+
+## Build and test
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=ascend950pr_9579
+cmake --build build -j 2
+python -m pytest tests -q
+python tests/validate_benchmark.py --build-dir build --output /tmp/cusum_alarm_batch_fused.json
+```
+
+When AscendC is absent CMake explicitly skips the device build. The NPU benchmark requires PyTorch and torch_npu.
+
+## Prior measurement
+
+Historical 950PR results (2026-10-28): B/T=16/128, 64/256, 256/512, 1024/1024; fused median 0.025/0.037/0.121/0.728 ms, eager median 9.146/17.505/36.361/73.561 ms. All four maximum absolute differences were zero. 16 device boundary cases passed. See [benchmark details](docs/benchmark.md). The migrated repository snapshot has not been rebuilt or measured on NPU.
