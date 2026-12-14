@@ -33,8 +33,7 @@ ge::graphStatus AutoCorrFusedAggregateTiling(gert::TilingContext* context)
     tiling.set_top_k(topK);
 
     context->SetBlockDim(32U);
-    timeseries_host::StoreTilingData(context, tiling);
-    return ge::GRAPH_SUCCESS;
+    return timeseries_host::StoreTilingData(context, tiling);
 }
 }  // namespace optiling
 

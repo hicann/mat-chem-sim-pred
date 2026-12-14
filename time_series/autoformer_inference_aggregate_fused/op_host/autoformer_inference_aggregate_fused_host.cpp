@@ -75,8 +75,7 @@ ge::graphStatus AutoformerInferenceAggregateFusedTiling(gert::TilingContext* con
     tiling.set_inverse_channels(1.0F / static_cast<float>(values.GetDim(2)));
     const uint32_t coreCount = timeseries_host::GetVectorCoreCount(context);
     context->SetBlockDim(timeseries_host::SelectBlockDim(static_cast<uint32_t>(values.GetDim(0)), coreCount));
-    timeseries_host::StoreTilingData(context, tiling);
-    return ge::GRAPH_SUCCESS;
+    return timeseries_host::StoreTilingData(context, tiling);
 }
 }  // namespace optiling
 

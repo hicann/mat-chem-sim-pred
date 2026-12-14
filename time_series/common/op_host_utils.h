@@ -26,28 +26,43 @@ inline uint32_t SelectBlockDim(uint32_t workItems, uint32_t coreLimit)
 
 inline uint32_t GetVectorCoreCount(gert::TilingContext* context)
 {
+    if (context == nullptr || context->GetPlatformInfo() == nullptr) {
+        return 1U;
+    }
     platform_ascendc::PlatformAscendC platform(context->GetPlatformInfo());
     return platform.GetCoreNumAiv();
 }
 
 template <typename TilingData>
-inline void StoreTilingData(gert::TilingContext* context, TilingData& tiling)
+inline ge::graphStatus StoreTilingData(gert::TilingContext* context, TilingData& tiling)
 {
+    if (context == nullptr) {
+        return ge::GRAPH_FAILED;
+    }
     auto* rawTiling = context->GetRawTilingData();
+    if (rawTiling == nullptr || rawTiling->GetData() == nullptr) {
+        return ge::GRAPH_FAILED;
+    }
     tiling.SaveToBuffer(rawTiling->GetData(), rawTiling->GetCapacity());
     rawTiling->SetDataSize(tiling.GetDataSize());
+    return ge::GRAPH_SUCCESS;
 }
 
 inline ge::graphStatus CopyFirstInputShape(gert::InferShapeContext* context)
 {
+    if (context == nullptr || context->GetInputShape(0) == nullptr || context->GetOutputShape(0) == nullptr) {
+        return ge::GRAPH_FAILED;
+    }
     *context->GetOutputShape(0) = *context->GetInputShape(0);
     return ge::GRAPH_SUCCESS;
 }
 
 inline ge::graphStatus CopyFirstInputDataType(gert::InferDataTypeContext* context)
 {
-    context->SetOutputDataType(0, context->GetInputDataType(0));
-    return ge::GRAPH_SUCCESS;
+    if (context == nullptr) {
+        return ge::GRAPH_FAILED;
+    }
+    return context->SetOutputDataType(0, context->GetInputDataType(0));
 }
 
 inline ge::graphStatus InferElementwiseShape(gert::InferShapeContext* context)
@@ -106,11 +121,7 @@ inline ge::graphStatus BuildElementwiseTiling(gert::TilingContext* context, uint
     tiling.set_tileNum(tileNum == 0 ? 1U : tileNum);
 
     context->SetBlockDim(40);
-    if (context->GetRawTilingData() == nullptr) {
-        return ge::GRAPH_FAILED;
-    }
-    StoreTilingData(context, tiling);
-    return ge::GRAPH_SUCCESS;
+    return StoreTilingData(context, tiling);
 }
 
 template <typename TilingData>
@@ -129,12 +140,18 @@ inline ge::graphStatus BuildFirstInputElementwiseTiling(gert::TilingContext* con
 
 inline ge::graphStatus InferScanOutputShape(gert::InferShapeContext* context, uint32_t hiddenDivisor)
 {
-    if (hiddenDivisor == 0U) {
+    if (context == nullptr || hiddenDivisor == 0U) {
         return ge::GRAPH_FAILED;
     }
     const gert::Shape* inputShape = context->GetInputShape(0);
     const gert::Shape* weightShape = context->GetInputShape(1);
     gert::Shape* outputShape = context->GetOutputShape(0);
+    if (inputShape == nullptr || weightShape == nullptr || outputShape == nullptr) {
+        return ge::GRAPH_FAILED;
+    }
+    if (inputShape->GetDimNum() < 1U || weightShape->GetDimNum() < 2U) {
+        return ge::GRAPH_FAILED;
+    }
     *outputShape = *inputShape;
     outputShape->SetDim(inputShape->GetDimNum() - 1, weightShape->GetDim(1) / hiddenDivisor);
     return ge::GRAPH_SUCCESS;
@@ -143,11 +160,17 @@ inline ge::graphStatus InferScanOutputShape(gert::InferShapeContext* context, ui
 template <typename TilingData>
 inline ge::graphStatus BuildScanTiling(gert::TilingContext* context, uint32_t hiddenDivisor)
 {
-    if (hiddenDivisor == 0U) {
+    if (context == nullptr || hiddenDivisor == 0U) {
+        return ge::GRAPH_FAILED;
+    }
+    if (context->GetInputShape(0) == nullptr || context->GetInputShape(1) == nullptr) {
         return ge::GRAPH_FAILED;
     }
     const auto& inputShape = context->GetInputShape(0)->GetStorageShape();
     const auto& weightShape = context->GetInputShape(1)->GetStorageShape();
+    if (inputShape.GetDimNum() < 3U || weightShape.GetDimNum() < 2U) {
+        return ge::GRAPH_FAILED;
+    }
     const uint32_t batch = static_cast<uint32_t>(inputShape.GetDim(0));
 
     TilingData tiling;
@@ -157,8 +180,7 @@ inline ge::graphStatus BuildScanTiling(gert::TilingContext* context, uint32_t hi
     tiling.set_hidden(static_cast<uint32_t>(weightShape.GetDim(1)) / hiddenDivisor);
 
     context->SetBlockDim(SelectBlockDim(batch, 32U));
-    StoreTilingData(context, tiling);
-    return ge::GRAPH_SUCCESS;
+    return StoreTilingData(context, tiling);
 }
 
 }  // namespace timeseries_host

@@ -33,8 +33,7 @@ ge::graphStatus BatchSpdInvFp32Tiling(gert::TilingContext* context)
     constexpr size_t systemWorkspaceBytes = static_cast<size_t>(16) * 1024 * 1024;
     context->GetWorkspaceSizes(1)[0] = systemWorkspaceBytes;
 
-    timeseries_host::StoreTilingData(context, tiling);
-    return ge::GRAPH_SUCCESS;
+    return timeseries_host::StoreTilingData(context, tiling);
 }
 }  // namespace optiling
 

@@ -69,8 +69,7 @@ ge::graphStatus FusedRfftSpectralFilterTiling(gert::TilingContext* context)
     tiling.set_block_dim(blockDim);
 
     context->SetBlockDim(blockDim);
-    timeseries_host::StoreTilingData(context, tiling);
-    return ge::GRAPH_SUCCESS;
+    return timeseries_host::StoreTilingData(context, tiling);
 }
 }  // namespace optiling
 

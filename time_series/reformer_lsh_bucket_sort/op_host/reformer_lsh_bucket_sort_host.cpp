@@ -52,8 +52,7 @@ ge::graphStatus ReformerLshBucketSortTiling(gert::TilingContext* context)
     tiling.set_total_buckets(static_cast<uint32_t>(*totalBuckets));
     const uint32_t coreCount = timeseries_host::GetVectorCoreCount(context);
     context->SetBlockDim(timeseries_host::SelectBlockDim(static_cast<uint32_t>(keys.GetDim(0)), coreCount));
-    timeseries_host::StoreTilingData(context, tiling);
-    return ge::GRAPH_SUCCESS;
+    return timeseries_host::StoreTilingData(context, tiling);
 }
 }  // namespace optiling
 

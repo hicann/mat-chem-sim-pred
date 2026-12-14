@@ -74,8 +74,7 @@ ge::graphStatus ReformerLshQkvGatherTiling(gert::TilingContext* context)
     const uint64_t maxUint32 = std::numeric_limits<uint32_t>::max();
     const uint32_t boundedJobs = static_cast<uint32_t>(jobs > maxUint32 ? maxUint32 : jobs);
     context->SetBlockDim(timeseries_host::SelectBlockDim(boundedJobs, timeseries_host::GetVectorCoreCount(context)));
-    timeseries_host::StoreTilingData(context, tiling);
-    return ge::GRAPH_SUCCESS;
+    return timeseries_host::StoreTilingData(context, tiling);
 }
 }  // namespace optiling
 
