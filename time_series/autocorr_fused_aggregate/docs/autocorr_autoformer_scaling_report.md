@@ -35,6 +35,5 @@ Answer: **yes, but in the same amortization sense**. The steady-state model loop
 
 ## Artifacts
 
-- Scaling JSON: `C:\tslib\docs\autocorr_autoformer_scaling_results.json`
-- This report: `C:\tslib\docs\autocorr_autoformer_scaling_report.md`
-- Ascend 910B3 环境 mirror: `/home/ql2025/work/tslib_cann_ops_dev/docs/`
+- Scaling JSON: `time_series/autocorr_fused_aggregate/docs/autocorr_autoformer_scaling_results.json`
+- This report: `time_series/autocorr_fused_aggregate/docs/autocorr_autoformer_scaling_report.md`

@@ -53,8 +53,8 @@ so fusing all K·L steps into one kernel yields a very large speedup.
 - `docs/ltc_scan_fused_probe_results.json`, `docs/ltc_scan_fused_e2e_results.json`
 
 ## Build (Ascend 910B3 环境)
-```
-python3 cann_ops/scripts/build_msopgen_kernels.py ltc_scan_fused --compute-unit ai_core-ascend910b
+```bash
+bash build.sh time_series/ltc_scan_fused
 ```
 
 ## TorchAir 补充结论

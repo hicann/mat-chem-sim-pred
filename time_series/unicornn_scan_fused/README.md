@@ -52,8 +52,8 @@ extremely launch-bound and fusion into one kernel yields the largest gain.
 - `docs/unicornn_scan_fused_probe_results.json`, `docs/unicornn_scan_fused_e2e_results.json`
 
 ## Build (Ascend 910B3 环境)
-```
-python3 cann_ops/scripts/build_msopgen_kernels.py unicornn_scan_fused --compute-unit ai_core-ascend910b
+```bash
+bash build.sh time_series/unicornn_scan_fused
 ```
 
 ## TorchAir 补充结论

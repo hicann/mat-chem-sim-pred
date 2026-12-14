@@ -45,8 +45,8 @@ batch slab, holds `y,z` in UB, no SyncAll / no GM state round-trip / no workspac
 - `docs/cornn_scan_fused_probe_results.json`, `docs/cornn_scan_fused_e2e_results.json`
 
 ## Build (Ascend 910B3 环境)
-```
-python3 cann_ops/scripts/build_msopgen_kernels.py cornn_scan_fused --compute-unit ai_core-ascend910b
+```bash
+bash build.sh time_series/cornn_scan_fused
 ```
 
 ## TorchAir 补充结论

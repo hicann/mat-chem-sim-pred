@@ -8,6 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
+#include <limits>
 #include "mamba2_ssd_chunk_scan_host.h"
 #include "mamba2_ssd_chunk_scan_tiling.h"
 #include "register/op_def_registry.h"
@@ -79,9 +80,10 @@ inline uint32_t GetChunkSizeAttr(gert::TilingContext* context)
     if (attrs == nullptr) {
         return kDefaultChunkSize;
     }
-    const uint32_t* cs = attrs->GetAttrPointer<uint32_t>(0);
-    if (cs != nullptr && *cs > 0U) {
-        return *cs;
+    const int64_t* cs = attrs->GetAttrPointer<int64_t>(0);
+    if (cs != nullptr && *cs > 0 &&
+        *cs <= static_cast<int64_t>(std::numeric_limits<uint32_t>::max())) {
+        return static_cast<uint32_t>(*cs);
     }
     return kDefaultChunkSize;
 }

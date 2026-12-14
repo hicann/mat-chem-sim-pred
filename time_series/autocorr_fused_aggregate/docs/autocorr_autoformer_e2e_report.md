@@ -92,13 +92,12 @@ AutoCorrelation is a real hotspot in the framework path:
 
 ```bash
 source /usr/local/Ascend/ascend-toolkit/set_env.sh
-cd /home/ql2025/work/tslib_cann_ops_dev
-python3 autoformer_autocorr_e2e_ctypes.py   --windows 8   --repeat 3   --result-json docs/autocorr_autoformer_e2e_results.json
+cd time_series/autocorr_fused_aggregate
+python3 tests/autoformer_autocorr_e2e_ctypes.py --windows 8 --repeat 3 --result-json docs/autocorr_autoformer_e2e_results.json
 ```
 
 ## Artifacts
 
-- Script: `C:\tslib\autoformer_autocorr_e2e_ctypes.py`
-- Result JSON: `C:\tslib\docs\autocorr_autoformer_e2e_results.json`
-- This report: `C:\tslib\docs\autocorr_autoformer_e2e_report.md`
-- Ascend 910B3 环境 mirror: `/home/ql2025/work/tslib_cann_ops_dev/`
+- Script: `time_series/autocorr_fused_aggregate/tests/autoformer_autocorr_e2e_ctypes.py`
+- Result JSON: `time_series/autocorr_fused_aggregate/docs/autocorr_autoformer_e2e_results.json`
+- This report: `time_series/autocorr_fused_aggregate/docs/autocorr_autoformer_e2e_report.md`

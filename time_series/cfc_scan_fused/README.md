@@ -46,8 +46,8 @@ slab, holds `h` in UB, no SyncAll / no GM state round-trip / no workspace).
 - `docs/cfc_scan_fused_probe_results.json`, `docs/cfc_scan_fused_e2e_results.json`
 
 ## Build (Ascend 910B3 环境)
-```
-python3 cann_ops/scripts/build_msopgen_kernels.py cfc_scan_fused --compute-unit ai_core-ascend910b
+```bash
+bash build.sh time_series/cfc_scan_fused
 ```
 
 ## TorchAir 补充结论
