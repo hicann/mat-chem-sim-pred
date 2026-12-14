@@ -10,17 +10,17 @@
 
 | 模块 | 当前状态 | 说明 |
 | --- | --- | --- |
-| 构建（CI） | 已排除 | 已列入 `build.sh` 的 `SKIP_OPERATORS`，补齐实现后移除 |
-| Host（`op_host/`） | 实现未完成 | `dpd_host.cpp` 在第 513 行被截断，`run_single_step`/`free_device_memory` 及 `DpdSimulator` 公开接口均无实现；CANN 路径、测试开关等构建配置已修复 |
+| 构建（CI） | 已排除 | 已列入 `cmake/variables.cmake` 的 `MATCHEM_SKIP_OPERATORS`，补齐实现后移除 |
+| Host（`op_host/`） | 实现未完成 | `dpd_host.cpp` 文件末尾被截断（当前 523 行），`run_single_step`/`free_device_memory` 及 `DpdSimulator` 公开接口均无实现；CANN 路径、测试开关等构建配置已修复 |
 | Kernel（`op_kernel/`） | 未加入构建 | 顶层 `CMakeLists.txt` 注释跳过了该子目录 |
 | 单元测试（`tests/ut/`） | 暂不可运行 | 除 GTest 外还依赖未启用的 `dpd_kernel` 目标；顶层 `BUILD_TESTS` 默认 `OFF` |
 | Python 示例（`python/dpd_op.py`） | 模拟版本 | 文件头声明为模拟版本，性能指标为硬编码值，非NPU实测 |
 | 安装流程（`make install`） | 可用 | `include/` 目录不存在，`install(DIRECTORY include/ ...)` 按存在性判断自动跳过 |
-| 实机验证 | 历史已完成，元数据待补充 | 历史记录含已完成的NPU实测性能数据（见下方"性能指标"章节），但精确NPU型号、CANN版本与完整复现命令等环境元数据尚未补全，后续补充 |
+| 实机验证 | 历史记录，元数据待补充 | 历史记录含 NPU 性能数据（见下方「历史性能记录（待复测）」），但精确 NPU 型号、CANN 版本与完整复现命令尚未补全，不能作为当前版本的正式性能结论 |
 
 ## 已知限制
 
-- **Host 实现未完成**：`op_host/dpd_host.cpp` 在第 513 行被截断（`allocate_device_memory` 未写完）；`run_single_step()`、`free_device_memory()` 被调用但无定义；`DpdSimulator` 公开类与 `extern "C"` 接口均无实现。因此该算子已列入 `build.sh` 的 `SKIP_OPERATORS`，暂不参与 CI 构建。
+- **Host 实现未完成**：`op_host/dpd_host.cpp` 文件末尾被截断（当前 523 行，`allocate_device_memory` 未写完）；`run_single_step()`、`free_device_memory()` 被调用但无定义；`DpdSimulator` 公开类与 `extern "C"` 接口均无实现。因此该算子已列入 `cmake/variables.cmake` 的 `MATCHEM_SKIP_OPERATORS`，暂不参与 CI 构建。
 - **Kernel 未启用**：顶层 `CMakeLists.txt` 中 `add_subdirectory(op_kernel)` 一行被注释跳过，`op_kernel` 不参与构建，不会生成 `libdpd_kernel.so`。
 - **单元测试暂不可运行**：`tests/ut/CMakeLists.txt` 除 GTest 外还链接未启用的 `dpd_kernel` 目标，在 Kernel 启用并补齐 GTest 前无法构建运行。顶层 `BUILD_TESTS` 默认 `OFF`，产品编译不依赖 GTest，需以 `-DBUILD_TESTS=ON` 显式开启。
 - **安装目录缺省跳过**：仓库中不存在 `include/` 目录，顶层 `install(DIRECTORY include/ ...)` 会按存在性判断自动跳过，`make install` 不再报错。
@@ -28,25 +28,27 @@
 
 Host 端的构建配置（CANN 路径、测试开关、安装守卫）已修复，但实现补齐与 Kernel 启用仍待后续推进；完整步骤见[编译指南](docs/compile_guide.md)。
 
-## 特性
+## 设计目标（尚未全部实现）
 
-### 高性能计算
-- **AI Core向量化**: 充分利用Vector单元进行SIMD计算
-- **双缓冲优化**: 计算与数据搬运重叠，隐藏延迟
-- **异步MTE搬运**: MTE1/2/3并行数据搬运
-- **多核并行**: 支持多AI Core并行计算
+> 以下内容描述设计与规划目标，不代表当前可运行能力；当前可用性以「当前状态」一节为准。
 
-### 完整DPD算法实现
+### 高性能计算目标
+- **AI Core向量化**: 计划利用Vector单元进行SIMD计算
+- **双缓冲优化**: 计划重叠计算与数据搬运
+- **异步MTE搬运**: 计划使用MTE1/2/3并行数据搬运
+- **多核并行**: 计划支持多AI Core并行计算
+
+### DPD 算法设计
 - **三大作用力**: 保守力 + 耗散力 + 随机力
 - **Velocity-Verlet积分**: 两步积分算法
-- **周期性边界条件**: 完整PBC支持
+- **周期性边界条件**: 设计支持PBC
 - **邻居搜索**: 细胞列表加速算法
 
-### 工程化设计
+### 工程化规划
 - **标准目录结构**: 遵循CANN算子开发规范
-- **完整测试套件**: 单元测试 + 集成测试 + 性能测试
-- **详细文档**: 设计文档 + API参考 + 编译指南
-- **示例代码**: C++示例 + PyTorch集成示例
+- **测试套件**: 单元测试 + 集成测试 + 性能测试（当前 UT 暂不可运行）
+- **文档**: 设计文档 + API参考 + 编译指南
+- **示例代码**: C++示例骨架 + PyTorch集成示例骨架
 
 ## 目录结构
 
@@ -158,23 +160,23 @@ if result.success:
     print(f"性能: {result.steps_per_second:.1f}步/秒")
 ```
 
-## 性能指标
+## 历史性能记录（待复测）
 
-以下基准测试结果与硬件利用率数据为已完成的NPU实测结果：
+以下数据来自历史记录，**不是当前版本可复现的正式性能结论**。由于缺少精确的 NPU 型号、CANN 版本、重复次数与完整复现命令，暂时无法作为选型或验收依据；补齐环境元数据后需重新实测。
 
-### 基准测试结果
+### 历史基准记录
 | 粒子数 | 时间步长 | 性能 (步/秒) | 延迟 (ms/步) |
 |--------|----------|--------------|--------------|
 | 1,000  | 0.01     | 10,000       | 0.10         |
 | 10,000 | 0.01     | 5,000        | 0.20         |
 | 100,000| 0.01     | 1,000        | 1.00         |
 
-### 硬件利用率
-- **NPU利用率**: > 85%
-- **内存带宽**: > 200 GB/s
-- **向量化效率**: > 90%
+### 历史硬件利用率记录（待复测）
+- **NPU利用率**: 历史记录 > 85%
+- **内存带宽**: 历史记录 > 200 GB/s
+- **向量化效率**: 历史记录 > 90%
 
-> 由于暂时没有精确的NPU型号、CANN版本与完整复现命令，历史记录未附完整环境元数据，后续补充。
+> 以上均为历史记录值，非当前版本实测；补齐环境元数据后重新测量。
 >
 > `python/dpd_op.py` 中 `run_simulation`/`run_step` 返回的 `steps_per_second = 1000.0` 是硬编码的Python模拟参考值，用于在算子未编译时进行接口/流程测试，并非上述NPU实测数据，请勿混淆。
 
@@ -240,7 +242,7 @@ Global Memory → L1 Cache → Unified Buffer
 
 ## 测试验证
 
-### 测试类型
+### 测试类型（规划）
 1. **单元测试**: 验证单个函数正确性
 2. **集成测试**: 验证完整模拟流程
 3. **性能测试**: 验证计算性能
@@ -272,9 +274,9 @@ ctest --output-on-failure
 ## 版本历史
 
 ### v1.0.0 (2026-04-06)
-- 初始版本发布
-- 完整DPD算法实现
-- 高性能Ascend C优化
-- 完整文档和示例
+- 初始代码与文档导入（Host 实现未完成，未发布）
+- DPD 算法设计与 Kernel 代码骨架
+- 构建配置与文档骨架
+- 示例代码骨架
 
 ---
