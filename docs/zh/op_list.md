@@ -118,6 +118,7 @@
 | [`sru_scan_fused`](../../time_series/sru_scan_fused/README.md) | SRU 递归扫描融合 | 暂缓 |
 | [`timesnet2d_period_fold_aggregate`](../../time_series/timesnet2d_period_fold_aggregate/README.md) | TimesNet 二维多周期折叠 + stencil 滤波 + softmax 幅度聚合 | 暂缓 |
 | [`tirex_slstm_cell`](../../time_series/tirex_slstm_cell/README.md) | sLSTM 门控 + 稳定化 + 状态更新融合 | 暂缓 |
+| [`toto2_quantile_sort9_fused`](../../time_series/toto2_quantile_sort9_fused/README.md) | 九分位无分支排序网络融合 | 纳入 |
 | [`unicornn_scan_fused`](../../time_series/unicornn_scan_fused/README.md) | UnICORNN 递归扫描融合 | 暂缓 |
 
 ## Python 项目
