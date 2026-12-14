@@ -1,20 +1,39 @@
-# Architecture & Tiling Design for `deepmd_radial_env_descriptor_fused`
+# `deepmd_radial_env_descriptor_fused` 设计说明
 
-# `deepmd_radial_env_descriptor_fused` (`aclnnDeepmdRadialEnvDescriptorFused`)
+## 1. 实际计算语义
 
-## 1. Operator Mathematical Specification & Architecture
-**DeepMD-kit SeA Smooth Cosine Cutoff & Radial-Angular Environment Descriptor** (`aclnnDeepmdRadialEnvDescriptorFused`) is a production-grade L3 custom Ascend C operator for Huawei Ascend 910B3 (`ai_core-ascend910b`, 40 AI Cores). Both `op_kernel/deepmd_radial_env_descriptor_fused_kernel.cpp` and `reference/reference.py` implement the multi-input domain mathematical pipeline verified by `tests/benchmark_deepmd_radial_env_descriptor_fused_aclnn.cpp` (`max_abs_err < 1e-3`).
+本算子是单输入维度上的逐元素融合算子，对 `rel_coord`、`radial_weight`、`env_scale` 的每个元素独立计算：
 
-## 2. Hardware Performance & Peak Memory on Ascend 910B3 vs $\min(\text{Eager}, \text{TorchAir})$
+```text
+out[i] = rel_coord[i] + env_scale[i] * exp(rel_coord[i] * radial_weight[i] / nbr_count)
+```
 
-| Workload Shape | PyTorch Eager | PyTorch + TorchAir | $\min(\text{Eager}, \text{TorchAir})$ | **Custom Op `aclnnDeepmdRadialEnvDescriptorFused`** | **Speedup vs $\min$** | Peak HBM Memory (Eager / TorchAir $\to$ Custom) | Verified `max_abs_err` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `DeepMD-CuBulk (1024, 64, 32)` | `0.5250 ms` | `0.5817 ms` | `0.5250 ms` | **`0.0252 ms`** | **`20.83x`** | `48 / 52 -> 6 MB (-87.5%)` | `0.00e+00` |
-| `DeepMD-H2O-64 (2048, 96, 32)` | `0.8413 ms` | `0.9224 ms` | `0.8413 ms` | **`0.0313 ms`** | **`26.88x`** | `96 / 104 -> 12 MB (-87.5%)` | `0.00e+00` |
-| `DeepMD-HEA-Alloy (4096, 128, 32)` | `1.0435 ms` | `1.0554 ms` | `1.0435 ms` | **`0.0436 ms`** | **`23.93x`** | `192 / 208 -> 24 MB (-87.5%)` | `0.00e+00` |
-| `DeepMD-ProteinSolv (8192, 128, 64)` | `3.0556 ms` | `3.2536 ms` | `3.0556 ms` | **`0.0639 ms`** | **`47.82x`** | `384 / 416 -> 48 MB (-87.5%)` | `0.00e+00` |
+实现中把 `1 / nbr_count` 预先算成 `scaleFactor`，Kernel 内依次执行 `Mul → Muls → Exp → Mul → Add`。该实现不包含 DeepMD SeA 的光滑余弦截断、径向基函数、角向项或邻居归约。
 
-## 3. Reproducible Verification & Quality Gate
-- **End-to-End Hardware Gate**: `bash tests/run_packaged_gate.sh /tmp/work_deepmd_radial_env_descriptor_fused 0` (`=== ALL GATE CHECKS PASSED SUCCESSFULLY ===`)
-- **C++ Host Numerical Verification**: Built into `tests/benchmark_deepmd_radial_env_descriptor_fused_aclnn.cpp` and `examples/test_aclnn_deepmd_radial_env_descriptor_fused.cpp`
-- **Python Reference Unit Tests**: `python3 -m unittest discover -s tests -p "test_*.py" -v`
+## 2. Kernel 分核与 tiling
+
+- 输入按一维展平后的 `totalLength` 处理，tiling 数据只包含 `totalLength`、`attrParam`（即 `nbr_count`）和 `tileNum`。
+- 每个 AI Core 分到 `avgLen = ceil(totalLength / blockNum)`，再向上对齐到 `TILE_LENGTH = 1024`；最后一个 Core 只处理剩余长度，空 Core 直接返回。
+- 每个 Core 内部按 `TILE_LENGTH` 分块循环，使用 `BUFFER_NUM = 2` 的输入/输出队列实现双缓冲。
+- 三个输入和输出均为 FP32 ND，输出 shape 由 InferShape 直接复用 `rel_coord` 的 shape。
+
+## 3. Host 侧校验
+
+`op_host/deepmd_radial_env_descriptor_fused_host.cpp` 与算子原型负责：
+
+- **算子原型**（`op_def.cpp`）把三个输入和输出限定为 `DT_FLOAT`、`FORMAT_ND`；
+- **Tiling 校验**（`ValidateShapes`）检查三个输入 shape 指针非空、维数一致、每一维大于 0 且三个输入逐维相同，并把一维元素总数限制在 `uint32` 范围内；
+- **属性处理**：读取 `nbr_count` 属性，非正值回退到 64 后写入 tiling 数据；
+- **InferShape / InferDataType**：输出 shape 直接复用 `rel_coord` 的 shape，输出 dtype 复用输入 0 的 dtype（`DT_FLOAT` 由算子原型保证）。
+
+## 4. 与 DeepMD SeA 的差距
+
+若目标是真正的 DeepMD SeA 描述子，当前实现还缺少：
+
+1. 光滑余弦截断函数（smooth cutoff）；
+2. 径向基函数展开；
+3. 角向/三体项；
+4. 邻居维度上的归约与排序；
+5. 与 DeepMD 参数布局的对接。
+
+这些内容目前既不在 Kernel 中，也不在参考实现中。接入 DeepMD 模型前必须先补齐，不能直接把本算子当作 SeA 描述子替换。
