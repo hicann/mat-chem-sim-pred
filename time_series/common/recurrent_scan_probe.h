@@ -11,6 +11,8 @@
 
 #include "acl_probe_utils.h"
 
+#include <cstdint>
+#include <exception>
 #include <string>
 
 namespace timeseries_examples {
@@ -132,6 +134,21 @@ int VerifyScan(ScanShape shape, const std::vector<int64_t>& weightsShape, int64_
     return tolerance == 0.0f || maxDiff < tolerance ? 0 : 2;
 }
 
+inline bool ParseScanInteger(const char* text, int64_t& value)
+{
+    if (text == nullptr) {
+        return false;
+    }
+    try {
+        size_t consumed = 0;
+        const std::string argument(text);
+        value = std::stoll(argument, &consumed);
+        return consumed == argument.size();
+    } catch (const std::exception&) {
+        return false;
+    }
+}
+
 template <typename RunCase>
 int RunScanProbe(int argc, char** argv, RunCase runCase)
 {
@@ -139,9 +156,28 @@ int RunScanProbe(int argc, char** argv, RunCase runCase)
     int repeats = 0;
     bool check = true;
     if (argc >= 5) {
-        shape = {std::stoll(argv[1]), std::stoll(argv[2]), std::stoll(argv[3]), std::stoll(argv[4])};
-        repeats = argc >= 6 ? std::stoi(argv[5]) : 0;
-        check = argc >= 7 && std::stoi(argv[6]) != 0;
+        int64_t batch = 0;
+        int64_t length = 0;
+        int64_t input = 0;
+        int64_t hidden = 0;
+        int64_t repeatArgument = 0;
+        int64_t checkArgument = 0;
+        if (!ParseScanInteger(argv[1], batch) || !ParseScanInteger(argv[2], length) ||
+            !ParseScanInteger(argv[3], input) || !ParseScanInteger(argv[4], hidden) ||
+            (argc >= 6 && !ParseScanInteger(argv[5], repeatArgument)) ||
+            (argc >= 7 && !ParseScanInteger(argv[6], checkArgument))) {
+            std::cerr << "Invalid numeric argument; usage: " << argv[0]
+                      << " [B L IN H [repeats [check]]]" << std::endl;
+            return 1;
+        }
+        if (batch <= 0 || length <= 0 || input <= 0 || hidden <= 0 || repeatArgument < 0 ||
+            repeatArgument > INT32_MAX) {
+            std::cerr << "Invalid shape or repeat count; shape dimensions must be positive" << std::endl;
+            return 1;
+        }
+        shape = {batch, length, input, hidden};
+        repeats = static_cast<int>(repeatArgument);
+        check = argc >= 7 && checkArgument != 0;
     }
     ProbeRuntime runtime;
     if (!runtime.Init({"libascend_all_ops.so", "libcust_opmaster_rt2.0.so", "libcust_opapi.so"})) {
