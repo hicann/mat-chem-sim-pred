@@ -6,8 +6,8 @@
 
 迭代键长约束算法，固定含氢键长（如C-H, O-H）:
 - 对每对约束原子施加位置修正
-- 迭代至所有约束满足容差 (默认1×10⁻⁴ nm)
-- 与Velocity Verlet配合使用(先积分→后约束)
+- 迭代至所有约束满足容差（`ShakeHost` 默认 1×10⁻¹⁰ nm²，注意是键长平方误差）
+- 与 Velocity Verlet 配合使用（先积分 → 后约束）
 
 ## 文件结构
 
@@ -34,18 +34,25 @@ make -j4
 
 ## 快速使用
 
+`ShakeHost` 复用调用方已创建的 ACL context/stream；坐标与目标键长单位为 nm。
+
 ```cpp
 #include "shake_host.h"
 
-SHAKEConfig cfg;
-cfg.num_constraints = n_bonds;
-cfg.max_iter = 100;
-cfg.tolerance = 1e-4;
+ShakeHost shake;
 
-SHAKEHost shake;
-shake.Initialize(cfg);
-shake.UploadConstraints(constraint_pairs, bond_lengths);
-shake.Apply(coords, masses, dt);  // 约束坐标
+// 1. 初始化：原子数、1/m 数组（nullptr 表示全部按 1.0 处理）、ACL context/stream
+int32_t ret = shake.Initialize(n_atoms, inv_masses, context, stream,
+                               /*device_id=*/0,
+                               /*tolerance=*/1e-10f,   // nm²
+                               /*max_iterations=*/100);
+if (ret != 0) { /* 处理初始化失败 */ }
+
+// 2. 设置约束：0-indexed 原子对、目标键长、时间步
+shake.SetConstraints(n_constraints, constraint_pairs, target_lengths, /*dt=*/0.001f);
+
+// 3. 对 Host 端坐标施加约束；返回迭代次数（负数表示未收敛）
+int32_t iters = shake.Apply(coords);   // float[n_atoms * 3]，原地修改，单位 nm
 ```
 
 ## 参考

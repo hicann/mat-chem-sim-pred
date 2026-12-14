@@ -1,6 +1,6 @@
 # PME — 长程静电 (Particle Mesh Ewald)
 
-**类型**: NPU AIV Kernel | **依赖**: FFTW3 | **编译**: 可独立编译
+**类型**: NPU AIV Kernel | **依赖**: 无（NPU 路径）；FFTW3 仅用于未纳入 CMake 构建的 CPU 参考头文件 `op_host/pme_host.h` | **编译**: 可独立编译
 
 ## 功能
 
@@ -18,10 +18,11 @@ pme/
 ├── op_kernel/
 │   ├── pme_kernel.cpp   # PME主kernel (spread + convolution)
 │   ├── pme_spread.h     # B-spline电荷涂抹
-│   ├── pme_fft3d.h      # 3D FFT (依赖FFTW3)
+│   ├── pme_fft3d.h      # 3D FFT (NPU kernel 内实现)
 │   └── ewald_*.h/cpp    # Ewald实空间
 ├── op_host/
-│   ├── pme_host2.h/.cpp # PME Host端
+│   ├── pme_host2.h/.cpp # PME Host端（NPU，纳入构建）
+│   ├── pme_host.h       # CPU 参考头文件（依赖 FFTW3，未纳入构建）
 │   └── ewald_host.h/.cpp # Ewald Host端
 └── docs/algorithm.md
 ```
@@ -36,22 +37,31 @@ make -j4
 
 ## 快速使用
 
+以下示例对应 `op_host/pme_host2.h` 的 NPU Host 接口；坐标与盒子单位为 nm，`ewald_alpha` 单位为 nm⁻¹。
+
 ```cpp
 #include "pme_host2.h"
-#include "ewald_host.h"
 
-// PME参数
-PMEConfig cfg;
-cfg.grid_x = 32; cfg.grid_y = 32; cfg.grid_z = 32;
-cfg.order = 4;      // B-spline阶数
-cfg.ewald_beta = 3.0;  // Ewald分裂参数
-cfg.rcoulomb = 1.4;    // 实空间截断
-cfg.box = {Lx, Ly, Lz};
+PMEHost pme;
 
-// Host端
-PMEHost2 pme;
-pme.Initialize(cfg);
-pme.ComputeForces(charges, coords, forces, &energy);
+// 1. 初始化：原子数、盒子边长、Ewald 分裂参数、FFT 网格、B-spline order
+int32_t ret = pme.Initialize(n_atoms,
+                             /*box_size=*/5.0f,
+                             /*ewald_alpha=*/3.0f,
+                             /*mesh_dim=*/32,
+                             /*spline_order=*/4);
+if (ret != 0) { /* 处理初始化失败 */ }
+
+// 2. 上传电荷与坐标
+pme.SetCharges(charges, n_atoms);   // float[n_atoms]
+pme.SetCoordinates(coords);         // float[n_atoms * 3]
+
+// 3. 预计算 DFT 矩阵/影响函数，并挂接已有 GM 力缓冲区（必须）
+pme.PrecomputeDFT();
+pme.LinkGMForces(gaff2.GetForcesDevicePtr());  // 必须：倒易空间力累加到该 GM 缓冲区（未挂接时 ComputeForces() 直接返回 0）
+
+// 4. 执行 spread → FFT → influence → IFFT → interpolate
+float e_recip = pme.ComputeForces();
 ```
 
 ## 参考

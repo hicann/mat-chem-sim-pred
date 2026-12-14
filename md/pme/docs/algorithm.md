@@ -47,7 +47,7 @@ PME将电荷分布到网格上，用3D FFT计算倒易空间和，将复杂度�
 
 ### B样条插值
 
-使用3阶B样条（$n_{\text{order}}=3$）将点电荷平滑分配到网格点：
+使用三次 B 样条（degree $n=3$，order $=4$）将点电荷平滑分配到网格点，与代码中的 `spline_order = 4` 一致：
 
 $$W_p(x) = \frac{1}{6} \begin{cases} (2-x)^3 & 0 \leq x < 1 \\ 4 - 6x^2 + 3x^3 & 1 \leq x < 2 \\ (x-4)^3 & 2 \leq x < 3 \end{cases}$$
 
