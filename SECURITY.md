@@ -39,7 +39,7 @@
 |---|---|---|---|---|
 | 许可参考 | 不涉及 | CONTRIBUTING.md | [https://www.apache.org/licenses/](https://www.apache.org/licenses/) | Apache 2.0 许可证全文参考。本仓不依赖、不下载 |
 | 社区帮助 | 不涉及 | CONTRIBUTING.md | [https://docs.gitcode.com/docs/help/home/org_project/pullrequests/](https://docs.gitcode.com/docs/help/home/org_project/pullrequests/) | GitCode PR 帮助文档链接，仅用于社区指引，不涉及依赖 |
-| 社区帮助 | 不涉及 | CONTRIBUTING.md | [https://docs.gitcode.com/v1-docs/docs/pulls/cla/](https://docs.gitcode.com/v1-docs/docs/pulls/cla/) | GitCode CLA 帮助文档链接，仅用于社区指引 |
+| 社区帮助 | 不涉及 | CONTRIBUTING.md | [https://gitcode.com/cla](https://gitcode.com/cla) | GitCode CLA 签署入口，仅用于社区指引 |
 | 三方件声明 | 不涉及 | README.md / FAQ.md / CONTRIBUTING.md | [https://gitcode.com/ascend/pytorch](https://gitcode.com/ascend/pytorch) | torch_npu 上游获取地址，用于社区参考。PyTorch 由用户自行安装，本仓不下载、不分发 |
 
 ## 漏洞机制说明

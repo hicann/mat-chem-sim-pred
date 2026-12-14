@@ -226,7 +226,7 @@ scenarios:
 | docs/benchmark.md | 47 / 60 | 13 个 |
 | docs/test_report.md | 39 / 60 | 21 个（L3 门槛） |
 | reference/ | 21 / 60 | 39 个（仅目录计数，须结合等价正确性基准核查） |
-| tests/test_<op>.py | 56 / 60 | 4 个 |
+| `tests/test_<op>.py` | 56 / 60 | 4 个 |
 | tests/ut/op_kernel | 29 / 60 | 31 个 |
 | tests/benchmark_* | 30 / 60 | 30 个 |
 | `_tiling` 命名 | 18 / 60 | 需逐个确认（部分单元确无 tiling 阶段） |
