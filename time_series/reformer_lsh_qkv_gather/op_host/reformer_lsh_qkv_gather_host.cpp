@@ -24,45 +24,62 @@ bool FitsUint32(int64_t value)
 }
 
 bool CanMultiply(uint64_t lhs, uint64_t rhs) { return rhs == 0U || lhs <= std::numeric_limits<uint64_t>::max() / rhs; }
-}  // namespace
 
-namespace optiling
+bool HasTilingContext(const gert::TilingContext* context)
 {
-ge::graphStatus ReformerLshQkvGatherTiling(gert::TilingContext* context)
+    return context != nullptr && context->GetInputShape(0) != nullptr &&
+           context->GetInputShape(1) != nullptr && context->GetInputShape(2) != nullptr &&
+           context->GetRawTilingData() != nullptr && context->GetRawTilingData()->GetData() != nullptr;
+}
+
+bool IsShapeValid(const gert::Shape& source, const gert::Shape& second, const gert::Shape& indices)
 {
-    const auto& source = context->GetInputShape(0)->GetStorageShape();
-    const auto& second = context->GetInputShape(1)->GetStorageShape();
-    const auto& indices = context->GetInputShape(2)->GetStorageShape();
     if (source.GetDimNum() != 3U || indices.GetDimNum() != 2U || !FitsUint32(source.GetDim(0)) ||
         !FitsUint32(source.GetDim(1)) || !FitsUint32(source.GetDim(2)) || indices.GetDim(0) != source.GetDim(0) ||
         !FitsUint32(indices.GetDim(1)) || source.GetDim(2) > kMaxWidth || source.GetDim(2) % 8 != 0)
     {
-        return ge::GRAPH_FAILED;
+        return false;
     }
-    if (second.GetDimNum() != 3U || second.GetDim(0) != source.GetDim(0) || second.GetDim(1) != source.GetDim(1) ||
-        second.GetDim(2) != source.GetDim(2))
-    {
-        return ge::GRAPH_FAILED;
-    }
+    return second.GetDimNum() == 3U && second.GetDim(0) == source.GetDim(0) &&
+           second.GetDim(1) == source.GetDim(1) && second.GetDim(2) == source.GetDim(2);
+}
+
+bool ComputeJobs(const gert::Shape& source, const gert::Shape& indices, uint64_t& jobs)
+{
     const uint64_t rows = static_cast<uint64_t>(source.GetDim(0));
     const uint64_t sourceLength = static_cast<uint64_t>(source.GetDim(1));
     const uint64_t indexLength = static_cast<uint64_t>(indices.GetDim(1));
     const uint64_t width = static_cast<uint64_t>(source.GetDim(2));
     if (!CanMultiply(rows, sourceLength))
     {
-        return ge::GRAPH_FAILED;
+        return false;
     }
-    const uint64_t sourceRows = rows * sourceLength;
-    if (!CanMultiply(sourceRows, width))
+    if (!CanMultiply(rows * sourceLength, width) || !CanMultiply(rows, indexLength))
+    {
+        return false;
+    }
+    jobs = rows * indexLength;
+    return CanMultiply(jobs, width);
+}
+}  // namespace
+
+namespace optiling
+{
+ge::graphStatus ReformerLshQkvGatherTiling(gert::TilingContext* context)
+{
+    if (!HasTilingContext(context))
     {
         return ge::GRAPH_FAILED;
     }
-    if (!CanMultiply(rows, indexLength))
+    const auto& source = context->GetInputShape(0)->GetStorageShape();
+    const auto& second = context->GetInputShape(1)->GetStorageShape();
+    const auto& indices = context->GetInputShape(2)->GetStorageShape();
+    if (!IsShapeValid(source, second, indices))
     {
         return ge::GRAPH_FAILED;
     }
-    const uint64_t jobs = rows * indexLength;
-    if (!CanMultiply(jobs, width))
+    uint64_t jobs = 0;
+    if (!ComputeJobs(source, indices, jobs))
     {
         return ge::GRAPH_FAILED;
     }
@@ -82,8 +99,17 @@ namespace ge
 {
 graphStatus InferReformerLshQkvGatherShape(gert::InferShapeContext* context)
 {
+    if (context == nullptr || context->GetInputShape(0) == nullptr || context->GetInputShape(2) == nullptr ||
+        context->GetOutputShape(0) == nullptr || context->GetOutputShape(1) == nullptr)
+    {
+        return ge::GRAPH_FAILED;
+    }
     const gert::Shape* source = context->GetInputShape(0);
     const gert::Shape* indices = context->GetInputShape(2);
+    if (source->GetDimNum() < 2U || indices->GetDimNum() < 2U)
+    {
+        return ge::GRAPH_FAILED;
+    }
     *context->GetOutputShape(0) = *source;
     context->GetOutputShape(0)->SetDim(1, indices->GetDim(1));
     *context->GetOutputShape(1) = *context->GetOutputShape(0);
@@ -92,6 +118,10 @@ graphStatus InferReformerLshQkvGatherShape(gert::InferShapeContext* context)
 
 graphStatus InferReformerLshQkvGatherDataType(gert::InferDataTypeContext* context)
 {
+    if (context == nullptr)
+    {
+        return ge::GRAPH_FAILED;
+    }
     context->SetOutputDataType(0, context->GetInputDataType(0));
     context->SetOutputDataType(1, context->GetInputDataType(1));
     return ge::GRAPH_SUCCESS;

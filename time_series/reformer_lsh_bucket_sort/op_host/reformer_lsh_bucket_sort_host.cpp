@@ -28,6 +28,11 @@ namespace optiling
 {
 ge::graphStatus ReformerLshBucketSortTiling(gert::TilingContext* context)
 {
+    if (context == nullptr || context->GetInputShape(0) == nullptr || context->GetRawTilingData() == nullptr ||
+        context->GetRawTilingData()->GetData() == nullptr)
+    {
+        return ge::GRAPH_FAILED;
+    }
     const auto& keys = context->GetInputShape(0)->GetStorageShape();
     if (keys.GetDimNum() != 2U || !FitsUint32(keys.GetDim(0)) || !FitsCountBuffer(keys.GetDim(1)))
     {
@@ -60,9 +65,17 @@ namespace ge
 {
 graphStatus InferReformerLshBucketSortShape(gert::InferShapeContext* context)
 {
+    if (context == nullptr || context->GetInputShape(0) == nullptr)
+    {
+        return ge::GRAPH_FAILED;
+    }
     const gert::Shape* input = context->GetInputShape(0);
     for (uint32_t i = 0; i < 3U; ++i)
     {
+        if (context->GetOutputShape(i) == nullptr)
+        {
+            return ge::GRAPH_FAILED;
+        }
         *context->GetOutputShape(i) = *input;
     }
     return ge::GRAPH_SUCCESS;
@@ -70,6 +83,10 @@ graphStatus InferReformerLshBucketSortShape(gert::InferShapeContext* context)
 
 graphStatus InferReformerLshBucketSortDataType(gert::InferDataTypeContext* context)
 {
+    if (context == nullptr)
+    {
+        return ge::GRAPH_FAILED;
+    }
     for (uint32_t i = 0; i < 3U; ++i)
     {
         context->SetOutputDataType(i, context->GetInputDataType(0));
