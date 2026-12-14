@@ -4,12 +4,14 @@
 
 ## 功能
 
-实现 GAFF2 (General AMBER Force Field 2) 全部5项势能：
+实现 GAFF2 (General AMBER Force Field 2) 中当前已落地的 5 类势能项：
 - 键伸缩 (Bond Stretch)
 - 键角弯曲 (Angle Bend)
 - 二面角扭转 (Dihedral Torsion)
 - Lennard-Jones 12-6
 - 库仑静电 (Coulomb)
+
+> **范围说明**：GAFF2/AMBER 通常还把 improper torsion（离面弯曲）作为独立势能项。本算子目前只读取 `bonds`、`angles`、`dihedrals` 拓扑，未包含独立的 improper 参数与计算路径；需要完整 GAFF2 能量分解时，应由上游预处理或在后续版本补齐。
 
 ## 文件结构
 
@@ -79,7 +81,8 @@ host.Finalize();
 - 力约定: F = -∇E (GROMACS兼容)
 - PBC最小镜像内联处理
 - 1-4对缩放: LJ×0.5, Coulomb×0.83333
-- NPU精度: 数学函数误差 < 1×10⁻⁷
+- 势能项: 不含独立 improper torsion
+- NPU精度: 数学函数相对误差约 1×10⁻⁷
 
 ## 参考
 

@@ -2,11 +2,11 @@
 
 ## 概述
 
-GAFF2 (General AMBER Force Field 2) 是AMBER力场的第二代通用版本，适用于有机小分子的分子力学模拟。本算子实现了GAFF2的全部势能项，在Ascend NPU上以AIV核函数并行计算。
+GAFF2 (General AMBER Force Field 2) 是AMBER力场的第二代通用版本，适用于有机小分子的分子力学模拟。本算子实现了 GAFF2 中当前已落地的五类势能项，在 Ascend NPU 上以 AIV 核函数并行计算。
 
 ## 势能函数
 
-总势能由五项组成：
+当前实现的总势能由以下五项组成：
 
 $$E_{\text{total}} = E_{\text{bond}} + E_{\text{angle}} + E_{\text{dihedral}} + E_{\text{LJ}} + E_{\text{Coulomb}}$$
 
@@ -34,6 +34,8 @@ $$F_j = -(F_i + F_k)$$
 $$E_d = \sum_{\text{dihedrals}} \sum_{n} \frac{V_n}{2} [1 + \cos(n\phi - \phi_{0,n})]$$
 
 $\phi$ 通过四原子平面法向量计算，$V_n$ 为扭转势垒，$n$ 为重数（典型值1-6），$\phi_0$ 为相位偏移。
+
+> 当前实现只计算 proper dihedral，不包含独立的 improper torsion（离面弯曲）项；上游若使用 GAFF2 的 improper 参数，需要另行处理。
 
 ### 4. Lennard-Jones 12-6
 
@@ -73,7 +75,7 @@ $$E_c = \sum_{i<j} \frac{q_i q_j}{4\pi\varepsilon_0 r_{ij}}$$
 | LJ最小值能量 | -1.000000 kJ/mol | -1.000000 | 0 |
 | Coulomb (r=0.5nm) | 277.865417 kJ/mol | 277.870911 | 5×10⁻³ |
 
-所有误差相对值 < 0.001%，对MD模拟可忽略。
+表中各项相对误差 < 0.002%（Coulomb 项 5×10⁻³ / 277.870911 ≈ 0.0018%），对 MD 模拟可忽略。
 
 ## 参考
 
