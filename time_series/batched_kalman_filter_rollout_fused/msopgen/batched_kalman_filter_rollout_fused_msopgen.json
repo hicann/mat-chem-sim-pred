@@ -1,0 +1,29 @@
+{
+  "op": {
+    "name": "BatchedKalmanFilterRolloutFused",
+    "language": "cpp",
+    "attr": [
+      {"name": "batch_size", "type": "int"},
+      {"name": "seq_len", "type": "int"},
+      {"name": "d_x", "type": "int"},
+      {"name": "d_z", "type": "int"},
+      {"name": "d_u", "type": "int"}
+    ],
+    "input": [
+      {"name": "z", "dtype": ["float"], "format": ["ND"]},
+      {"name": "u", "dtype": ["float"], "format": ["ND"]},
+      {"name": "x0", "dtype": ["float"], "format": ["ND"]},
+      {"name": "P0", "dtype": ["float"], "format": ["ND"]},
+      {"name": "FMat", "dtype": ["float"], "format": ["ND"]},
+      {"name": "BMat", "dtype": ["float"], "format": ["ND"]},
+      {"name": "HMat", "dtype": ["float"], "format": ["ND"]},
+      {"name": "QMat", "dtype": ["float"], "format": ["ND"]},
+      {"name": "RMat", "dtype": ["float"], "format": ["ND"]}
+    ],
+    "output": [
+      {"name": "xOut", "dtype": ["float"], "format": ["ND"]},
+      {"name": "POut", "dtype": ["float"], "format": ["ND"]}
+    ]
+  },
+  "comment": "Conditional-pilot msopgen stub. Hard contract Dx<=4,Dz<=2,Du<=2. Packaging finalized in target repo."
+}

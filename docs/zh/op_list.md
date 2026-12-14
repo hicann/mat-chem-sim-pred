@@ -99,6 +99,7 @@
 | [`autocorr_fused_aggregate`](../../time_series/autocorr_fused_aggregate/README.md) | 自相关筛选 + lag 权重 + 时移聚合 | 暂缓 |
 | [`autoformer_inference_aggregate_fused`](../../time_series/autoformer_inference_aggregate_fused/README.md) | 均值归约 + TopK + softmax + 循环移位加权聚合融合 | 暂缓 |
 | [`batch_spd_inv_fp32`](../../time_series/batch_spd_inv_fp32/README.md) | 批量 SPD 矩阵求逆，替换 `torch.linalg.lstsq` CPU fallback | 暂缓 |
+| [`batched_kalman_filter_rollout_fused`](../../time_series/batched_kalman_filter_rollout_fused/README.md) | 批量卡尔曼滤波滚动递推与协方差更新融合 | 纳入 |
 | [`cfc_scan_fused`](../../time_series/cfc_scan_fused/README.md) | CfC 递归扫描融合 | 暂缓 |
 | [`cornn_scan_fused`](../../time_series/cornn_scan_fused/README.md) | coRNN 递归扫描融合 | 暂缓 |
 | [`cusum_alarm_batch_fused`](../../time_series/cusum_alarm_batch_fused/README.md) | 批量双侧 CUSUM 漂移检测与报警状态机融合 | 纳入 |
