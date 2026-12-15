@@ -113,6 +113,37 @@ parse_shard() {
     SHARD_TOTAL="$total"
 }
 
+require_option_value() {
+    local option="$1" value="${2:-}"
+    [ -n "$value" ] || die "$option requires a value"
+    case "$value" in
+        -*) die "$option requires a value, but got option: $value" ;;
+        *) ;;
+    esac
+}
+
+require_nonempty_eq_value() {
+    local option="$1" value="$2"
+    [ -n "$value" ] || die "$option requires a non-empty value"
+}
+
+validate_positive_jobs() {
+    local value="$1"
+    case "$value" in
+        ''|*[!0-9]*) die "-j requires a positive integer, got: $value" ;;
+        *) ;;
+    esac
+    [ "$value" -ge 1 ] || die "-j requires a positive integer, got: $value"
+}
+
+validate_ops_list() {
+    local value="$1"
+    case "$value" in
+        ''|,*|*,|*,,*) die "--ops requires a non-empty comma-separated list, got: $value" ;;
+        *) ;;
+    esac
+}
+
 parse_args() {
     while [ $# -gt 0 ]; do
         case "$1" in
@@ -123,14 +154,26 @@ parse_args() {
             --debug)         BUILD_TYPE="Debug" ;;
             --build-only)    BUILD_ONLY=true ;;
             --skip-check)    SKIP_CHECK=true ;;
-            --soc=*)         SOC_VERSION="${1#--soc=}" ;;
-            --ops=*)         OPS_BY_NAME="${1#--ops=}" ;;
-            --scope=*)       SCOPE="${1#--scope=}" ;;
-            --common-dirs=*) COMMON_DIRS="${1#--common-dirs=}" ;;
+            --soc=*)
+                require_nonempty_eq_value "--soc" "${1#--soc=}"
+                SOC_VERSION="${1#--soc=}"
+                ;;
+            --ops=*)
+                validate_ops_list "${1#--ops=}"
+                OPS_BY_NAME="${1#--ops=}"
+                ;;
+            --scope=*)
+                require_nonempty_eq_value "--scope" "${1#--scope=}"
+                SCOPE="${1#--scope=}"
+                ;;
+            --common-dirs=*)
+                require_nonempty_eq_value "--common-dirs" "${1#--common-dirs=}"
+                COMMON_DIRS="${1#--common-dirs=}"
+                ;;
             --python)
+                require_option_value "--python" "${2:-}"
+                PYTHON_OP="$2"
                 shift
-                PYTHON_OP="${1:-}"
-                [ -n "$PYTHON_OP" ] || die "--python requires an operator path"
                 ;;
             --python-tests)  PYTHON_TESTS=true ;;
             --python-tests=*)
@@ -158,8 +201,14 @@ parse_args() {
                 ;;
             --shard=*)       parse_shard "${1#--shard=}" ;;
             --package)       PACKAGE_MODE=true ;;
-            --package-out=*) PACKAGE_OUT="${1#--package-out=}" ;;
-            --framework=*)   PACKAGE_FRAMEWORK="${1#--framework=}" ;;
+            --package-out=*)
+                require_nonempty_eq_value "--package-out" "${1#--package-out=}"
+                PACKAGE_OUT="${1#--package-out=}"
+                ;;
+            --framework=*)
+                require_nonempty_eq_value "--framework" "${1#--framework=}"
+                PACKAGE_FRAMEWORK="${1#--framework=}"
+                ;;
             --package-require-all) PACKAGE_REQUIRE_ALL=true ;;
             --backend=*)
                 BACKEND="${1#--backend=}"
@@ -169,13 +218,18 @@ parse_args() {
                 esac
                 ;;
             -f)
+                require_option_value "-f" "${2:-}"
+                FILELIST="$2"
                 shift
-                FILELIST="${1:-}"
-                [ -n "$FILELIST" ] || die "-f requires a file list path"
                 ;;
             -O[0-3])         BUILD_TYPE="Release" ;;
-            -j*)             JOBS="${1#-j}"; [ -n "$JOBS" ] || JOBS=8 ;;
+            -j*)
+                JOBS="${1#-j}"
+                [ -n "$JOBS" ] || JOBS=8
+                validate_positive_jobs "$JOBS"
+                ;;
             -h|--help)       usage; exit 0 ;;
+            -*)              die "unknown option: $1" ;;
             *)               OPERATORS+=("$1") ;;
         esac
         shift
