@@ -15,14 +15,29 @@
 namespace optiling {
 ge::graphStatus BatchSpdInvFp32Tiling(gert::TilingContext* context)
 {
+    if (context == nullptr || context->GetInputShape(0) == nullptr) {
+        return ge::GRAPH_FAILED;
+    }
     BatchSpdInvFp32TilingData tiling;
     const auto& inputShape = context->GetInputShape(0)->GetStorageShape();
     const size_t rank = inputShape.GetDimNum();
-    const uint32_t matrixSize = static_cast<uint32_t>(inputShape.GetDim(rank - 1));
+    if (rank < 2U) {
+        return ge::GRAPH_FAILED;
+    }
+    const int64_t lastDim = inputShape.GetDim(rank - 1);
+    const int64_t prevDim = inputShape.GetDim(rank - 2);
+    if (lastDim <= 0 || lastDim != prevDim) {
+        return ge::GRAPH_FAILED;
+    }
+    const uint32_t matrixSize = static_cast<uint32_t>(lastDim);
 
     uint32_t batch = 1U;
     for (size_t dimension = 0; dimension + 2 < rank; ++dimension) {
-        batch *= static_cast<uint32_t>(inputShape.GetDim(dimension));
+        const int64_t dim = inputShape.GetDim(dimension);
+        if (dim <= 0) {
+            return ge::GRAPH_FAILED;
+        }
+        batch *= static_cast<uint32_t>(dim);
     }
     tiling.set_batch(batch);
     tiling.set_m(matrixSize);
@@ -31,7 +46,11 @@ ge::graphStatus BatchSpdInvFp32Tiling(gert::TilingContext* context)
     context->SetBlockDim(timeseries_host::SelectBlockDim(batch, coreCount));
 
     constexpr size_t systemWorkspaceBytes = static_cast<size_t>(16) * 1024 * 1024;
-    context->GetWorkspaceSizes(1)[0] = systemWorkspaceBytes;
+    size_t* workspaces = context->GetWorkspaceSizes(1);
+    if (workspaces == nullptr) {
+        return ge::GRAPH_FAILED;
+    }
+    workspaces[0] = systemWorkspaceBytes;
 
     return timeseries_host::StoreTilingData(context, tiling);
 }
