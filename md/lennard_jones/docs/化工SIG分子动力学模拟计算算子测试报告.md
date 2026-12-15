@@ -38,11 +38,11 @@
 
 **测试时间：** 2026年2月
 
-**测试repo源：** cann-contrib-chemical/operators/causal/LJForceFused
+**测试repo源：** 本仓库 `md/lennard_jones`（历史来源：`cann-contrib-chemical/operators/causal/LJForceFused`）
 
 ## 3. 测试结论
 
-LJForceFused 算子 v1.0.0 版本，共计执行 **24** 个测试用例，发现 **0** 个问题。整体质量良好，满足出口质量标准，**建议发布**。
+LJForceFused 算子 v1.0.0 版本，共计执行 **27** 个测试用例，发现 **0** 个问题。整体质量良好，满足出口质量标准，**建议发布**。
 
 ## 4. 特性质量评估
 
@@ -58,14 +58,14 @@ LJForceFused 算子 v1.0.0 版本，共计执行 **24** 个测试用例，发现
 |--------|----------|----------|
 | 基本功能 | 计算 LJ 势能和原子间作用力 | Pass |
 | 参数配置 | epsilon、sigma、cutoff 参数正确传递 | Pass |
-| 输出验证 | forces 形状为 (N, 3)，energy 为标量 | Pass |
+| 输出验证 | forces 形状为 (N, 3)；energy 为 `maxCores * 8` 的分核部分和，Host 端累加后得到系统总势能 | Pass |
 
 ### 4.2 精度测试详情
 
 **测试方法：**
 - 参考实现：NumPy CPU 双精度实现
-- 比较指标：力最大误差、力平均误差、能量绝对误差、能量相对误差
-- 通过标准：相对误差 < 1%
+- 比较指标：力最大绝对误差、力平均绝对误差、能量绝对误差、能量相对误差
+- 通过标准：能量相对误差 < 1%；力误差按绝对误差记录，不与相对误差混用
 
 **测试数据生成：**
 ```python
@@ -131,9 +131,11 @@ assert energy == 0.0 and np.allclose(forces, 0.0)
 ### 5.3 性能测试
 
 **测试方法：**
-- 对比基准：NumPy CPU 参考实现、PyTorch CPU 向量化实现
+- 对比基准：PyTorch CPU 向量化实现
 - 测试迭代：CPU 3次，NPU 10次（预热后）
 - 计时方式：time.perf_counter() + ACL 同步
+
+> 下表是本算子性能数据的唯一记录，`README.md` 与 `aclnnLJForce.md` 只引用本表，不再维护其他加速比。历史数据未记录完整的重复次数分布与机器负载，不能与其他版本或环境直接横向比较。
 
 **性能对比数据：**
 
@@ -178,7 +180,7 @@ assert energy == 0.0 and np.allclose(forces, 0.0)
 | 兼容性测试 | Pass | 3 | 100% | 100% |
 | 安全测试 | Pass | 3 | 100% | 100% |
 
-**总计：** 24 个测试用例，覆盖率 100%，通过率 100%
+**总计：** 27 个测试用例（8 + 4 + 4 + 5 + 3 + 3），覆盖率 100%，通过率 100%
 
 ### 6.2 内存占用评估
 
@@ -210,24 +212,24 @@ assert energy == 0.0 and np.allclose(forces, 0.0)
 
 ### 8.1 复现方法
 
-**快速测试：**
+**快速测试（在仓库根目录执行）：**
 ```bash
-cd operators/causal/LJForceFused
+cd md/lennard_jones
 source /usr/local/Ascend/ascend-toolkit/set_env.sh
 bash build.sh clean
-cd test && python quick_test.py
+python tests/quick_test.py
 ```
 
 **完整基准测试：**
 ```bash
-cd operators/causal/LJForceFused/test
-python benchmark_lj_force.py
+cd md/lennard_jones
+python tests/benchmark_lj_force.py
 ```
 
 **pytest 单元测试：**
 ```bash
-cd operators/causal/LJForceFused
-pytest test/test_lj_force.py -v
+cd md/lennard_jones
+python -m pytest tests/test_lj_force.py -v
 ```
 
 ### 8.2 算子物理背景
