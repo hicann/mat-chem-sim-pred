@@ -108,56 +108,61 @@ extern "C" __global__ __aicore__ void dpd_kernel(
 }
 
 // 距离平方计算（向量化友好）
-__aicore__ inline fp32_t distance_squared(
-    fp32_t dx, fp32_t dy, fp32_t dz) {
+__aicore__ inline fp32_t distance_squared(fp32_t dx, fp32_t dy, fp32_t dz) { return dx * dx + dy * dy + dz * dz; }
 
-    return dx * dx + dy * dy + dz * dz;
+__aicore__ inline void apply_minimum_image(fp32_t& dx, fp32_t& dy, fp32_t& dz, const fp32_t box_size[3])
+{
+    // CWE-369 fix: nonpositive box dimensions disable periodic folding instead of causing division by zero.
+    if (box_size[0] > 0.0f) {
+        dx = dx - round(dx / box_size[0]) * box_size[0];
+    }
+    if (box_size[1] > 0.0f) {
+        dy = dy - round(dy / box_size[1]) * box_size[1];
+    }
+    if (box_size[2] > 0.0f) {
+        dz = dz - round(dz / box_size[2]) * box_size[2];
+    }
 }
 
 // 周期性边界距离计算
-__aicore__ inline fp32_t pbc_distance(
-    fp32_t dx, fp32_t dy, fp32_t dz,
-    const fp32_t box_size[3]) {
-
-    // 最小镜像约定
-    dx = dx - round(dx / box_size[0]) * box_size[0];
-    dy = dy - round(dy / box_size[1]) * box_size[1];
-    dz = dz - round(dz / box_size[2]) * box_size[2];
-
+__aicore__ inline fp32_t pbc_distance(fp32_t dx, fp32_t dy, fp32_t dz, const fp32_t box_size[3])
+{
+    apply_minimum_image(dx, dy, dz, box_size);
     return sqrt(dx * dx + dy * dy + dz * dz);
 }
 
 // 应用周期性边界条件
-__aicore__ inline void apply_pbc(
-    fp32_t& x, fp32_t& y, fp32_t& z,
-    const fp32_t box_size[3]) {
-
-    x = x - floor(x / box_size[0]) * box_size[0];
-    y = y - floor(y / box_size[1]) * box_size[1];
-    z = z - floor(z / box_size[2]) * box_size[2];
+__aicore__ inline void apply_pbc(fp32_t& x, fp32_t& y, fp32_t& z, const fp32_t box_size[3])
+{
+    if (box_size[0] > 0.0f) {
+        x = x - floor(x / box_size[0]) * box_size[0];
+    }
+    if (box_size[1] > 0.0f) {
+        y = y - floor(y / box_size[1]) * box_size[1];
+    }
+    if (box_size[2] > 0.0f) {
+        z = z - floor(z / box_size[2]) * box_size[2];
+    }
 }
 
 // DPD力计算（保守力 + 耗散力 + 随机力）
-__aicore__ inline void compute_dpd_forces(
-    Particle& pi,
-    Particle& pj,
-    const SimParams& params,
-    __ub__ fp32_t* rand_buf) {
-
+__aicore__ inline void compute_dpd_forces(Particle& pi, Particle& pj, const SimParams& params, __ub__ fp32_t* rand_buf)
+{
     // 计算相对位置和距离
     fp32_t dx = pj.x - pi.x;
     fp32_t dy = pj.y - pi.y;
     fp32_t dz = pj.z - pi.z;
 
-    // 应用周期性边界
-    dx = dx - round(dx / params.box_size[0]) * params.box_size[0];
-    dy = dy - round(dy / params.box_size[1]) * params.box_size[1];
-    dz = dz - round(dz / params.box_size[2]) * params.box_size[2];
+    apply_minimum_image(dx, dy, dz, params.box_size);
 
     fp32_t r_sq = dx * dx + dy * dy + dz * dz;
 
     // 如果距离超过截断半径，跳过
     if (r_sq >= params.rc * params.rc) {
+        return;
+    }
+    // CWE-369 fix: coincident particles have no force direction and must not produce a reciprocal of zero.
+    if (r_sq == 0.0f) {
         return;
     }
 
