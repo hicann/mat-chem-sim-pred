@@ -1,0 +1,28 @@
+{
+  "op": {
+    "name": "MaceConvTpFusedBackward",
+    "language": "cpp",
+    "attr": [
+      {"name": "num_edges", "type": "int"},
+      {"name": "dim_in1", "type": "int"},
+      {"name": "dim_out", "type": "int"},
+      {"name": "n_paths", "type": "int"},
+      {"name": "yt_len", "type": "int"},
+      {"name": "n_idx", "type": "int"}
+    ],
+    "input": [
+      {"name": "grad_out", "dtype": ["float"], "format": ["ND"]},
+      {"name": "x", "dtype": ["float"], "format": ["ND"]},
+      {"name": "yt", "dtype": ["float"], "format": ["ND"]},
+      {"name": "w", "dtype": ["float"], "format": ["ND"]},
+      {"name": "plan", "dtype": ["int32"], "format": ["ND"]},
+      {"name": "idx", "dtype": ["int32"], "format": ["ND"]}
+    ],
+    "output": [
+      {"name": "grad_x", "dtype": ["float"], "format": ["ND"]},
+      {"name": "grad_w", "dtype": ["float"], "format": ["ND"]},
+      {"name": "grad_yt", "dtype": ["float"], "format": ["ND"]}
+    ]
+  },
+  "comment": "msopgen prototype for MaceConvTpFusedBackward. The plan and idx tables are built by reference/reference.py; the direct ACLNN entry is aclnnMaceConvTpFusedBackward."
+}

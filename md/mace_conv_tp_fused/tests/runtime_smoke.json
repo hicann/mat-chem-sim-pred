@@ -1,0 +1,1359 @@
+{
+  "date": "2026-12-15T03:02:27+00:00",
+  "device": "npu:0",
+  "cases": [
+    {
+      "spec": "scalar",
+      "edges": 1,
+      "tensors": {
+        "out": {
+          "max_abs_err": 4.123412704615248e-07,
+          "max_rel_err": 4.219959756911604e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 3.408169186869259e-07,
+          "max_rel_err": 3.5929180943615715e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 3.5664034214732965e-07,
+          "max_rel_err": 7.692584870538191e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 1.181162936347846e-07,
+          "max_rel_err": 6.992154783656726e-09,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "edges": 2,
+      "tensors": {
+        "out": {
+          "max_abs_err": 3.0346457791097237e-07,
+          "max_rel_err": 3.660683533535075e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 3.002941983965002e-07,
+          "max_rel_err": 3.498422548182767e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 3.2957590168081197e-07,
+          "max_rel_err": 4.361622129759721e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 5.399925679938633e-07,
+          "max_rel_err": 1.0585649219544094e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "edges": 3,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.9832867703684087e-07,
+          "max_rel_err": 7.035877151947041e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.590907152682064e-07,
+          "max_rel_err": 4.5720351100055996e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.1886951023498682e-07,
+          "max_rel_err": 4.098679674780684e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 1.1887598390103449e-06,
+          "max_rel_err": 4.9469301421886396e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "edges": 4,
+      "tensors": {
+        "out": {
+          "max_abs_err": 2.9676793111832467e-07,
+          "max_rel_err": 4.102047761762365e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 3.3046953795690115e-07,
+          "max_rel_err": 6.719417098376316e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 3.9399669571338336e-07,
+          "max_rel_err": 5.575142319425448e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.5724764540768774e-07,
+          "max_rel_err": 9.84105925340811e-09,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "edges": 5,
+      "tensors": {
+        "out": {
+          "max_abs_err": 2.990771585942298e-07,
+          "max_rel_err": 3.98344055975497e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 4.5713065777164275e-07,
+          "max_rel_err": 6.036126569960787e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 4.2329884131220297e-07,
+          "max_rel_err": 7.60768982196642e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 1.1622797444488242e-06,
+          "max_rel_err": 1.2395882733006932e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "edges": 7,
+      "tensors": {
+        "out": {
+          "max_abs_err": 4.100089610048485e-07,
+          "max_rel_err": 5.092204026187474e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 3.3457436643402616e-07,
+          "max_rel_err": 4.208241286729232e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.9418583230290665e-07,
+          "max_rel_err": 2.540455659969431e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 1.1897292395701697e-06,
+          "max_rel_err": 3.7691543735785844e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "edges": 8,
+      "tensors": {
+        "out": {
+          "max_abs_err": 3.5884811921960136e-07,
+          "max_rel_err": 4.404573102867143e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 6.163570773765059e-07,
+          "max_rel_err": 5.350289906074158e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 5.948723114101995e-07,
+          "max_rel_err": 6.74506151187198e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 1.667389724957502e-06,
+          "max_rel_err": 8.288806578712508e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "edges": 9,
+      "tensors": {
+        "out": {
+          "max_abs_err": 3.1185466742300605e-07,
+          "max_rel_err": 4.750877279580141e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 2.074519214190218e-07,
+          "max_rel_err": 3.419525392707524e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 2.5308312601168836e-07,
+          "max_rel_err": 3.08319399226666e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 1.765392557473433e-06,
+          "max_rel_err": 9.929942927956962e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "edges": 63,
+      "tensors": {
+        "out": {
+          "max_abs_err": 6.178991256433619e-07,
+          "max_rel_err": 4.780695126479527e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.6138763037076842e-06,
+          "max_rel_err": 7.979206773610674e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 6.926830309339493e-07,
+          "max_rel_err": 3.147144703788309e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.242092740800672e-06,
+          "max_rel_err": 7.831473857973344e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "edges": 65,
+      "tensors": {
+        "out": {
+          "max_abs_err": 9.106223135546543e-07,
+          "max_rel_err": 1.0017913949617282e-07,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 6.326783079657616e-07,
+          "max_rel_err": 6.000318821256736e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 5.239639726539735e-07,
+          "max_rel_err": 5.602447914880655e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.4861279412924375e-06,
+          "max_rel_err": 9.58345668614367e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "edges": 127,
+      "tensors": {
+        "out": {
+          "max_abs_err": 8.69799317015918e-07,
+          "max_rel_err": 3.5973988073357094e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 5.396429809678693e-07,
+          "max_rel_err": 5.516167057035193e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 4.968686138084877e-07,
+          "max_rel_err": 3.798790568229696e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.6261985315301217e-06,
+          "max_rel_err": 8.029331972821945e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "edges": 1000,
+      "tensors": {
+        "out": {
+          "max_abs_err": 9.507731988378509e-07,
+          "max_rel_err": 5.3379082041502613e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.374430695477713e-06,
+          "max_rel_err": 6.753725614841496e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 9.282994497539221e-07,
+          "max_rel_err": 3.75872788820903e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 3.840118996123465e-06,
+          "max_rel_err": 1.0448519064579948e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "edges": 4096,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.395428537165344e-06,
+          "max_rel_err": 5.61952977180084e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.2642726900935486e-06,
+          "max_rel_err": 5.233181005519768e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.2707569752024028e-06,
+          "max_rel_err": 4.679550048335616e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 4.081883265172337e-06,
+          "max_rel_err": 7.952569894651811e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "two_blocks",
+      "edges": 1,
+      "tensors": {
+        "out": {
+          "max_abs_err": 4.011033070128178e-07,
+          "max_rel_err": 3.871163537082309e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 4.2773868536016835e-07,
+          "max_rel_err": 5.879221631762275e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 5.66000201374095e-07,
+          "max_rel_err": 4.752786111262765e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.053537923707438e-06,
+          "max_rel_err": 8.606483895214682e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "two_blocks",
+      "edges": 2,
+      "tensors": {
+        "out": {
+          "max_abs_err": 7.197716378470886e-07,
+          "max_rel_err": 5.062452852995578e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 8.254397361184829e-07,
+          "max_rel_err": 7.310862633474108e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 8.613147013392108e-07,
+          "max_rel_err": 5.4069291697926604e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 1.5337883567667632e-06,
+          "max_rel_err": 6.185749733377181e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "two_blocks",
+      "edges": 3,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.1557748020862846e-06,
+          "max_rel_err": 7.317184196877073e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.056703301749451e-06,
+          "max_rel_err": 6.390985129203875e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.108286333817432e-06,
+          "max_rel_err": 5.938130986640126e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 1.7721849889795749e-06,
+          "max_rel_err": 6.431890593538352e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "two_blocks",
+      "edges": 4,
+      "tensors": {
+        "out": {
+          "max_abs_err": 7.200060148093712e-07,
+          "max_rel_err": 6.976436903222924e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 7.622858007039213e-07,
+          "max_rel_err": 5.2952521836030466e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.0020893990159152e-06,
+          "max_rel_err": 8.293894016224689e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.3514595017815054e-06,
+          "max_rel_err": 1.1760052934872707e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "two_blocks",
+      "edges": 5,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.2327716731874716e-06,
+          "max_rel_err": 6.91703441927596e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 8.100196193794318e-07,
+          "max_rel_err": 7.230088880709441e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.5145244276482117e-06,
+          "max_rel_err": 1.0885832612579023e-07,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.0697246174705697e-06,
+          "max_rel_err": 8.406955283090764e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "two_blocks",
+      "edges": 7,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.156742625241236e-06,
+          "max_rel_err": 8.383781077228556e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.4014810201246064e-06,
+          "max_rel_err": 9.434580730765844e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.3216851559860743e-06,
+          "max_rel_err": 6.892868394527824e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.7413627599059964e-06,
+          "max_rel_err": 7.25004287573937e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "two_blocks",
+      "edges": 8,
+      "tensors": {
+        "out": {
+          "max_abs_err": 6.944511863338221e-07,
+          "max_rel_err": 6.919055262586403e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.3966070717685852e-06,
+          "max_rel_err": 8.658601889634025e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.347835041798362e-06,
+          "max_rel_err": 9.340192395043718e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.894216660109805e-06,
+          "max_rel_err": 8.508183109273357e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "two_blocks",
+      "edges": 9,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.5925344563072485e-06,
+          "max_rel_err": 9.821576112299771e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.0525951434914305e-06,
+          "max_rel_err": 6.407029605251639e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.1747564467867733e-06,
+          "max_rel_err": 4.471508584015604e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.4427900555679116e-06,
+          "max_rel_err": 1.1301572128895349e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "two_blocks",
+      "edges": 63,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.9471900944978415e-06,
+          "max_rel_err": 1.086633247505104e-07,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.6291730347006705e-06,
+          "max_rel_err": 1.032409544297712e-07,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 2.661314724150543e-06,
+          "max_rel_err": 1.0327820665842638e-07,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 4.008868984328728e-06,
+          "max_rel_err": 1.1323307889579912e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "two_blocks",
+      "edges": 65,
+      "tensors": {
+        "out": {
+          "max_abs_err": 2.179756783959874e-06,
+          "max_rel_err": 1.0248538227234872e-07,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.2383107641511515e-06,
+          "max_rel_err": 6.151890590970757e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.9828114936615293e-06,
+          "max_rel_err": 8.93736972395042e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 3.4817923371122106e-06,
+          "max_rel_err": 8.821011865767501e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "two_blocks",
+      "edges": 127,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.6828754407782753e-06,
+          "max_rel_err": 6.702106147031899e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.8215413142286252e-06,
+          "max_rel_err": 8.700817495616174e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 2.7651760099445255e-06,
+          "max_rel_err": 1.0020978675151464e-07,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 5.108209656157214e-06,
+          "max_rel_err": 1.1606003601258246e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "two_blocks",
+      "edges": 1000,
+      "tensors": {
+        "out": {
+          "max_abs_err": 3.294111756702023e-06,
+          "max_rel_err": 1.2342627584990693e-07,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.898764878660586e-06,
+          "max_rel_err": 6.053922687335552e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 3.566717197145408e-06,
+          "max_rel_err": 7.852504971397972e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 5.3691891679363835e-06,
+          "max_rel_err": 1.0878029740278568e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "two_blocks",
+      "edges": 4096,
+      "tensors": {
+        "out": {
+          "max_abs_err": 2.5161568260045897e-06,
+          "max_rel_err": 6.463560551111017e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 2.3409191740597635e-06,
+          "max_rel_err": 7.700620289215263e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 3.748194046693243e-06,
+          "max_rel_err": 1.0658064859406619e-07,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 6.652537088314148e-06,
+          "max_rel_err": 1.2752653377525808e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector_fan",
+      "edges": 1,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.0696146670596818e-06,
+          "max_rel_err": 1.117718855484668e-07,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.21866804825288e-06,
+          "max_rel_err": 1.0218114592539168e-07,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 7.313876437819999e-07,
+          "max_rel_err": 5.344029714126927e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 1.8050117063239668e-06,
+          "max_rel_err": 9.071708851171356e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector_fan",
+      "edges": 2,
+      "tensors": {
+        "out": {
+          "max_abs_err": 8.62336881013448e-07,
+          "max_rel_err": 6.022142687203482e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 9.611904339124067e-07,
+          "max_rel_err": 6.755693472510406e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.7613762732793248e-06,
+          "max_rel_err": 5.164148646388224e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.252491366760978e-06,
+          "max_rel_err": 6.126761269563777e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector_fan",
+      "edges": 3,
+      "tensors": {
+        "out": {
+          "max_abs_err": 2.2758466329264593e-06,
+          "max_rel_err": 1.2243200471074205e-07,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 2.009821740145412e-06,
+          "max_rel_err": 1.300186776155683e-07,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.4155683683014786e-06,
+          "max_rel_err": 8.010455175811425e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.876005336105436e-06,
+          "max_rel_err": 9.876774280219117e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector_fan",
+      "edges": 4,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.1384068656639101e-06,
+          "max_rel_err": 8.323013124859652e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.4863708237555784e-06,
+          "max_rel_err": 7.166348841678514e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.6361049830493357e-06,
+          "max_rel_err": 8.824331121367493e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.0634593678181545e-06,
+          "max_rel_err": 8.795635566189653e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector_fan",
+      "edges": 5,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.1613859278725158e-06,
+          "max_rel_err": 7.466613023055687e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.9827038784114848e-06,
+          "max_rel_err": 9.272697116738816e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.3364716622277228e-06,
+          "max_rel_err": 4.411192455097581e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.476152729968817e-06,
+          "max_rel_err": 9.5963703605896e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector_fan",
+      "edges": 7,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.1772532051423923e-06,
+          "max_rel_err": 6.698880323701126e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 2.1517642423418692e-06,
+          "max_rel_err": 7.563711705233781e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 2.0339731356955326e-06,
+          "max_rel_err": 9.464149267800127e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.5296632024662813e-06,
+          "max_rel_err": 8.068334162523544e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector_fan",
+      "edges": 8,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.5153297336922833e-06,
+          "max_rel_err": 9.24796200834831e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.982688718094039e-06,
+          "max_rel_err": 8.641881977004308e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 3.1910414364233475e-06,
+          "max_rel_err": 9.878752157413137e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.6404451063388734e-06,
+          "max_rel_err": 5.7829502977475236e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector_fan",
+      "edges": 9,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.0372316658902037e-06,
+          "max_rel_err": 7.405391267933091e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 2.0358267018849574e-06,
+          "max_rel_err": 9.675088915619745e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 2.7394548443027134e-06,
+          "max_rel_err": 1.3932913472561948e-07,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 3.0767510956764e-06,
+          "max_rel_err": 8.069963748846713e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector_fan",
+      "edges": 63,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.4994317325545126e-06,
+          "max_rel_err": 6.342071296400395e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 2.3040739556279277e-06,
+          "max_rel_err": 7.343733906104439e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 2.8402325220611147e-06,
+          "max_rel_err": 1.1270591933821776e-07,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 4.9084102329288726e-06,
+          "max_rel_err": 8.649478174532407e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector_fan",
+      "edges": 65,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.9245153950464555e-06,
+          "max_rel_err": 7.9624521884109e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 2.210441316208289e-06,
+          "max_rel_err": 7.602148493321078e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 3.0211645949407284e-06,
+          "max_rel_err": 1.0004505924222875e-07,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 4.338966743233641e-06,
+          "max_rel_err": 1.0081830237014765e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector_fan",
+      "edges": 127,
+      "tensors": {
+        "out": {
+          "max_abs_err": 2.1153212834690294e-06,
+          "max_rel_err": 7.554100607917461e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 2.7522532910495556e-06,
+          "max_rel_err": 9.30280848390025e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 2.5731564115005767e-06,
+          "max_rel_err": 8.610267851416613e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 4.551123900853327e-06,
+          "max_rel_err": 8.002742776729156e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector_fan",
+      "edges": 1000,
+      "tensors": {
+        "out": {
+          "max_abs_err": 2.9983981129078074e-06,
+          "max_rel_err": 9.537171532592465e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 4.241085029832448e-06,
+          "max_rel_err": 1.0368335090801007e-07,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 3.8999835254571735e-06,
+          "max_rel_err": 9.608827256202809e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 4.9682215674806685e-06,
+          "max_rel_err": 8.963784923627336e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector_fan",
+      "edges": 4096,
+      "tensors": {
+        "out": {
+          "max_abs_err": 3.2815150596832154e-06,
+          "max_rel_err": 8.556940453017817e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 4.2907158999128114e-06,
+          "max_rel_err": 1.0291708078931903e-07,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 4.356538788385933e-06,
+          "max_rel_err": 1.0169317867191616e-07,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 6.345396148077498e-06,
+          "max_rel_err": 1.1926611691819756e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "mace_like",
+      "edges": 1,
+      "tensors": {
+        "out": {
+          "max_abs_err": 6.344678720182628e-07,
+          "max_rel_err": 6.796322605348445e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 8.203204853174384e-07,
+          "max_rel_err": 4.143724732232222e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 7.769210625951928e-07,
+          "max_rel_err": 3.3263925085862365e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 1.10091581362326e-06,
+          "max_rel_err": 4.592191250480521e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "mace_like",
+      "edges": 2,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.0718648972840583e-06,
+          "max_rel_err": 8.34343016106147e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 6.254522180171307e-07,
+          "max_rel_err": 7.740163917084085e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.4726444170776176e-06,
+          "max_rel_err": 1.2302221220784998e-07,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 1.970805375339779e-06,
+          "max_rel_err": 8.09384138926371e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "mace_like",
+      "edges": 3,
+      "tensors": {
+        "out": {
+          "max_abs_err": 8.867875260776259e-07,
+          "max_rel_err": 7.164477600446808e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 8.734905048157771e-07,
+          "max_rel_err": 3.2192172469004416e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.9684361767247083e-06,
+          "max_rel_err": 1.2012643553613076e-07,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.0812042134110698e-06,
+          "max_rel_err": 7.859638309263675e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "mace_like",
+      "edges": 4,
+      "tensors": {
+        "out": {
+          "max_abs_err": 6.933076850401676e-07,
+          "max_rel_err": 6.055324844999394e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 7.877967302949429e-07,
+          "max_rel_err": 6.539714287351177e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 7.783461839494521e-07,
+          "max_rel_err": 5.1751991086609886e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 1.836886518780112e-06,
+          "max_rel_err": 5.073380817016926e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "mace_like",
+      "edges": 5,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.498052141002404e-06,
+          "max_rel_err": 9.408821550573309e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.929248327314781e-06,
+          "max_rel_err": 5.290867676225784e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.3378809047281948e-06,
+          "max_rel_err": 6.715285656181951e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 3.627381104820415e-06,
+          "max_rel_err": 9.330886662723881e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "mace_like",
+      "edges": 7,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.5833438968826385e-06,
+          "max_rel_err": 1.338894723532328e-07,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.605521475767091e-06,
+          "max_rel_err": 8.212321614134133e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.1266646904317668e-06,
+          "max_rel_err": 4.813209496675971e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 2.5401850791695324e-06,
+          "max_rel_err": 8.466359016610086e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "mace_like",
+      "edges": 8,
+      "tensors": {
+        "out": {
+          "max_abs_err": 7.786616498250964e-07,
+          "max_rel_err": 5.619367069355057e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 6.54993119297842e-07,
+          "max_rel_err": 6.287700120109639e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.300515504176758e-06,
+          "max_rel_err": 9.626719500665539e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 3.0531701682434687e-06,
+          "max_rel_err": 9.277655507119999e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "mace_like",
+      "edges": 9,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.1358779037351496e-06,
+          "max_rel_err": 5.8391962058839056e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.1158774082531409e-06,
+          "max_rel_err": 6.469626136832399e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.4788312796554237e-06,
+          "max_rel_err": 6.782915303820402e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 3.2716152382761265e-06,
+          "max_rel_err": 1.1421133669891182e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "mace_like",
+      "edges": 63,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.3864634347271476e-06,
+          "max_rel_err": 5.269326506583214e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 2.5337020836957436e-06,
+          "max_rel_err": 1.3086651639975444e-07,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.8775116394920133e-06,
+          "max_rel_err": 7.650127809713798e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 4.065161324007249e-06,
+          "max_rel_err": 1.0214503427240218e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "mace_like",
+      "edges": 65,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.5767888648099415e-06,
+          "max_rel_err": 6.328051343946751e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 1.3160358882657874e-06,
+          "max_rel_err": 7.550454967419032e-08,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 1.6627806225244512e-06,
+          "max_rel_err": 7.535244097280951e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 3.3614085346300726e-06,
+          "max_rel_err": 9.156615080885229e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "mace_like",
+      "edges": 127,
+      "tensors": {
+        "out": {
+          "max_abs_err": 1.5052794424263993e-06,
+          "max_rel_err": 6.966025283448679e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 3.049471597904585e-06,
+          "max_rel_err": 1.341380945138343e-07,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 2.418304783091685e-06,
+          "max_rel_err": 1.0688137473488434e-07,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 3.780999779934291e-06,
+          "max_rel_err": 8.72227395171029e-08,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "mace_like",
+      "edges": 1000,
+      "tensors": {
+        "out": {
+          "max_abs_err": 2.877349697172349e-06,
+          "max_rel_err": 8.309233875565025e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 2.5668707230863674e-06,
+          "max_rel_err": 1.0134982289451306e-07,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 3.309532647932656e-06,
+          "max_rel_err": 1.0809390009361205e-07,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 5.951137584503385e-06,
+          "max_rel_err": 1.0210933749376271e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "mace_like",
+      "edges": 4096,
+      "tensors": {
+        "out": {
+          "max_abs_err": 3.0398554500266073e-06,
+          "max_rel_err": 7.838174549031578e-08,
+          "nan_count": 0
+        },
+        "grad_x": {
+          "max_abs_err": 4.1785090800772196e-06,
+          "max_rel_err": 1.1767990982697266e-07,
+          "nan_count": 0
+        },
+        "grad_w": {
+          "max_abs_err": 3.819496257051469e-06,
+          "max_rel_err": 8.099873958182681e-08,
+          "nan_count": 0
+        },
+        "grad_yt": {
+          "max_abs_err": 6.08541346025504e-06,
+          "max_rel_err": 1.2179662453703347e-07,
+          "nan_count": 0
+        }
+      }
+    }
+  ],
+  "failures": 0
+}

@@ -26,6 +26,7 @@
 | [`dissipative_particle_dynamics`](../../md/dissipative_particle_dynamics/README.md) | DPD 耗散粒子动力学 | 暂缓 |
 | [`gaff2`](../../md/gaff2/README.md) | GAFF2 力场 | 暂缓 |
 | [`lennard_jones`](../../md/lennard_jones/README.md) | Lennard-Jones 力场 | 暂缓 |
+| [`mace_conv_tp_fused`](../../md/mace_conv_tp_fused/README.md) | MACE 等变张量积（conv_tp，`uvu` 外部权重）前向 / 反向融合 | 纳入 |
 | [`pme`](../../md/pme/README.md) | PME 静电求和 | 暂缓 |
 | [`shake`](../../md/shake/README.md) | SHAKE 约束算法 | 暂缓 |
 | [`velocity_verlet`](../../md/velocity_verlet/README.md) | Velocity Verlet 积分器 | 暂缓 |
