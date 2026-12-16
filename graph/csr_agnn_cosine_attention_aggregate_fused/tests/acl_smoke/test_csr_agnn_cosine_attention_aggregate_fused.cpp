@@ -68,21 +68,25 @@ int main(int argc, char** argv)
     Check(aclrtMalloc(&dOutput, output.size() * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST), "output");
     uint64_t bytes = aclnnCsrAgnnCosineAttentionAggregateFusedGetWorkspaceSize(2, 3, 2, 2);
     Check(aclrtMalloc(&workspace, bytes, ACL_MEM_MALLOC_HUGE_FIRST), "workspace");
+    int result = 0;
     if (aclnnCsrAgnnCosineAttentionAggregateFused(dRow, dSource, dFeatures, dNormalized, dOutput, 2, 3, 2, 2049, 1.0F,
                                                   workspace, bytes, stream) != ACL_ERROR_INVALID_PARAM)
     {
-        return 1;
+        result = 1;
+        goto cleanup;
     }
     if (aclnnCsrAgnnCosineAttentionAggregateFused(dRow, dSource, dFeatures, dNormalized, dOutput, 2, 3, 2, 2, 1.0F,
                                                   workspace, bytes, stream) != ACL_SUCCESS)
     {
-        return 1;
+        result = 1;
+        goto cleanup;
     }
     Check(aclrtSynchronizeStream(stream), "sync");
     Check(aclrtMemcpy(output.data(), output.size() * sizeof(float), dOutput, output.size() * sizeof(float),
                       ACL_MEMCPY_DEVICE_TO_HOST),
           "copy out");
-    const int result = VerifyOutput(output);
+    result = VerifyOutput(output);
+cleanup:
     aclrtFree(workspace);
     aclrtFree(dOutput);
     aclrtFree(dNormalized);
