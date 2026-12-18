@@ -29,6 +29,7 @@ from experimental.small_data.gpr import (
 from experimental.small_data.kernels import (
     MaternKernel,
     PeriodicKernel,
+    ProductKernel,
     RBFKernel,
     SumKernel,
     matern_kernel_np,
@@ -89,6 +90,20 @@ def test_sum_kernel():
     diff = (sum_covariance - (covariance1 + covariance2)).abs().max().item()
     assert diff < 1e-6, f"SumKernel error: {diff}"
     print(f"  SumKernel validation: PASS (max_diff={diff:.2e})")
+
+
+def test_kernel_diagonal_matches_covariance():
+    x = torch.tensor([[0.0, 1.0], [1.0, -1.0], [0.5, 3.0]], dtype=torch.float64)
+    rbf = RBFKernel(variance=2.0)
+    periodic = PeriodicKernel(variance=0.5)
+    matern = MaternKernel(variance=3.0)
+    combined = ProductKernel(SumKernel(rbf, periodic), matern)
+    for kernel in (rbf, periodic, matern, combined):
+        torch.testing.assert_close(kernel.diag(x), kernel(x, x).diag())
+    params = (rbf.log_variance, periodic.log_variance, matern.log_variance)
+    actual = torch.autograd.grad(combined.diag(x).sum(), params)
+    expected = torch.autograd.grad(combined(x, x).diag().sum(), params)
+    torch.testing.assert_close(actual, expected)
 
 
 def test_periodic_kernel_is_psd_for_multidimensional_inputs():
@@ -278,6 +293,7 @@ def main():
     test_rbf_kernel()
     test_matern_kernel()
     test_sum_kernel()
+    test_kernel_diagonal_matches_covariance()
     test_periodic_kernel_is_psd_for_multidimensional_inputs()
     test_gp_fit_predict()
     test_gp_log_marginal_likelihood()

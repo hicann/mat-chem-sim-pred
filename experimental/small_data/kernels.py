@@ -32,14 +32,26 @@ class Kernel(nn.Module):
         raise NotImplementedError
 
     def diag(self, x: torch.Tensor) -> torch.Tensor:
-        return torch.ones(x.shape[0], device=x.device)
+        """Return the diagonal of the covariance matrix for x."""
+        return self(x, x).diag()
+
+
+class _StationaryKernel(Kernel):
+    """Kernels with a constant marginal variance at every input."""
+
+    @property
+    def variance(self):
+        return torch.exp(self.log_variance)
+
+    def diag(self, x: torch.Tensor) -> torch.Tensor:
+        return x.new_ones(x.shape[0]) * self.variance
 
 
 # ============================================================================
 # RBF (Radial Basis Function) / 平方指数核
 # ============================================================================
 
-class RBFKernel(Kernel):
+class RBFKernel(_StationaryKernel):
     """
     k(x, y) = σ² * exp(-||x - y||² / (2 * l²))
 
@@ -57,10 +69,6 @@ class RBFKernel(Kernel):
     def length_scale(self):
         return torch.exp(self.log_length_scale)
 
-    @property
-    def variance(self):
-        return torch.exp(self.log_variance)
-
     def forward(self, x1: torch.Tensor, x2: torch.Tensor) -> torch.Tensor:
         sq_dist = torch.cdist(x1 / self.length_scale, x2 / self.length_scale).pow(2)
         return self.variance * torch.exp(-0.5 * sq_dist)
@@ -77,7 +85,7 @@ def rbf_kernel_np(x1: np.ndarray, x2: np.ndarray,
 # Matern 核
 # ============================================================================
 
-class MaternKernel(Kernel):
+class MaternKernel(_StationaryKernel):
     """
     Matern 核函数，支持 ν = 1/2, 3/2, 5/2
 
@@ -93,10 +101,6 @@ class MaternKernel(Kernel):
     @property
     def length_scale(self):
         return torch.exp(self.log_length_scale)
-
-    @property
-    def variance(self):
-        return torch.exp(self.log_variance)
 
     def forward(self, x1: torch.Tensor, x2: torch.Tensor) -> torch.Tensor:
         dist = torch.cdist(x1 / self.length_scale, x2 / self.length_scale)
@@ -137,7 +141,7 @@ def matern_kernel_np(x1: np.ndarray, x2: np.ndarray,
 # 周期核 (Periodic Kernel)
 # ============================================================================
 
-class PeriodicKernel(Kernel):
+class PeriodicKernel(_StationaryKernel):
     """
     k(x, y) = σ² * exp(-2 * sum_j sin²(π * (x_j - y_j) / p) / l²)
 
@@ -154,10 +158,6 @@ class PeriodicKernel(Kernel):
     @property
     def length_scale(self):
         return torch.exp(self.log_length_scale)
-
-    @property
-    def variance(self):
-        return torch.exp(self.log_variance)
 
     @property
     def period(self):
@@ -184,6 +184,9 @@ class SumKernel(Kernel):
     def forward(self, x1: torch.Tensor, x2: torch.Tensor) -> torch.Tensor:
         return self.k1(x1, x2) + self.k2(x1, x2)
 
+    def diag(self, x: torch.Tensor) -> torch.Tensor:
+        return self.k1.diag(x) + self.k2.diag(x)
+
 
 # ============================================================================
 # 核函数相乘 (ProductKernel)
@@ -199,3 +202,6 @@ class ProductKernel(Kernel):
 
     def forward(self, x1: torch.Tensor, x2: torch.Tensor) -> torch.Tensor:
         return self.k1(x1, x2) * self.k2(x1, x2)
+
+    def diag(self, x: torch.Tensor) -> torch.Tensor:
+        return self.k1.diag(x) * self.k2.diag(x)
