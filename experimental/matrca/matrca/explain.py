@@ -21,6 +21,8 @@ permutation the contributions sum exactly to ``f(x) - E_b[f(b)]``.
 import numpy as np
 import torch
 
+from .device import compute_dtype
+
 
 def _permutations(d, n_perm, seed):
     """Antithetic permutation matrix [2*ceil(n_perm/2), d] (each permutation and its reverse)."""
@@ -44,6 +46,7 @@ def permutation_shap(model, x_explain, background, n_perm=64, seed=42, chunk_row
         (phi [E, d] numpy, base_value float, n_model_rows int)
     """
     dev = model.device
+    dtype = compute_dtype(torch.device(dev))
     x_e = torch.as_tensor(np.asarray(x_explain, dtype=np.float32), device=dev)
     bg = torch.as_tensor(np.asarray(background, dtype=np.float32), device=dev)
     n_e, d = x_e.shape
@@ -59,25 +62,25 @@ def permutation_shap(model, x_explain, background, n_perm=64, seed=42, chunk_row
 
     rows_per_perm = (d + 1) * n_b
     perm_chunk = max(1, chunk_rows // rows_per_perm)
-    phi = torch.zeros(n_e, d, device=dev, dtype=torch.float64)
+    phi = torch.zeros(n_e, d, device=dev, dtype=dtype)
     n_rows = 0
     for e in range(n_e):
         x = x_e[e]
-        acc = torch.zeros(d, device=dev, dtype=torch.float64)
+        acc = torch.zeros(d, device=dev, dtype=dtype)
         for start in range(0, n_p, perm_chunk):
             m = masks[start:start + perm_chunk]                          # [p, d+1, d]
             p_c = m.shape[0]
             batch = torch.where(m[:, :, None, :], x, bg[None, None, :, :])  # [p, d+1, B, d]
-            preds = model.predict_batched(batch.reshape(-1, d)).to(torch.float64)
+            preds = model.predict_batched(batch.reshape(-1, d)).to(dtype)
             n_rows += batch.shape[0] * batch.shape[1] * n_b
             values = preds.view(p_c, d + 1, n_b).mean(-1)                # v(coalition)
             marg = values[:, 1:] - values[:, :-1]                        # [p, d]
-            contrib = torch.zeros(p_c, d, device=dev, dtype=torch.float64)
+            contrib = torch.zeros(p_c, d, device=dev, dtype=dtype)
             contrib.scatter_(1, perms_dev[start:start + p_c], marg)
             acc += contrib.sum(0)
         phi[e] = acc / n_p
-    base = float(model.predict_batched(bg).to(torch.float64).mean().item())
-    return phi.cpu().numpy(), base, n_rows
+    base = float(model.predict_batched(bg).to(dtype).mean().item())
+    return phi.cpu().double().numpy(), base, n_rows
 
 
 def shap_stability(model, x0, background, scales, n_runs=30, perturb_std=0.01, n_perm=32, seed=42):
