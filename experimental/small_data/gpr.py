@@ -120,13 +120,16 @@ class GaussianProcessRegressor(nn.Module):
         Returns:
             lml: scalar — log marginal likelihood
         """
-        if x is None:
-            if not hasattr(self, 'train_x') or self.train_x is None:
+        if x is None or y is None:
+            if getattr(self, "train_x", None) is None or getattr(self, "train_y", None) is None:
                 raise RuntimeError(
                     "GP model has not been fitted. Call fit() first, "
                     "or pass (x, y) explicitly to log_marginal_likelihood()."
                 )
-            x, y = self.train_x, self.train_y
+            if x is None:
+                x = self.train_x
+            if y is None:
+                y = self.train_y
 
         n = x.shape[0]
         covariance = self.kernel(x, x)

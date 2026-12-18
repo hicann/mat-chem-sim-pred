@@ -153,6 +153,12 @@ def test_gp_log_marginal_likelihood():
 
     lml = gp.log_marginal_likelihood(x, y)
     assert lml.shape == (), f"LML should be scalar, got {lml.shape}"
+    gp.fit(x, y)
+    new_x = 2 * x
+    new_y = torch.zeros_like(y)
+    torch.testing.assert_close(gp.log_marginal_likelihood(y=new_y), gp.log_marginal_likelihood(x, new_y))
+    torch.testing.assert_close(gp.log_marginal_likelihood(x=new_x), gp.log_marginal_likelihood(new_x, y))
+    torch.testing.assert_close(gp.log_marginal_likelihood(), lml)
     print(f"  Log marginal likelihood: {lml.item():.4f}")
 
 
