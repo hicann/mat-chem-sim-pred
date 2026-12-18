@@ -169,6 +169,32 @@ def test_counterfactual_unreachable_returns_empty():
 
 
 # ── surrogate ────────────────────────────────────────────────────────────
+def test_surrogate_needs_training_rows_after_validation_split():
+    model = TabularSurrogate(["x"], {}, device="cpu")
+    with pytest.raises(ValueError, match="no training rows"):
+        model.fit([[1.0]], [1.0])
+
+
+@pytest.mark.parametrize("change", ["features", "target"])
+def test_validation_rows_do_not_affect_first_training_epoch(change):
+    x = np.arange(12, dtype=np.float32)[:, None]
+    y = 2 * x[:, 0] + 1
+    val = np.random.RandomState(42).permutation(len(y))[:3]
+
+    def fit_once():
+        return TabularSurrogate(["x"], {}, hidden=(8,), max_epochs=1, val_fraction=0.25,
+                                device="cpu", seed=42).fit(x, y)
+
+    # With one epoch there is no choice of checkpoints for early stopping.
+    expected = fit_once().predict(x).copy()
+    original = x.copy()
+    if change == "features":
+        x[val] += 100
+    else:
+        y[val] += 100
+    np.testing.assert_allclose(fit_once().predict(original), expected, rtol=1e-6, atol=1e-6)
+
+
 @pytest.mark.parametrize("arch", ["mlp", "ft_transformer"])
 def test_surrogate_fit_predict_grad_save(tmp_path, arch):
     rng = np.random.RandomState(5)

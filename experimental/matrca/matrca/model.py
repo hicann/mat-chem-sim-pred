@@ -130,13 +130,17 @@ class TabularSurrogate:
         """Train with AdamW + early stopping on an internal validation split."""
         arr = self._as_array(features)
         y = np.asarray(y, dtype=np.float64).ravel()
-        cont = arr[:, self.cont_idx].astype(np.float64)
-        self._set_stats(cont.mean(0), cont.std(0) + 1e-6, y.mean(), y.std() + 1e-6)
         torch.manual_seed(self.seed)
         rng = np.random.RandomState(self.seed)
         perm = rng.permutation(len(y))
         n_val = max(1, int(len(y) * self.val_fraction))
         va_idx, tr_idx = perm[:n_val], perm[n_val:]
+        if tr_idx.size == 0:
+            raise ValueError("Validation split leaves no training rows")
+        # Fit normalization on training rows only, then apply it to both splits.
+        cont = arr[np.ix_(tr_idx, self.cont_idx)].astype(np.float64)
+        train_y = y[tr_idx]
+        self._set_stats(cont.mean(0), cont.std(0) + 1e-6, train_y.mean(), train_y.std() + 1e-6)
 
         x_all = torch.as_tensor(arr, device=self.device)
         xc, xk = self._split(x_all)
