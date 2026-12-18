@@ -268,14 +268,17 @@ class BayesianOptimizer:
         return x_cand[acq.argmax()]
 
     def update(self, x: torch.Tensor, y: torch.Tensor):
-        """Add one observed point with its scalar objective value."""
+        """Store a snapshot of one observed point and its scalar objective value."""
         target = torch.as_tensor(y, dtype=x.dtype, device=x.device)
         if target.numel() != 1:
             raise ValueError(
                 f"objective value must be scalar, got shape {tuple(target.shape)}"
             )
-        self.x_observed.append(x)
-        self.y_observed.append(target.reshape(()))
+        # Callers may refill the same buffers for the next experiment.
+        point = x.clone()
+        value = target.reshape(()).clone()
+        self.x_observed.append(point)
+        self.y_observed.append(value)
 
     def maximize(self, objective, n_iter: int = 20):
         """
@@ -300,7 +303,8 @@ class BayesianOptimizer:
             self.update(x_next, y_next)
 
         best_idx = torch.argmax(torch.stack(self.y_observed))
-        return self.x_observed[best_idx], self.y_observed[best_idx]
+        # Keep the history intact if the caller edits the returned optimum.
+        return self.x_observed[best_idx].clone(), self.y_observed[best_idx].clone()
 
     def _sample_points(self, count: int, ref: torch.Tensor = None) -> torch.Tensor:
         """Match observations, or use the GP parameter device and dtype before the first update."""

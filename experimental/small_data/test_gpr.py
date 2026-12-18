@@ -230,6 +230,28 @@ def test_acquisition_functions():
     assert ei(torch.tensor([2.0]), torch.tensor([0.5]), 1.0) > ei(torch.tensor([0.0]), torch.tensor([0.5]), 1.0)
 
 
+def test_bo_preserves_observations_when_buffers_are_reused():
+    bo = BayesianOptimizer(GaussianProcessRegressor(), np.array([[0., 1.]]), n_initial=0)
+    x = torch.empty(1)
+    y = torch.empty(())
+
+    def objective(point):
+        return 1 - (2 * point[0] - 1).square()
+
+    for value in (0., 0.5, 1.):
+        x.fill_(value)
+        y.copy_(objective(x))
+        bo.update(x, y)
+
+    best_x, best_y = bo.maximize(objective, n_iter=0)
+    torch.testing.assert_close(best_x, torch.tensor([0.5]))
+    torch.testing.assert_close(best_y, torch.tensor(1.))
+    best_x.zero_()
+    best_y.zero_()
+    torch.testing.assert_close(torch.stack(bo.x_observed), torch.tensor([[0.], [0.5], [1.]]))
+    torch.testing.assert_close(torch.stack(bo.y_observed), torch.tensor([0., 1., 0.]))
+
+
 def test_bo_on_simple_function():
     """验证贝叶斯优化能找到简单函数的极值点."""
     np.random.seed(42)
@@ -313,6 +335,7 @@ def main():
     test_gp_log_marginal_likelihood()
     test_gp_training()
     test_acquisition_functions()
+    test_bo_preserves_observations_when_buffers_are_reused()
     test_bo_on_simple_function()
     test_bo_sampling_matches_observations()
     test_bo_objective_receives_rank_one_parameters_for_multiple_dimensions()
