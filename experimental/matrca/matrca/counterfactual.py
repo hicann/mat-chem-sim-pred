@@ -180,8 +180,10 @@ class _RecipeSearch:
         df["n_changed"] = (diff > 1e-4).sum(1)
         # De-duplicate near-identical recipes: same within 2 % of each feature's process range.
         keys = pd.DataFrame(np.round(u_fin.cpu().numpy()[ok_np] * 50).astype(np.int64))
-        df = df[~keys.duplicated().to_numpy()]
-        return df.sort_values(["n_changed", "delta_norm"]).head(n_cf).reset_index(drop=True)
+        # Rank first so each bin retains its lowest-cost feasible recipe.
+        ranked = df.sort_values(["n_changed", "delta_norm"])
+        keep = ~keys.loc[ranked.index].duplicated()
+        return ranked.loc[keep].head(n_cf).reset_index(drop=True)
 
 
 def optimize_counterfactuals(model, x0, problem, options=None):

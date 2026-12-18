@@ -161,6 +161,21 @@ def test_counterfactual_sum_balance_and_minimize():
     assert (cf["n_changed"] <= 1).all()   # sparsification: lowering x alone is enough
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+def test_counterfactual_keeps_best_recipe_in_each_bin(monkeypatch, reverse):
+    # The first bin favours fewer edits, the second favours a smaller edit.
+    candidates = [[0.0, 0.0], [0.195, 0.005], [0.205, 0.0], [0.409, 0.0], [0.395, 0.0]]
+    if reverse:
+        candidates.reverse()
+    monkeypatch.setattr("matrca.counterfactual._RecipeSearch.optimise",
+                        lambda self, opts: torch.tensor(candidates))
+    names = ["x", "y"]
+    problem = CounterfactualProblem(names, names, {"x": (0, 1), "y": (0, 1)}, 0.2)
+    cf, stats = optimize_counterfactuals(LinearModel([1.0, 1.0]), [0.0, 0.0], problem)
+    assert stats["n_feasible"] == 4
+    np.testing.assert_allclose(cf[names].to_numpy(), [[0.205, 0.0], [0.395, 0.0]])
+
+
 def test_counterfactual_unreachable_returns_empty():
     problem = CounterfactualProblem(["a"], ["a"], {"a": (0, 1)}, 100.0, "maximize")
     cf, stats = optimize_counterfactuals(LinearModel([1.0]), [0.0], problem,
