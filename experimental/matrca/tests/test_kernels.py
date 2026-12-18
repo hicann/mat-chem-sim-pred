@@ -203,7 +203,11 @@ def test_surrogate_fit_predict_grad_save(tmp_path, arch):
     y = 2 * x[:, 0] - x[:, 1] + np.array([0.0, 1.0, -1.0])[x[:, 2].astype(int)] + 0.1 * rng.randn(n)
     model = TabularSurrogate(["a", "b", "k"], {"k": 3}, arch=arch, max_epochs=400, patience=60,
                              lr=3e-3, device="cpu").fit(x[:250], y[:250])
-    assert model.score(x[250:], y[250:]) > 0.8
+    score = model.score(x[250:], y[250:])
+    assert score > 0.8
+    assert model.score(x[250:], y[250:, None]) == pytest.approx(score)
+    with pytest.raises(ValueError, match="one target per prediction"):
+        model.score(x[250:], y[250:251])
     xt = torch.tensor(x[:5], dtype=torch.float32, requires_grad=True)
     model.predict_tensor(xt).sum().backward()
     assert torch.isfinite(xt.grad[:, :2]).all() and xt.grad[:, :2].abs().sum() > 0

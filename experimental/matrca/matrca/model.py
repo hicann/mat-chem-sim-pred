@@ -198,9 +198,13 @@ class TabularSurrogate:
         return self.predict_batched(x).float().cpu().numpy().astype(np.float64)
 
     def score(self, features, y):
-        """R² on (features, y)."""
+        """R² for one target per sample, supplied as (n,) or (n, 1)."""
         y = np.asarray(y, dtype=np.float64)
+        if y.ndim == 2 and y.shape[1] == 1:
+            y = y[:, 0]
         pred = self.predict(features)
+        if y.shape != pred.shape:
+            raise ValueError(f"Expected one target per prediction, got {y.shape} for {pred.shape}")
         return float(1 - ((y - pred) ** 2).sum() / ((y - y.mean()) ** 2).sum())
 
     def save(self, path):
