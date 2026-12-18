@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-15T04:09:07+00:00",
+  "device": "Ascend910_9362",
+  "torch": "2.9.0+cpu",
+  "torch_npu": "2.9.0",
+  "cann": "9.0.0",
+  "dtype": "float32",
+  "scope": "resident_e2e: forward + backward, H2D/D2H excluded",
+  "repeats": 10,
+  "rows": [
+    {
+      "spec": "products_0",
+      "rows": 1272,
+      "eager_ms": 53.46889398060739,
+      "fused_ms": 11.895861243829131,
+      "speedup": 4.494747617230647,
+      "max_abs_err": {
+        "out": 8.58306884765625e-06,
+        "grad_x": 2.86102294921875e-06
+      }
+    },
+    {
+      "spec": "products_0",
+      "rows": 3072,
+      "eager_ms": 141.55513560399413,
+      "fused_ms": 25.288598146289587,
+      "speedup": 5.597587291518708,
+      "max_abs_err": {
+        "out": 8.58306884765625e-06,
+        "grad_x": 3.337860107421875e-06
+      }
+    },
+    {
+      "spec": "products_1",
+      "rows": 1272,
+      "eager_ms": 14.323189854621887,
+      "fused_ms": 3.2316334545612335,
+      "speedup": 4.432182689037851,
+      "max_abs_err": {
+        "out": 6.67572021484375e-06,
+        "grad_x": 2.384185791015625e-06
+      }
+    },
+    {
+      "spec": "products_1",
+      "rows": 3072,
+      "eager_ms": 38.26353349722922,
+      "fused_ms": 6.712642265483737,
+      "speedup": 5.700219374713217,
+      "max_abs_err": {
+        "out": 9.5367431640625e-06,
+        "grad_x": 1.9073486328125e-06
+      }
+    }
+  ]
+}

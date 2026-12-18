@@ -1,0 +1,519 @@
+{
+  "date": "2026-12-15T04:55:30+00:00",
+  "device": "npu:0",
+  "cases": [
+    {
+      "spec": "scalar",
+      "rows": 1,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0004068659128506624,
+          "max_rel_err": 6.349579222979221e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.00024213486233293224,
+          "max_rel_err": 3.6491284107546665e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "rows": 2,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.00038645215664701027,
+          "max_rel_err": 4.175945023047912e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.00043743417120367667,
+          "max_rel_err": 7.249574012600582e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "rows": 7,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.000995363214428835,
+          "max_rel_err": 1.0165509199719664e-06,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.00028031353849655716,
+          "max_rel_err": 2.6427517809895427e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "rows": 8,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0006051021239272814,
+          "max_rel_err": 5.736994117937494e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.00038229490377261754,
+          "max_rel_err": 3.794402003859999e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "rows": 9,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.000777661708980304,
+          "max_rel_err": 5.264719905986461e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.00039756367414156557,
+          "max_rel_err": 3.47914399161626e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "rows": 15,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0007187610442542791,
+          "max_rel_err": 5.71245877320092e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.00034970055116900767,
+          "max_rel_err": 2.757231126461491e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "rows": 16,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0007547715212012918,
+          "max_rel_err": 3.706717173181636e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0003534214069986774,
+          "max_rel_err": 2.725794482661749e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "rows": 17,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0011855250622829772,
+          "max_rel_err": 5.59278003007192e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.00042110237222914293,
+          "max_rel_err": 3.384615480520574e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "rows": 63,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0034964819978995365,
+          "max_rel_err": 1.4509469497691674e-06,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.000430917404628417,
+          "max_rel_err": 2.9011204614329765e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "rows": 64,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0012724578255074448,
+          "max_rel_err": 8.69346277138772e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0004785536872304874,
+          "max_rel_err": 3.196633163329583e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "rows": 65,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0014358541839101235,
+          "max_rel_err": 8.115200511197415e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0004856445625591732,
+          "max_rel_err": 2.9464814897862927e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "rows": 127,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.001984082905892137,
+          "max_rel_err": 1.0593194589912458e-06,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0005378126793402771,
+          "max_rel_err": 4.0796043535884985e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "rows": 128,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.002404458699402312,
+          "max_rel_err": 9.782192979497124e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0010664299786640186,
+          "max_rel_err": 7.80275037208691e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "rows": 129,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0011187070217602013,
+          "max_rel_err": 4.703307113971089e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0010038662767328788,
+          "max_rel_err": 3.546425035227792e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "rows": 1000,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.002598772750616263,
+          "max_rel_err": 9.378845737167424e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0009614978752097159,
+          "max_rel_err": 4.87747629287599e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "scalar",
+      "rows": 1272,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0020849243521752214,
+          "max_rel_err": 7.224986828098018e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0008271832030004589,
+          "max_rel_err": 3.6545494466768835e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector",
+      "rows": 1,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0006913087187285782,
+          "max_rel_err": 6.810434142826324e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.00032202907789269375,
+          "max_rel_err": 2.4145253755638283e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector",
+      "rows": 2,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0008337248416410148,
+          "max_rel_err": 5.907442549757178e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0005453672760040718,
+          "max_rel_err": 4.251592999910838e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector",
+      "rows": 7,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0014888138609876478,
+          "max_rel_err": 8.123380123783984e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.00043971556897304254,
+          "max_rel_err": 2.5472673786857016e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector",
+      "rows": 8,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0014380587813320744,
+          "max_rel_err": 6.760679483394162e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.00048046887468444766,
+          "max_rel_err": 3.099708649171594e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector",
+      "rows": 9,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0010653387772663336,
+          "max_rel_err": 7.872987538312049e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.00037963348631819827,
+          "max_rel_err": 2.666638812094532e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector",
+      "rows": 15,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0015428318579324696,
+          "max_rel_err": 8.588151999226574e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.00100512404537767,
+          "max_rel_err": 3.967192861219999e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector",
+      "rows": 16,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0018059137155432836,
+          "max_rel_err": 8.235151369903952e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0006721832754692514,
+          "max_rel_err": 3.5610315193349893e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector",
+      "rows": 17,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0013772129684639367,
+          "max_rel_err": 9.210295103433751e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0005984875390367961,
+          "max_rel_err": 2.9496415148393667e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector",
+      "rows": 63,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.002147202796095371,
+          "max_rel_err": 8.672585876593027e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0006676349350982491,
+          "max_rel_err": 3.271434187804268e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector",
+      "rows": 64,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.001302070585779802,
+          "max_rel_err": 7.287125819528488e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0006840622186246037,
+          "max_rel_err": 3.6137533603428926e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector",
+      "rows": 65,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0023101748233784747,
+          "max_rel_err": 1.2303033437954737e-06,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0009916304873058834,
+          "max_rel_err": 5.854821954419205e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector",
+      "rows": 127,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.001635858309100513,
+          "max_rel_err": 8.812167498932856e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0012461243327379634,
+          "max_rel_err": 5.010738765635801e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector",
+      "rows": 128,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.001797954760831999,
+          "max_rel_err": 7.079572719814343e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0009926094005550112,
+          "max_rel_err": 3.779661751196635e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector",
+      "rows": 129,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0035078214054919954,
+          "max_rel_err": 1.329319545832144e-06,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0008663046523906814,
+          "max_rel_err": 3.2340811542616594e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector",
+      "rows": 1000,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0030986158212726878,
+          "max_rel_err": 1.0798051965129035e-06,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0012035395693601458,
+          "max_rel_err": 4.2707811569441066e-07,
+          "nan_count": 0
+        }
+      }
+    },
+    {
+      "spec": "vector",
+      "rows": 1272,
+      "tensors": {
+        "out": {
+          "max_abs_err": 0.0024433963180854334,
+          "max_rel_err": 7.684655570237827e-07,
+          "nan_count": 0
+        },
+        "grad_xt": {
+          "max_abs_err": 0.0017283836405113107,
+          "max_rel_err": 6.72679208583915e-07,
+          "nan_count": 0
+        }
+      }
+    }
+  ],
+  "failures": 0
+}
