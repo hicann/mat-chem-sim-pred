@@ -12,6 +12,7 @@
 
 #include "../../common/pid_scalar_host.h"
 #include "../../common/pid_scalar_tiling.h"
+#include <cmath>
 #include <limits>
 
 #include "acl/acl.h"
@@ -53,7 +54,8 @@ extern "C" int32_t aclnnPidStepResponseFeatures(
     }
     if (!HasValidShape(batch, candidates, sample_count) ||
         workspace_size < aclnnPidStepResponseFeaturesGetWorkspaceSize(batch, candidates, sample_count) ||
-        sample_interval <= 0.0f || settle_band_ratio < 0.0f) {
+        !std::isfinite(sample_interval) || sample_interval <= 0.0f ||
+        !std::isfinite(settle_band_ratio) || settle_band_ratio < 0.0f) {
         return ACL_ERROR_INVALID_PARAM;
     }
 

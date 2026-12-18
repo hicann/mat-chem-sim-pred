@@ -70,3 +70,14 @@ def test_step_response_features_rejects_invalid_inputs():
         step_response_features(case.pv_candidates[0], case.sp)
     with pytest.raises(ValueError):
         step_response_features(case.pv_candidates, case.sp[:, :-1])
+
+    for bad_interval in (float("nan"), float("inf"), float("-inf"), 0.0, -0.1):
+        with pytest.raises(ValueError, match="sample_interval"):
+            step_response_features(case.pv_candidates, case.sp, sample_interval=bad_interval)
+        with pytest.raises(ValueError, match="sample_interval"):
+            step_response_features_cpu_loop(case.pv_candidates, case.sp, sample_interval=bad_interval)
+    for bad_ratio in (float("nan"), float("inf"), float("-inf"), -0.01):
+        with pytest.raises(ValueError, match="settle_band_ratio"):
+            step_response_features(case.pv_candidates, case.sp, settle_band_ratio=bad_ratio)
+        with pytest.raises(ValueError, match="settle_band_ratio"):
+            step_response_features_cpu_loop(case.pv_candidates, case.sp, settle_band_ratio=bad_ratio)

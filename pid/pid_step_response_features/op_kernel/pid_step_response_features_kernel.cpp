@@ -123,7 +123,8 @@ extern "C" __global__ __aicore__ void pid_step_response_features_kernel(
     const float settle_band_ratio = tiling_data->settle_band_ratio;
 
     if (batch == 0U || candidates == 0U || sample_count <= 1U || total_tasks == 0U || core_num == 0U ||
-        sample_interval <= 0.0f) {
+        !(sample_interval > 0.0f) || (sample_interval - sample_interval != 0.0f) ||
+        !(settle_band_ratio >= 0.0f) || (settle_band_ratio - settle_band_ratio != 0.0f)) {
         return;
     }
 

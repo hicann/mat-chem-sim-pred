@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import math
 import time
 from dataclasses import dataclass
 
@@ -64,6 +65,23 @@ def make_step_response_features_case(
     return StepResponseFeaturesCase(pv_candidates=pv.astype(np.float32), sp=sp.astype(np.float32))
 
 
+
+def _validate_step_response_params(
+    pv_candidates: np.ndarray,
+    sp: np.ndarray,
+    sample_interval: float,
+    settle_band_ratio: float,
+) -> None:
+    if pv_candidates.ndim != 3:
+        raise ValueError("pv_candidates must have shape [batch, candidates, n]")
+    if sp.shape != (pv_candidates.shape[0], pv_candidates.shape[2]):
+        raise ValueError("sp must have shape [batch, n]")
+    if not math.isfinite(sample_interval) or sample_interval <= 0.0:
+        raise ValueError("sample_interval must be a finite positive scalar")
+    if not math.isfinite(settle_band_ratio) or settle_band_ratio < 0.0:
+        raise ValueError("settle_band_ratio must be a finite non-negative scalar")
+
+
 def _first_index(mask: np.ndarray, fallback: int) -> np.ndarray:
     found = mask.any(axis=2)
     index = np.argmax(mask, axis=2).astype(np.float32)
@@ -78,10 +96,7 @@ def step_response_features(
 ) -> np.ndarray:
     pv_candidates = np.asarray(pv_candidates, dtype=np.float32)
     sp = np.asarray(sp, dtype=np.float32)
-    if pv_candidates.ndim != 3:
-        raise ValueError("pv_candidates must have shape [batch, candidates, n]")
-    if sp.shape != (pv_candidates.shape[0], pv_candidates.shape[2]):
-        raise ValueError("sp must have shape [batch, n]")
+    _validate_step_response_params(pv_candidates, sp, sample_interval, settle_band_ratio)
 
     batch, candidates, n = pv_candidates.shape
     eps = np.float32(1.0e-6)
@@ -179,6 +194,7 @@ def step_response_features_cpu_loop(
 ) -> np.ndarray:
     pv_candidates = np.asarray(pv_candidates, dtype=np.float32)
     sp = np.asarray(sp, dtype=np.float32)
+    _validate_step_response_params(pv_candidates, sp, sample_interval, settle_band_ratio)
     batch, candidates, _ = pv_candidates.shape
     features = np.zeros((batch, candidates, len(FEATURE_NAMES)), dtype=np.float32)
     for b in range(batch):
