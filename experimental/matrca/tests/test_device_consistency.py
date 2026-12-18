@@ -159,4 +159,5 @@ def test_accelerator_counterfactual_feasible(alloy_model, tmp_path):
     target = float(model.predict(ds.x).mean())
     problem = CounterfactualProblem(dom.feature_names, vary, bounds, target, "maximize", dom.constraints, b_all)
     cf, _ = optimize_counterfactuals(on_accel, ds.x[q], problem)
+    assert all(p.grad is None for p in on_accel.net.parameters())
     assert len(cf) and (model.predict(cf[dom.feature_names]) >= target - 1.0).all()

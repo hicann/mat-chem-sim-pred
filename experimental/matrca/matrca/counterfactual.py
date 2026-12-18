@@ -145,7 +145,7 @@ class _RecipeSearch:
             shortfall = torch.relu(self.sign * (self.problem.target_value - pred)) / self.y_scale
             change = torch.abs(u - self.u0).sum(1)
             loss = shortfall + opts.l1_weight * change + opts.penalty * self.violation(x)
-            loss.sum().backward()
+            loss.sum().backward(inputs=(u,))
             opt.step()
             with torch.no_grad():
                 u.clamp_(0, 1)
