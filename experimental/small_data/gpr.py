@@ -50,6 +50,9 @@ class GaussianProcessRegressor(nn.Module):
             torch.log(torch.tensor(noise_scale)),
             requires_grad=optimize_noise,
         )
+        # Move fitted tensors with the module without adding training data to state_dict.
+        for name in ("train_x", "train_y", "_L", "_alpha"):
+            self.register_buffer(name, None, persistent=False)
 
     @property
     def noise(self):
