@@ -242,7 +242,7 @@ class BayesianOptimizer:
         self.x_observed = []
         self.y_observed = []
 
-    def suggest(self, n_candidates: int = 1000) -> np.ndarray:
+    def suggest(self, n_candidates: int = 1000) -> torch.Tensor:
         """
         Suggest next point to evaluate.
 
@@ -250,21 +250,18 @@ class BayesianOptimizer:
             n_candidates: number of random candidates to evaluate acquisition on.
 
         Returns:
-            x_next: (d,) — next point
+            x_next: (d,) tensor matching the stacked inputs, or the GP parameters before observations.
         """
         x_train = torch.stack(self.x_observed) if self.x_observed else None
         y_train = torch.stack(self.y_observed) if self.y_observed else None
 
         if x_train is None:
-            x_next = torch.rand(self.bounds.shape[0])
-            x_next = x_next * (self.bounds[:, 1] - self.bounds[:, 0]) + self.bounds[:, 0]
-            return x_next
+            return self._sample_points(1)[0]
 
         self.gp.fit(x_train, y_train)
         y_best = y_train.max().item()
 
-        x_cand = torch.rand(n_candidates, self.bounds.shape[0])
-        x_cand = x_cand * (self.bounds[:, 1] - self.bounds[:, 0]) + self.bounds[:, 0]
+        x_cand = self._sample_points(n_candidates, x_train)
 
         mu, sigma = self.gp.predict(x_cand, return_std=True)
         acq = self.acquisition(mu, sigma, y_best)
@@ -293,8 +290,7 @@ class BayesianOptimizer:
             best_y: best found value.
         """
         for _ in range(self.n_initial):
-            x = torch.rand(self.bounds.shape[0])
-            x = x * (self.bounds[:, 1] - self.bounds[:, 0]) + self.bounds[:, 0]
+            x = self._sample_points(1)[0]
             y = objective(x)
             self.update(x, y)
 
@@ -305,6 +301,14 @@ class BayesianOptimizer:
 
         best_idx = torch.argmax(torch.stack(self.y_observed))
         return self.x_observed[best_idx], self.y_observed[best_idx]
+
+    def _sample_points(self, count: int, ref: torch.Tensor = None) -> torch.Tensor:
+        """Match observations, or use the GP parameter device and dtype before the first update."""
+        if ref is None:
+            ref = self.x_observed[0] if self.x_observed else self.gp.log_noise
+        bounds = torch.as_tensor(self.bounds, device=ref.device, dtype=ref.dtype)
+        unit = torch.rand(count, bounds.shape[0], device=ref.device, dtype=ref.dtype)
+        return bounds[:, 0] + unit * (bounds[:, 1] - bounds[:, 0])
 
 
 # ============================================================================

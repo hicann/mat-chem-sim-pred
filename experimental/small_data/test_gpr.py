@@ -279,6 +279,20 @@ def check_bo_vector_dimension(d):
     assert torch.stack(bo.y_observed).shape == (3,)
 
 
+def test_bo_sampling_matches_observations():
+    bounds = np.array([[-2.0, 1.0], [1.0, 3.0]])
+    gp = GaussianProcessRegressor()
+    bo = BayesianOptimizer(gp, bounds)
+    assert bo.suggest().dtype == gp.log_noise.dtype
+    for dtype, bound_dtype in ((torch.float32, np.float64), (torch.float64, np.float32)):
+        bo = BayesianOptimizer(gp, bounds.astype(bound_dtype))
+        x = torch.tensor([0.0, 2.0], dtype=dtype)
+        bo.update(x, -x.square().sum())
+        point = bo.suggest(n_candidates=16)
+        assert point.dtype == x.dtype and point.device == x.device
+        assert point.shape == x.shape
+
+
 def test_bo_objective_receives_rank_one_parameters_for_multiple_dimensions():
     """The public objective contract is a single parameter vector (d,)."""
     for d in (2, 3):
@@ -300,6 +314,7 @@ def main():
     test_gp_training()
     test_acquisition_functions()
     test_bo_on_simple_function()
+    test_bo_sampling_matches_observations()
     test_bo_objective_receives_rank_one_parameters_for_multiple_dimensions()
 
     print("=" * 60)
