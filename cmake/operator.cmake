@@ -25,7 +25,7 @@
 #   add_matchem_operator(NAME lennard_jones KERNEL op_kernel/lj_force.cpp HOST op_host/lj_force.cpp)
 
 macro(add_matchem_operator)
-    cmake_parse_arguments(ARG "" "NAME" "KERNEL;HOST" ${ARGN})
+    cmake_parse_arguments(ARG "" "NAME;SKIP_TESTS" "KERNEL;HOST" ${ARGN})
     if(NOT ARG_NAME)
         message(FATAL_ERROR "add_matchem_operator() 需要 NAME <算子名>")
     endif()
@@ -62,8 +62,10 @@ macro(add_matchem_operator)
         ${_matchem_op_dir}/..)
 
     # 单元测试 / 示例：目录存在就交给它自己决定是否真正构建
-    if(EXISTS "${_matchem_op_dir}/tests")
+    if(BUILD_TESTS AND NOT ARG_SKIP_TESTS AND EXISTS "${_matchem_op_dir}/tests")
         add_subdirectory("${_matchem_op_dir}/tests")
+    elseif(EXISTS "${_matchem_op_dir}/tests")
+        message(STATUS "[matchem] 跳过 ${ARG_NAME} tests: BUILD_TESTS=${BUILD_TESTS}, SKIP_TESTS=${ARG_SKIP_TESTS}")
     endif()
 endmacro()
 

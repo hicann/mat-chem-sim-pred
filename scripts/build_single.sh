@@ -90,7 +90,13 @@ build_single() (
 
     if [ "$want_tests" = true ]; then
         echo "[TEST] $op"
-        # 用 cd 而非 ctest --test-dir：后者需要 CMake >= 3.20，本仓下限是 3.16
+        # 用 cd 而非 ctest --test-dir：后者需要 CMake >= 3.20，本仓下限是 3.16。
+        # 先检查用例数，避免测试注册失效时 ctest 以 "No tests were found" 假绿。
+        local test_inventory
+        test_inventory="$(cd "$build_dir" && ctest -N)" \
+            || { echo "[FAIL] $op — ctest inventory failed"; return 1; }
+        printf '%s\n' "$test_inventory" | grep -Eq 'Total Tests: [1-9][0-9]*' \
+            || { echo "[FAIL] $op — no CTest tests registered"; return 1; }
         ( cd "$build_dir" && ctest --output-on-failure -j "$JOBS" ) \
             || { echo "[FAIL] $op — ctest failed"; return 1; }
     fi

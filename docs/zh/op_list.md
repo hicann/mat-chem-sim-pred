@@ -1,6 +1,6 @@
 # 算子清单
 
-仓库当前登记 **69 个 Ascend C 算子目录**，其中 **38 个纳入常规构建**，**31 个暂缓构建**。
+仓库当前登记 **76 个 Ascend C 算子目录**，其中 **45 个纳入常规构建**，**31 个暂缓构建**。
 构建范围以 [cmake/variables.cmake](../../cmake/variables.cmake) 的 `MATCHEM_OP_CATEGORIES` 和
 `MATCHEM_SKIP_OPERATORS` 为准，可用 `bash build.sh --list` 核对。
 
@@ -11,12 +11,12 @@
 
 | 算子族 | 目录数 | 纳入常规构建 | 暂缓构建 |
 | --- | ---: | ---: | ---: |
-| 分子动力学（`md`） | 7 | 0 | 7 |
+| 分子动力学（`md`） | 10 | 3 | 7 |
 | 偏微分方程（`pde`） | 3 | 0 | 3 |
 | 图学习（`graph`） | 20 | 18 | 2 |
 | 几何计算（`geometry`） | 6 | 5 | 1 |
 | PID 整定（`pid`） | 12 | 12 | 0 |
-| 时序预测（`time_series`） | 21 | 3 | 18 |
+| 时序预测（`time_series`） | 25 | 7 | 18 |
 
 ## 分子动力学（md）
 
@@ -27,6 +27,7 @@
 | [`gaff2`](../../md/gaff2/README.md) | GAFF2 力场 | 暂缓 |
 | [`lennard_jones`](../../md/lennard_jones/README.md) | Lennard-Jones 力场 | 暂缓 |
 | [`mace_conv_tp_fused`](../../md/mace_conv_tp_fused/README.md) | MACE 等变张量积（conv_tp，`uvu` 外部权重）前向 / 反向融合 | 纳入 |
+| [`mace_pbc_radius_neighbor_list`](../../md/mace_pbc_radius_neighbor_list/README.md) | PBC 半径近邻列表（内部 mask/emit/expand 多阶段） | 纳入 |
 | [`mace_symcon_fused`](../../md/mace_symcon_fused/README.md) | MACE 乘积基对称收缩（correlation 3）前向 / 反向融合 | 纳入 |
 | [`pme`](../../md/pme/README.md) | PME 静电求和 | 暂缓 |
 | [`shake`](../../md/shake/README.md) | SHAKE 约束算法 | 暂缓 |

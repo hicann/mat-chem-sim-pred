@@ -19,7 +19,12 @@
 
 cmake_minimum_required(VERSION 3.16)
 
+option(BUILD_TESTS "Build operator tests" ON)
+
 project(mat-chem-sim-pred LANGUAGES C CXX)
+if(BUILD_TESTS)
+    enable_testing()
+endif()
 
 include(cmake/variables.cmake)
 include(cmake/ops.cmake)

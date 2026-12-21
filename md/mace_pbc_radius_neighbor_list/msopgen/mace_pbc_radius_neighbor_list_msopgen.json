@@ -1,0 +1,23 @@
+[
+  {
+    "op": "MacePbcRadiusNeighborList",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "positions", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "ptr", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "cell", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "shifts", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "output_desc": [
+      {"name": "edge_index", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "unit_shifts", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "num_edges_per_graph", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "num_edges_total", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "attr": [
+      {"name": "cutoff", "param_type": "required", "type": "float"},
+      {"name": "e_max", "param_type": "required", "type": "int"},
+      {"name": "max_graph_n", "param_type": "required", "type": "int"}
+    ]
+  }
+]

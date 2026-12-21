@@ -42,8 +42,6 @@ seen = set()
 for entry in packages:
     op = entry["op"]
     package = entry["package"]
-    if device and Path(op).name != "fused_rfft_spectral_filter":
-        raise ValueError(f"Device smoke is only supported for fused_rfft_spectral_filter, got {op}")
     if not re.fullmatch(r"[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*", op):
         raise ValueError(f"Invalid operator path in OPP manifest: {op!r}")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+\.run", package) or package in seen:
