@@ -1,0 +1,23 @@
+[
+  {
+    "op": "MaceSmaBwd",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "grad_out", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "node_feats", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "edge_attrs", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "tp_weights", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "offsets", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "csr_e", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "csr_snd", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "snd_offsets", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "snd_e", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "inv_perm", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "output_desc": [
+      {"name": "grad_node_feats", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "grad_w", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "grad_y", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ]
+  }
+]
