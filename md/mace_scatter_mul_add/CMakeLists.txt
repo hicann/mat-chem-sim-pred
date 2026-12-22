@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+
+cmake_minimum_required(VERSION 3.16)
+option(MACE_BUILD_TORCH "Build the legacy Torch integration" OFF)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    option(BUILD_TESTS "Build operator tests" ON)
+endif()
+if(MACE_BUILD_TORCH)
+    list(APPEND CMAKE_PREFIX_PATH "$ENV{ASCEND_HOME_PATH}/aarch64-linux/tikcpp/ascendc_kernel_cmake")
+    find_package(ASC REQUIRED)
+    project(mace_scatter_mul_add LANGUAGES ASC CXX)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/MaceTorchExtension.cmake)
+    set(MACE_ASC_SOURCES op_kernel/mace_scatter_mul_add_kernel.cpp)
+    set(MACE_CXX_SOURCES op_extension/mace_scatter_mul_add_torch.cpp op_extension/register.cpp)
+    mace_add_torch_extension(mace_scatter_mul_add_ops)
+    target_compile_definitions(mace_scatter_mul_add_ops PRIVATE
+        $<$<COMPILE_LANGUAGE:ASC>:MACE_SCATTER_MUL_ADD_TORCH_DIRECT>)
+else()
+    project(mace_scatter_mul_add LANGUAGES CXX)
+    set(MACE_OP_PRELUDE "${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/op_prelude.cmake")
+    set(MACE_OPERATOR_CMAKE "${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/operator.cmake")
+    if(EXISTS "${MACE_OP_PRELUDE}" AND EXISTS "${MACE_OPERATOR_CMAKE}")
+        include("${MACE_OP_PRELUDE}")
+        if(MATCHEM_CANN_AVAILABLE)
+            include("${MACE_OPERATOR_CMAKE}")
+            add_matchem_operator(
+                NAME mace_scatter_mul_add
+                HOST
+                    op_host/mace_scatter_mul_add_def.cpp
+                    op_host/mace_scatter_mul_add_host.cpp
+                KERNEL
+                    op_kernel/mace_scatter_mul_add_kernel.cpp
+                SKIP_TESTS TRUE)
+        endif()
+    endif()
+endif()
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()

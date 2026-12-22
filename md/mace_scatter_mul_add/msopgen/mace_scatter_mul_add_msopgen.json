@@ -1,0 +1,18 @@
+[
+  {
+    "op": "MaceScatterMulAdd",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "node_feats", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "edge_attrs", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "tp_weights", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "offsets", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "csr_e", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "csr_snd", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "perm", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "output_desc": [
+      {"name": "out", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ]
+  }
+]
