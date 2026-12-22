@@ -1,0 +1,52 @@
+[
+  {
+    "op": "KairosPatchMetadataExpandFused",
+    "language": "cpp",
+    "input_desc": [
+      {
+        "name": "parent_mapping",
+        "param_type": "required",
+        "format": ["ND"],
+        "type": ["int64"]
+      },
+      {
+        "name": "position_mapping",
+        "param_type": "required",
+        "format": ["ND"],
+        "type": ["int64"]
+      },
+      {
+        "name": "routing_levels",
+        "param_type": "required",
+        "format": ["ND"],
+        "type": ["int64"]
+      },
+      {
+        "name": "to_divide",
+        "param_type": "required",
+        "format": ["ND"],
+        "type": ["uint8"]
+      }
+    ],
+    "output_desc": [
+      {
+        "name": "output_parent",
+        "param_type": "required",
+        "format": ["ND"],
+        "type": ["int64"]
+      },
+      {
+        "name": "output_position",
+        "param_type": "required",
+        "format": ["ND"],
+        "type": ["int64"]
+      },
+      {
+        "name": "output_routing",
+        "param_type": "required",
+        "format": ["ND"],
+        "type": ["int64"]
+      }
+    ]
+  }
+]
