@@ -106,7 +106,9 @@ static int32_t EwaldHost_LaunchKernel(void* args, uint32_t argsSize, aclrtStream
     // The kernel may still write the overflow flag asynchronously: wait for the
     // stream to drain before releasing the device buffer to avoid a UAF.
     aclError syncRet = aclrtSynchronizeStream(stream);
-    aclrtFree(overflow_dev);
+    if (syncRet == ACL_SUCCESS) {
+        aclrtFree(overflow_dev);
+    }
 
     if (ret != 0) {
         fprintf(stderr, "[Ewald] LaunchAscendKernel failed (ret=%u)\n", ret);
