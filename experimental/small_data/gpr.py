@@ -69,9 +69,6 @@ class GaussianProcessRegressor(nn.Module):
         Returns:
             self
         """
-        self.train_x = x
-        self.train_y = y
-
         n = x.shape[0]
         covariance = self.kernel(x, x)
         covariance = covariance + self.noise ** 2 * torch.eye(n, device=x.device, dtype=x.dtype)
@@ -79,6 +76,8 @@ class GaussianProcessRegressor(nn.Module):
         cholesky = torch.linalg.cholesky(covariance)
         alpha = torch.cholesky_solve(y.unsqueeze(-1), cholesky)
 
+        self.train_x = x
+        self.train_y = y
         # Retain the fitted cache key used in serialized model instances.
         setattr(self, "_L", cholesky)
         self._alpha = alpha.squeeze(-1)

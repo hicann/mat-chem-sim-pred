@@ -126,6 +126,20 @@ def test_periodic_kernel_is_psd_for_multidimensional_inputs():
     gp_1d.fit(x_1d, torch.sin(x_1d[:, 0]))
 
 
+def test_failed_refit_preserves_previous_predictions():
+    import pytest
+
+    x = torch.tensor([[0.0], [1.0]])
+    y = torch.tensor([1.0, -1.0])
+    gp = GaussianProcessRegressor().fit(x, y)
+    expected = gp.predict(x, return_std=True)
+    with pytest.raises(RuntimeError):
+        gp.fit(x + 10, y[:1])
+    for actual, previous in zip(gp.predict(x, return_std=True), expected):
+        torch.testing.assert_close(actual, previous)
+    torch.testing.assert_close(gp.train_y, y)
+
+
 def test_gp_fitted_cache_follows_dtype_conversion():
     x = torch.tensor([[0.0], [1.0], [2.0]])
     y = torch.tensor([1.0, -1.0, 2.0])
