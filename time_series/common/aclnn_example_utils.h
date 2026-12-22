@@ -95,8 +95,11 @@ class DeviceBuffer {
         }
     }
 
+    void Detach() { data_ = nullptr; }
+
     bool Allocate(size_t bytes, decltype(ACL_MEM_MALLOC_NORMAL_ONLY) policy = ACL_MEM_MALLOC_NORMAL_ONLY)
     {
+        Reset();
         return bytes == 0U || aclrtMalloc(&data_, bytes, policy) == ACL_SUCCESS;
     }
 
@@ -177,7 +180,15 @@ bool Benchmark(aclrtStream stream, Prepare prepare, Launch launch, double& meanM
         }
         const auto start = std::chrono::steady_clock::now();
         status = launch(workspace.Get(), workspaceSize, executor, stream);
-        if (status != 0 || aclrtSynchronizeStream(stream) != ACL_SUCCESS) {
+        if (status != 0) {
+            std::cerr << "Kernel launch failed: " << status << std::endl;
+            return false;
+        }
+        const aclError syncStatus = aclrtSynchronizeStream(stream);
+        if (syncStatus != ACL_SUCCESS) {
+            // Keep in-flight workspace allocated when stream synchronization fails to avoid device UAF.
+            workspace.Detach();
+            std::cerr << "aclrtSynchronizeStream failed: " << syncStatus << std::endl;
             return false;
         }
         if (iteration >= kWarmup) {

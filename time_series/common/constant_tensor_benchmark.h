@@ -80,8 +80,15 @@ bool RunConstantOp(const ConstantTensors& tensors, int64_t attr, Prepare prepare
     DeviceBuffer workspace;
     if (prepare(tensors, attr, &bytes, &executor) != ACL_SUCCESS ||
         !workspace.Allocate(bytes, ACL_MEM_MALLOC_HUGE_FIRST) ||
-        launch(workspace.Get(), bytes, executor, stream) != ACL_SUCCESS || aclrtSynchronizeStream(stream) != ACL_SUCCESS) {
+        launch(workspace.Get(), bytes, executor, stream) != ACL_SUCCESS) {
         std::cerr << "ACLNN execution failed" << std::endl;
+        return false;
+    }
+    const aclError syncStatus = aclrtSynchronizeStream(stream);
+    if (syncStatus != ACL_SUCCESS) {
+        // Keep in-flight workspace allocated when stream synchronization fails to avoid device UAF.
+        workspace.Detach();
+        std::cerr << "aclrtSynchronizeStream failed: " << syncStatus << std::endl;
         return false;
     }
     if (elapsedMs != nullptr) {
