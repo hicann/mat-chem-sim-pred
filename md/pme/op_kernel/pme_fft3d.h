@@ -167,7 +167,7 @@ __aicore__ inline void pme_apply_influence_function(
 // E_self = -α/√π · C · Σ q_i²
 // ============================================================
 __aicore__ inline float pme_compute_self_energy(
-    __gm__ float* charges,
+    const __gm__ float* charges,
     int32_t n_atoms)
 {
     float sum_q2 = 0.0f;
@@ -175,6 +175,62 @@ __aicore__ inline float pme_compute_self_energy(
         sum_q2 += charges[i] * charges[i];
     }
     return sum_q2;
+}
+
+// ============================================================
+// Reciprocal energy from the interpolated potential
+//
+// E_recip = ½ · Σ_i q_i · φ_i
+//
+// The IFFT result on the mesh is the reciprocal potential φ(m).
+// Interpolating it with the same cubic B-spline weights used by
+// SpreadCharges gives φ_i, so the energy only depends on charges,
+// coordinates and the mesh. The force buffer must not be read
+// here: it also holds the caller's pre-existing short-range
+// forces, which are not part of the reciprocal energy.
+// ============================================================
+__aicore__ inline float pme_compute_reciprocal_energy(
+    const PMEConfig& config,
+    const __gm__ float* coords,
+    const __gm__ float* charges,
+    const __gm__ float* mesh_re)
+{
+    const int32_t n_atoms = config.n_atoms;
+    const int32_t M = config.mesh_dim;
+    if (M <= 0) return 0.0f;
+
+    const float inv_box = config.inv_box;
+    const float Mf = static_cast<float>(M);
+    float e_recip = 0.0f;
+
+    for (int32_t ai = 0; ai < n_atoms; ai++) {
+        const float qi = charges[ai];
+        if (qi == 0.0f) continue;
+
+        const float ux = coords[ai * 3 + 0] * inv_box * Mf;
+        const float uy = coords[ai * 3 + 1] * inv_box * Mf;
+        const float uz = coords[ai * 3 + 2] * inv_box * Mf;
+
+        float bx[4], by[4], bz[4];
+        const int32_t mx0 = pme_spline_axis<false>(ux, bx, nullptr);
+        const int32_t my0 = pme_spline_axis<false>(uy, by, nullptr);
+        const int32_t mz0 = pme_spline_axis<false>(uz, bz, nullptr);
+
+        float phi_i = 0.0f;
+        for (int32_t dz = -1; dz <= 2; dz++) {
+            const int32_t mz = pme_wrap_mesh_index(mz0 + dz, M);
+            for (int32_t dy = -1; dy <= 2; dy++) {
+                const int32_t my = pme_wrap_mesh_index(my0 + dy, M);
+                for (int32_t dx = -1; dx <= 2; dx++) {
+                    const int32_t mx = pme_wrap_mesh_index(mx0 + dx, M);
+                    const int32_t idx = (mz * M + my) * M + mx;
+                    phi_i += bx[dx + 1] * by[dy + 1] * bz[dz + 1] * mesh_re[idx];
+                }
+            }
+        }
+        e_recip += qi * phi_i;
+    }
+    return 0.5f * e_recip;
 }
 
 // ============================================================
@@ -199,7 +255,6 @@ public:
         // Decode GM pointers
         __gm__ float* coords;
         __gm__ float* charges;
-        __gm__ float* forces;
         __gm__ float* mesh_re;
         __gm__ float* mesh_im;
         __gm__ float* dft_matrix;
@@ -211,7 +266,6 @@ public:
                       "GM pointers use the 64-bit launch ABI");
         __builtin_memcpy(&coords, &gm.coords_gm, gm_address_bytes);
         __builtin_memcpy(&charges, &gm.charges_gm, gm_address_bytes);
-        __builtin_memcpy(&forces, &gm.forces_gm, gm_address_bytes);
         __builtin_memcpy(&mesh_re, &gm.mesh_re_gm, gm_address_bytes);
         __builtin_memcpy(&mesh_im, &gm.mesh_im_gm, gm_address_bytes);
         __builtin_memcpy(&dft_matrix, &gm.dft_matrix_gm, gm_address_bytes);
@@ -252,7 +306,7 @@ public:
         pme_apply_influence_function(mesh_re, mesh_im, influence, M);
 
         // ============================================================
-        // Step 4: 3D IFFT (complex → real force density)
+        // Step 4: 3D IFFT (complex → reciprocal potential)
         // ============================================================
         pme_transform_axis<PmeAxis::X, true>(mesh_re, mesh_im, dft_re, dft_im, M);
         pme_transform_axis<PmeAxis::Y, true>(mesh_re, mesh_im, dft_re, dft_im, M);
@@ -263,38 +317,20 @@ public:
         // ============================================================
         spreader.InterpolateForces(config, gm, tile_start, tile_end);
 
-        WriteEnergy(config, coords, forces, charges, pot);
+        // ============================================================
+        // Step 6: Energies
+        // ============================================================
+        // The reciprocal term is interpolated from the potential mesh,
+        // not read from the force buffer, which also holds the caller's
+        // pre-existing short-range forces.
+        const float e_recip = pme_compute_reciprocal_energy(config, coords, charges, mesh_re);
+        WriteEnergy(config, charges, pot, e_recip);
     }
 
 private:
-    __aicore__ static void WriteEnergy(const PMEConfig& config, const __gm__ float* coords,
-                                       const __gm__ float* forces, __gm__ float* charges, __gm__ float* pot) {
-        // Approximate reciprocal energy using the force-based virial.
+    __aicore__ static void WriteEnergy(const PMEConfig& config, const __gm__ float* charges,
+                                       __gm__ float* pot, float e_recip) {
         const int32_t n_atoms = config.n_atoms;
-        float e_recip = 0.0f;
-        // Read back Q(m) from... hmm, it's overwritten.
-        // Since we need the actual reciprocal energy, we should
-        // compute it in Step 3 before IFFT, or use the force-based
-        // approximation.
-        //
-        // For now: use force-based virial approximation.
-        // This is an estimate; the true energy requires saving Q̃
-        // before IFFT.
-        for (int32_t i = 0; i < n_atoms; i++) {
-            float xi = coords[i * 3 + 0];
-            float yi = coords[i * 3 + 1];
-            float zi = coords[i * 3 + 2];
-            float fi_x = forces[i * 3 + 0];
-            float fi_y = forces[i * 3 + 1];
-            float fi_z = forces[i * 3 + 2];
-            // Only the PME contribution (not total force)
-            // The forces_gm had pre-existing short-range forces,
-            // but the PME kernel ADDS to them.
-            // We need the PME-only contribution.
-            // This approximation is rough but sufficient for testing.
-            e_recip += xi * fi_x + yi * fi_y + zi * fi_z;
-        }
-        e_recip *= -0.5f;  // virial theorem
 
         // Compute self-energy
         const float self_sum = pme_compute_self_energy(charges, n_atoms);
