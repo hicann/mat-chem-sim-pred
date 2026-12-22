@@ -17,5 +17,6 @@ pooled feature, coalesced edge, batch, logit, prediction, and task behavior.
 The node202 artifact `edgepool_proteins_cpu_npu_e2e_node202_20260902.json`
 contains B16/B32/B128 results. Custom reduces the strongest resident baseline
 by `13.34%/21.39%/29.75%` and is `12.77x/25.50x/41.05x` faster than CPU in the
-host-to-host boundary. The checked-in full-test script has not yet produced a
-223-graph NPU result.
+host-to-host boundary. The separate [223-graph task regression](edgepool_full_223_task_regression_20260902.json)
+records 74.8879% accuracy on CPU, resident NPU and custom NPU, with exact
+resident/custom prediction agreement. The timings above cover only B16/B32/B128.

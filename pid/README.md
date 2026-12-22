@@ -1,8 +1,8 @@
 # PID 整定算子组
 
-本目录提供面向工业过程控制 PID 整定链路的 Ascend C 算子组。当前正式提交 **12 个独立算子**，覆盖从过程模型辨识、模型质量诊断、PID 参数生成、候选闭环仿真与评分，到控制性能和过程能力评估的主要环节。
+这 12 个算子用于生产阶段的工业过程控制和研发阶段的离线整定与仿真，均已纳入[常规构建](../cmake/variables.cmake)。现场控制器部署和产线调度不在本族范围内。通用时序预测见 [time_series](../time_series/README.md)。
 
-整条工程链路可以概括为：
+PID 整定流程：
 
 ```text
 采集数据 -> 模型辨识 -> 残差诊断 -> PID 参数生成 -> 候选仿真/评分/选优 -> 性能/能力评估
@@ -49,7 +49,7 @@ best[b] = argmin_m SSE[b, m]
 
 ## 构建与测试
 
-仓库根目录可运行 `bash build.sh pid_fopdt_basis_gemm_fit`。也可在算子目录独立配置：
+在仓库根目录运行 `bash build.sh pid/pid_fopdt_basis_gemm_fit --test` 可构建并运行 CTest。也可加载 CANN 环境后从仓库根目录进入算子目录独立配置：
 
 ```bash
 cd pid/pid_fopdt_basis_gemm_fit
@@ -57,17 +57,17 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=Ascend910B3
 cmake --build build -j$(nproc)
 ```
 
-常用测试入口：
+继续在上述算子目录执行。Python 参考测试不依赖 NPU；smoke 和 benchmark 需先完成独立构建，设备号和规模可按[基准说明](pid_fopdt_basis_gemm_fit/docs/benchmark.md)调整。
 
 ```bash
 # Python reference 精度测试
-python tests/test_<op>.py
+python -m pytest tests/test_pid_fopdt_basis_gemm_fit.py -q
 
 # ACL/NPU smoke，具体可执行文件名见各算子 README
-./build/test_aclnn_<op> 0
+./build/test_aclnn_pid_fopdt_basis_gemm_fit 0
 
 # NPU/CPU benchmark，参数见各算子 README
-./build/benchmark_<op> ...
+./build/benchmark_pid_fopdt_basis_gemm_pipeline 0 64 1024 256 5 2 64
 ```
 
 全链路验证工具位于 [e2e](e2e/README.md)，用于串联真实算子并和 CPU reference 对齐。公共 NumPy reference 位于 [common](common/)。

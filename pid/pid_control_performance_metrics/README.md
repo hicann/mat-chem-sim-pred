@@ -123,15 +123,14 @@ undershoot_ratio = max(sp - pv, 0) / 4 = 10 / 4 = 2.5
 
 ```bash
 cd pid/pid_control_performance_metrics
-mkdir -p build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=Ascend910B3
-make -j$(nproc)
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=Ascend910B3
+cmake --build build -j$(nproc)
 ```
 
 ## 测试
 
 ```bash
-python tests/test_pid_control_performance_metrics.py
+python -m pytest tests/test_pid_control_performance_metrics.py -q
 python tests/benchmark_pid_control_performance_metrics.py
 ```
 

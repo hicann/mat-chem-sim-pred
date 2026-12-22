@@ -170,8 +170,22 @@ pid_params[0] =
 
 第 1 条回路 `K=0`，输入无效，三套 PID 参数清零，`valid=0`。
 
+## 构建与测试
+
+从仓库根目录执行。参考测试仅需 Python 依赖；构建需加载 CANN，smoke 需可用的 NPU。
+
+```bash
+cd pid/pid_tuning_rule_batch
+python -m pytest tests/test_pid_tuning_rule_batch.py -q
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=Ascend910B3
+cmake --build build -j 2
+./build/test_aclnn_pid_tuning_rule_batch 0
+```
+
+另见[算法](docs/algorithm.md)、[接口](docs/api_reference.md)、[基准测试](docs/benchmark.md)和 [FOPDT 全链路验证](../e2e/README.md)。
+
 ## 当前结论
 
-当前版本已经在 node202 / Ascend910B3 上完成 smoke、构建和 benchmark 验证，并作为 FOPDT E2E 链路中的候选生成阶段保留。
+该算子曾在 node202 / Ascend910B3 上完成 smoke、构建和 benchmark 验证，并作为 FOPDT E2E 链路中的候选生成阶段保留。
 
 需要注意的是，该算子每条回路只做少量闭式公式，算术强度低，不适合作为单独性能卖点。它的工程价值主要是让 `model parameters -> PID candidates -> rollout score` 这条链路可以保持 device-resident；真正的 NPU 加速主力仍是 basis-GEMM 模型辨识、批量闭环 rollout、残差诊断和指标类融合后处理。

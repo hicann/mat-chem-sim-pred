@@ -1,5 +1,7 @@
 # EdgepoolSortedRankContractFused
 
+> **Build deferred.** [MATCHEM_SKIP_OPERATORS](../../cmake/variables.cmake) excludes this operator from normal builds. The [PROTEINS results](tests/model_e2e/README.md) below are historical, not verification of the current build.
+
 AscendC implementation of the topology-changing stage in PyG `EdgePooling`:
 given edge scores already sorted in descending order, it performs the exact
 greedy endpoint matching, assigns contracted and singleton cluster IDs, emits

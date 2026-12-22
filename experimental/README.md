@@ -21,6 +21,8 @@
 
 ## 当前内容
 
+以下命令在仓库根目录执行，运行的是 Python 测试，不构建 Ascend C 算子。DAO 目前不在 NPU CI 清单中。
+
 | 内容 | 说明 | 运行方式 |
 |---|---|---|
 | `dao/` | 材料性质预测的 PyPTO 算子及 NumPy 参考实现（完整验证需匹配 PyPTO、CANN 与 NPU 环境） | `bash build.sh --python experimental/dao` |

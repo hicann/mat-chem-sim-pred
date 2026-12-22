@@ -126,15 +126,14 @@ max_value = 12
 
 ```bash
 cd pid/pid_process_capability_metrics
-mkdir -p build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=Ascend910B3
-make -j$(nproc)
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=Ascend910B3
+cmake --build build -j$(nproc)
 ```
 
 ## 测试
 
 ```bash
-python tests/test_pid_process_capability_metrics.py
+python -m pytest tests/test_pid_process_capability_metrics.py -q
 python tests/benchmark_pid_process_capability_metrics.py
 ```
 

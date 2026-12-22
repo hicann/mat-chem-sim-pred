@@ -64,9 +64,21 @@ residual[i] = actual[i] - predicted[i]
 
 该算子是本次正式提交的模型诊断算子，用于 FOPDT/IPDT/SOPDT 模型辨识后的 device-side 残差质量检查。它与 fit 算子中的 SSE 不重复：SSE 只用于候选模型的最小二乘选优，残差诊断进一步判断误差是否有偏、是否自相关、是否接近白噪声，从而决定模型是否可直接用于后续 PID 整定。
 
+## 构建与测试
+
+从仓库根目录执行。参考测试仅需 Python 依赖；构建需加载 CANN，smoke 需可用的 NPU。
+
+```bash
+cd pid/pid_residual_diagnostics
+python -m pytest tests/test_pid_residual_diagnostics.py -q
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=Ascend910B3
+cmake --build build -j 2
+./build/test_aclnn_pid_residual_diagnostics 0
+```
+
 ## node202 验证结论
 
-当前版本已在 node202 / Ascend910B3 上完成 CANN 编译、ACLNN smoke 和 benchmark。中大规模下 kernel-only 与 e2e 均相对 CPU 64 线程有稳定收益，适合作为 NPU resident 模型辨识流水线的后处理。
+该算子曾在 node202 / Ascend910B3 上完成 CANN 编译、ACLNN smoke 和 benchmark。中大规模下 kernel-only 与 e2e 均相对 CPU 64 线程有稳定收益，适合作为 NPU resident 模型辨识流水线的后处理。
 
 代表性结果：
 

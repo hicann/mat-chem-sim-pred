@@ -7,12 +7,13 @@ kernel launch”的几何算子，下沉为单个 Ascend C kernel。
 
 服务阶段：研发阶段的几何建模，以及生产阶段的点云与分子推理。
 
-- 点云邻域与采样：FarthestPointSampling、BallQuery；
-- 点对特征：PPF（Point Pair Feature）；
-- 分子图多体几何：DimeNet 三元组枚举与角度、GemNet 四元组几何。
+6 个算子中有 5 个纳入[常规构建](../cmake/variables.cmake)。GemNet 四元组几何暂缓构建，文档中的 NPU 测试结果是历史记录。
 
-图传播、图注意力与图池化在 [`graph/`](../graph/README.md)；其中的
-`csr_point_transformer_attention_aggregate_fused` 因为走 CSR 消息传递，归在 graph。
+- 点云邻域与采样：[FarthestPointSampling](farthest_point_sampling_fused/README.md)、[BallQuery](point_ball_query_fused/README.md)。
+- 点对特征：[PPF（Point Pair Feature）](ppf_point_pair_features_fused/README.md)。
+- 分子图多体几何：DimeNet [三元组枚举](dimenet_triplet_enumerate_fused/README.md)与[角度](dimenet_triplet_angle_fused/README.md)、[GemNet 四元组几何](gemnet_quadruplet_geometry_fused/README.md)。
+
+图传播、图注意力与图池化见 [`graph/`](../graph/README.md)，包括采用 CSR 消息传递的 [Point Transformer](../graph/csr_point_transformer_attention_aggregate_fused/README.md)。
 
 不在本族范围：过程控制、时序预测、分子动力学力场。
 
@@ -31,10 +32,11 @@ geometry/
 
 ## 构建与测试
 
+从仓库根目录执行。仅运行 Python 参考测试时，使用第一条命令；编译及 CTest 需要 CANN。
+
 ```bash
-bash build.sh geometry/farthest_point_sampling_fused
+python -m pytest geometry/farthest_point_sampling_fused/tests/test_farthest_point_sampling_fused.py -q
 bash build.sh --ops=farthest_point_sampling_fused --test
-bash build.sh --reference-test geometry/ -f pr_filelist.txt
 ```
 
 顶层聚合（需 CANN）：

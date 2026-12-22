@@ -5,6 +5,8 @@ Licensed under the CANN Open Software License Agreement Version 2.0.
 
 # GemNetQuadrupletGeometryFused
 
+> **Build deferred.** [MATCHEM_SKIP_OPERATORS](../../cmake/variables.cmake) excludes this operator from normal builds. The standalone commands below assume `geometry/gemnet_quadruplet_geometry_fused/` as the working directory. The reported NPU results are historical.
+
 This is the geometry half of the official GemNet quadruplet path. It computes
 the cached `angle_cab`, `angle_abd`, and projected torsion `theta_cabd` arrays
 from the official GemNet interaction/edge topology. It is intentionally

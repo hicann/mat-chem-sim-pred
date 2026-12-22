@@ -1,17 +1,19 @@
 # graph — 图学习算子族
 
-把 PyTorch Geometric 等上游模型里“框架不支持或需要多次 kernel launch”的稀疏图算子，
-下沉为单个 Ascend C kernel。
+这些 Ascend C 算子用于 PyTorch Geometric 等框架中的稀疏图计算。一次 Host API 调用可调度多个 kernel，例如 APPNP 的迭代传播。
 
 ## 范围
 
 服务阶段：研发阶段的图模型验证和生产阶段的图推理。
 
-- 稀疏图传播与注意力聚合：GraphSAGE / LightGCN / Signed GCN / ARMA / APPNP /
-  Hypergraph / GCNII / TAGCN / Graph Transformer / AGNN / GENConv / SuperGAT；
-- 图池化：AttentionalAggregation、EdgePooling、SortAggregation。
+20 个算子中有 18 个纳入[常规构建](../cmake/variables.cmake)。APPNP 和 EdgePooling 暂缓构建，两者的 NPU 测试记录不反映当前构建状态。
 
-GAT、GATv2、ChebNet 和 FiLM 保留在图学习族，参与 CANN 的常规构建验证。
+| 任务 | 常规构建 | 暂缓构建 |
+|---|---|---|
+| 消息传递与传播 | [GraphSAGE](csr_sage_mean_root_relu_fused/README.md)、[LightGCN](csr_lightgcn_k2_weighted_sum_fused/README.md)、[Signed GCN](csr_signed_cross_mean_pack_fused/README.md)、[ARMA](csr_arma_stack_propagate_fused/README.md)、[GCNII](csr_gcn2_residual_propagate_fused/README.md)、[FiLM](csr_film_modulated_mean_fused/README.md) | [APPNP](csr_appnp_propagate_fused/README.md) |
+| 谱基 | [TAGCN](csr_tagcn_basis_k3_fused/README.md)、[ChebNet](csr_chebyshev_basis_k3_fused/README.md) | — |
+| 注意力与加权聚合 | [GAT](csr_gat_attention_aggregate_fused/README.md)、[GATv2](csr_gatv2_dynamic_attention_aggregate_fused/README.md)、[AGNN](csr_agnn_cosine_attention_aggregate_fused/README.md)、[SuperGAT](csr_supergat_dot_attention_aggregate_fused/README.md)、[GENConv](csr_genconv_softmax_aggregate_fused/README.md)、[Hypergraph](csr_hypergraph_attention_two_stage_propagate_fused/README.md)、[Graph Transformer](csr_transformer_dot_attention_aggregate_fused/README.md)、[Point Transformer](csr_point_transformer_attention_aggregate_fused/README.md) | — |
+| 图池化 | [AttentionalAggregation](attentional_aggregation_fused/README.md)、[SortAggregation](sort_aggregation_topk_fused/README.md) | [EdgePooling](edgepool_sorted_rank_contract_fused/README.md) |
 
 点云与分子几何（FPS、BallQuery、PPF、DimeNet、GemNet）在
 [`geometry/`](../geometry/README.md)。
@@ -33,10 +35,11 @@ graph/
 
 ## 构建与测试
 
+从仓库根目录执行。仅运行 Python 参考测试时，使用第一条命令；编译及 CTest 需要 CANN。
+
 ```bash
-bash build.sh graph/csr_sage_mean_root_relu_fused
+python -m pytest graph/csr_sage_mean_root_relu_fused/tests/test_csr_sage_mean_root_relu_fused.py -q
 bash build.sh --ops=csr_sage_mean_root_relu_fused --test
-bash build.sh --reference-test graph/ -f pr_filelist.txt
 ```
 
 顶层聚合（需 CANN）：

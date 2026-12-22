@@ -84,15 +84,14 @@ SSE = 14 - 8^2 / 5 = 1.2
 
 ```bash
 cd pid/pid_sopdt_basis_gemm_fit
-mkdir -p build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=Ascend910B3
-make -j$(nproc)
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=Ascend910B3
+cmake --build build -j$(nproc)
 ```
 
 ## 测试
 
 ```bash
-python tests/test_pid_sopdt_basis_gemm_fit.py
+python -m pytest tests/test_pid_sopdt_basis_gemm_fit.py -q
 python tests/benchmark_pid_sopdt_basis_gemm_fit.py
 ```
 

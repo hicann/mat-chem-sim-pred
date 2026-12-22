@@ -1,4 +1,4 @@
-# PIDModelFit 12 算子测试报告
+# PID 算子族（原 PIDModelFit）12 算子测试报告
 
 ## 测试对象
 
@@ -47,10 +47,10 @@
 
 ## 构建与基础验证
 
-单算子构建方式：
+单算子构建方式（从仓库根目录执行，以下以 FOPDT 辨识为例）：
 
 ```bash
-cd pid/<op>
+cd pid/pid_fopdt_basis_gemm_fit
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=Ascend910B3
 cmake --build build -j$(nproc)
 ```
@@ -59,16 +59,16 @@ cmake --build build -j$(nproc)
 
 ```bash
 # Python reference 精度测试
-python tests/test_<op>.py
+python -m pytest tests/test_pid_fopdt_basis_gemm_fit.py -q
 
 # NPU smoke，具体可执行文件名见各算子 README
-./build/test_aclnn_<op> 0
+./build/test_aclnn_pid_fopdt_basis_gemm_fit 0
 
 # NPU/CPU benchmark，参数见各算子 docs/benchmark.md
-./build/benchmark_<op> ...
+./build/benchmark_pid_fopdt_basis_gemm_fit 0 4096 1024 10 2 64
 ```
 
-Python 语法检查：
+Python 语法检查（回到仓库根目录执行）：
 
 ```bash
 python -m compileall -q pid

@@ -89,7 +89,7 @@ export LD_LIBRARY_PATH=/usr/local/Ascend/ascend-toolkit/latest/lib64:$PWD/build:
 Python reference test:
 
 ```bash
-python tests/test_pid_ipdt_batch_rollout_score.py
+python -m pytest tests/test_pid_ipdt_batch_rollout_score.py -q
 ```
 
 NPU smoke:

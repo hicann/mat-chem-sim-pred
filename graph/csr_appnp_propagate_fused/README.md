@@ -1,6 +1,8 @@
 <!-- Copyright (c) 2026 Huawei Technologies Co., Ltd. Licensed under the CANN Open Software License Agreement Version 2.0. -->
 # CsrAppnpPropagateFused
 
+> **Build deferred.** [MATCHEM_SKIP_OPERATORS](../../cmake/variables.cmake) excludes this operator from normal builds. The standalone commands below assume `graph/csr_appnp_propagate_fused/` as the working directory. The reported NPU results are historical.
+
 `CsrAppnpPropagateFused` owns the complete fixed-iteration propagation phase of
 maintained `torch_geometric.nn.APPNP`. One public call manages the ping-pong
 workspace and launches the ordered propagation steps without exposing Python

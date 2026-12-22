@@ -16,10 +16,15 @@ so the chain speedup tracks the rollout speedup.
 
 ## Build
 
-The operators must be built first (each `<op>/build/lib<op>_host.so` and
-`<op>/build/lib/lib<op>_kernel_lib.so` present). Then, from this directory:
+With CANN configured, run from the repository root. The harness links against
+the four standalone builds in `pid/<op>/build/`, not a top-level CMake build.
 
 ```bash
+for op in pid_fopdt_basis_gemm_fit pid_tuning_rule_batch pid_fopdt_batch_rollout_score pid_control_performance_metrics; do
+  cmake -S "pid/$op" -B "pid/$op/build" -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=Ascend910B3
+  cmake --build "pid/$op/build" -j 2
+done
+cd pid/e2e
 bash build_e2e.sh        # produces ./e2e_perf and ./e2e_runner
 ```
 
@@ -44,7 +49,7 @@ auto tile): C=1024 ≈ 4.0x, C=4096 ≈ 6.2x, C=16384 ≈ 4.5x vs CPU 64T.
 ```bash
 export E2E_RUNNER=$PWD/e2e_runner   # required: path to the built runner
 export E2E_WORK=/tmp/e2e_work       # optional: scratch dir for .bin I/O
-# export PID_COMMON=/path/to/PIDModelFit/common   # optional override; defaults to ../common
+# export PID_COMMON="$PWD/../common"   # optional override; defaults to pid/common
 python3 e2e_orchestrator.py
 ```
 
