@@ -198,10 +198,17 @@ Grimme D3 / D4 色散校正作为 ML 势的物理先验修正：
 
 ## 本仓库现有基础
 
-`md/` 目录当前登记 7 个 Ascend C 算子目录，均暂缓常规构建：代码与文档已入库，但尚未完成实现补齐、精度验证和实机验证。恢复纳入构建前，请以 [docs/zh/op_list.md](../docs/zh/op_list.md) 和 `bash build.sh --list` 的结果为准。
+`md/` 目录当前登记 14 个 Ascend C 算子目录，其中 7 个纳入常规构建、7 个暂缓构建。`common/` 仅包含跨算子复用实现，不是公开算子目录。PBC 的 mask/emit/expand、SMA backward 的 edge/sender、SCG 的 gen-A/sparse-mm/tail2 和 SC backward 的 Prepare/A/B 均为目录内多阶段实现，不单独登记为公开算子。
 
 | 算子 | 功能 | 常规构建 |
 |------|------|----------|
+| **MACE Conv TP Fused** | MACE 等变张量积前向 / 反向融合 | 纳入 |
+| **MACE PBC Radius Neighbor List** | PBC 半径近邻列表，内部 mask → emit → expand | 纳入 |
+| **MACE Scatter Mul Add** | 消息乘法与 receiver CSR 聚合前向 | 纳入 |
+| **MACE SMA Backward** | 消息链反传三组梯度，内部 edge → sender | 纳入 |
+| **MACE SC Sparse CG** | 稀疏 CG 前向，内部 gen-A → sparse-mm → tail2 | 纳入 |
+| **MACE SC Backward** | 对称收缩反传，内部 Prepare → A → B | 纳入 |
+| **MACE Symcon Fused** | MACE 乘积基对称收缩前向 / 反向融合 | 纳入 |
 | **Lennard-Jones** | LJ 12-6 力场融合计算 | 暂缓 |
 | **GAFF2** | GAFF2 力场（键/角/二面角/LJ/库仑） | 暂缓 |
 | **PME** | Ewald 求和 + PME 加速长程静电 | 暂缓 |
