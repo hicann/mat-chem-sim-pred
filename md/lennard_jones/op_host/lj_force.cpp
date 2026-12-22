@@ -71,19 +71,34 @@ void ComputeLJTiling(int32_t numAtoms, float epsilon, float sigma, float cutoff,
 extern "C" int32_t aclnnLJForceDirect(void* positionsAddr, void* forcesAddr, void* energyAddr,
                                      int32_t numAtoms, float epsilon, float sigma, float cutoff,
                                      void* workspaceAddr, uint64_t workspaceSize, void* stream) {
+    if (positionsAddr == nullptr || forcesAddr == nullptr || energyAddr == nullptr ||
+        workspaceAddr == nullptr || stream == nullptr) {
+        return ACL_ERROR_INVALID_PARAM;
+    }
+    if (numAtoms <= 0 || epsilon < 0.0f || sigma <= 0.0f || cutoff <= 0.0f ||
+        workspaceSize < aclnnLJForceGetWorkspaceSize(numAtoms)) {
+        return ACL_ERROR_INVALID_PARAM;
+    }
+
     LJForceTilingData tiling;
     ComputeLJTiling(numAtoms, epsilon, sigma, cutoff, tiling);
 
-    aclrtMemcpyAsync(workspaceAddr, sizeof(LJForceTilingData),
+    int32_t ret = aclrtMemcpyAsync(workspaceAddr, sizeof(LJForceTilingData),
                      &tiling, sizeof(LJForceTilingData),
                      ACL_MEMCPY_HOST_TO_DEVICE, (aclrtStream)stream);
-    aclrtSynchronizeStream((aclrtStream)stream);
+    if (ret != ACL_SUCCESS) {
+        return ret;
+    }
+    ret = aclrtSynchronizeStream((aclrtStream)stream);
+    if (ret != ACL_SUCCESS) {
+        return ret;
+    }
 
     aclrtlaunch_lj_force_kernel(tiling.coreNum, (aclrtStream)stream,
                                  positionsAddr, forcesAddr, energyAddr,
                                  workspaceAddr);
 
-    return 0;
+    return ACL_SUCCESS;
 }
 
 extern "C" uint64_t aclnnLJForceGetWorkspaceSize(int32_t numAtoms) {

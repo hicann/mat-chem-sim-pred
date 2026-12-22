@@ -61,6 +61,15 @@ extern "C" int32_t aclnnPinnFC(
     int32_t numLayers, int32_t activationType,
     void* workspaceAddr, uint64_t workspaceSize, void* stream)
 {
+    if (inputAddr == nullptr || weightsAddr == nullptr || outputAddr == nullptr ||
+        gradientAddr == nullptr || workspaceAddr == nullptr || stream == nullptr) {
+        return ACL_ERROR_INVALID_PARAM;
+    }
+    if (batchSize <= 0 || inputDim <= 0 || hiddenDim <= 0 || outputDim <= 0 || numLayers <= 0 ||
+        workspaceSize < aclnnPinnFCGetWorkspaceSize(batchSize, inputDim, hiddenDim, outputDim, numLayers)) {
+        return ACL_ERROR_INVALID_PARAM;
+    }
+
     PinnTilingData tiling;
     tiling.batchSize = batchSize;
     tiling.inputDim = inputDim;
@@ -72,17 +81,23 @@ extern "C" int32_t aclnnPinnFC(
     tiling.coreNum = ComputeCoreCount(batchSize);
     tiling.tileSize = ComputeTileSize(batchSize, tiling.coreNum);
 
-    aclrtMemcpyAsync(workspaceAddr, sizeof(PinnTilingData),
+    int32_t ret = aclrtMemcpyAsync(workspaceAddr, sizeof(PinnTilingData),
                      &tiling, sizeof(PinnTilingData),
                      ACL_MEMCPY_HOST_TO_DEVICE, (aclrtStream)stream);
-    aclrtSynchronizeStream((aclrtStream)stream);
+    if (ret != ACL_SUCCESS) {
+        return ret;
+    }
+    ret = aclrtSynchronizeStream((aclrtStream)stream);
+    if (ret != ACL_SUCCESS) {
+        return ret;
+    }
 
     aclrtlaunch_pinn_fc_kernel(tiling.coreNum, (aclrtStream)stream,
                                 inputAddr, weightsAddr,
                                 outputAddr, gradientAddr,
                                 workspaceAddr);
 
-    return 0;
+    return ACL_SUCCESS;
 }
 
 extern "C" uint64_t aclnnPinnFCGetWorkspaceSize(
