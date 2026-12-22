@@ -3,7 +3,7 @@
 ## Hardware & Verification Context
 
 - **Measured Lab Device**: Huawei Ascend 910B3 (`node202`), FP32, warm synchronized timing
-- **Default Build Target**: `Ascend910_9362` (overridable via `SOC_VERSION`)
+- **Original benchmark target**: `Ascend910_9362` (not the repository default)
 - **Upstream Model**: Moirai 2.0-R-small (`SalesforceAIResearch/uni2ts`, commit `cfd46d4510ed8896f263116f32928eede05b0a75`, 11,387,208 parameters, 6 attention layers)
 
 ## Operator-Level Latency vs. Strongest TorchAir Graph (Ascend 910B3)
@@ -23,7 +23,7 @@
 ## Reproduction Command
 
 ```bash
-bash build.sh
-python tests/validate_benchmark.py --build-dir build --enable-torchair \
+# From the operator directory, with legacy libraries as described in README.md
+python tests/validate_benchmark.py --build-dir "${BENCH_LIB_DIR:?set BENCH_LIB_DIR}" --enable-torchair \
     --output /tmp/moirai2_partial_rotary_qk_fused_benchmark.json
 ```

@@ -1,4 +1,7 @@
 # LJForceFused 算子测试报告
+
+> 历史测试记录。当前版本[暂缓常规构建](../README.md)，以下通过结论和遗留问题清单仅针对当时版本。
+
 ## 作者
   - **刘非** (@Magic_LF)
 ## 学术指导
@@ -212,21 +215,21 @@ assert energy == 0.0 and np.allclose(forces, 0.0)
 
 ### 8.1 复现方法
 
-**快速测试（在仓库根目录执行）：**
+**快速测试（从仓库根目录开始，需 Linux、CANN 和 NPU；仅在独立构建成功后运行设备测试）：**
 ```bash
 cd md/lennard_jones
 source /usr/local/Ascend/ascend-toolkit/set_env.sh
-bash build.sh clean
+bash build.sh
 python tests/quick_test.py
 ```
 
-**完整基准测试：**
+**完整基准测试（另从仓库根目录开始，需已有构建产物）：**
 ```bash
 cd md/lennard_jones
 python tests/benchmark_lj_force.py
 ```
 
-**pytest 单元测试：**
+**pytest 参考实现单元测试（另从仓库根目录开始）：**
 ```bash
 cd md/lennard_jones
 python -m pytest tests/test_lj_force.py -v

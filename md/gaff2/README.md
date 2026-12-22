@@ -1,6 +1,6 @@
 # GAFF2 — 力场计算
 
-**类型**: NPU AIV Kernel | **依赖**: 无第三方库；仓库当前缺少 `gaff2_types.h` | **编译**: 补齐 `gaff2_types.h` 后可独立编译
+**暂缓常规构建**：Host 与 NPU Kernel 均引用尚未入库的 `gaff2_types.h`。[示例](examples/README.md) 未注册为测试目标，性能数据仅供历史参考。
 
 ## 功能
 
@@ -31,13 +31,11 @@ gaff2/
 └── examples/README.md   # 使用示例
 ```
 
-## 独立编译（补齐 `gaff2_types.h` 后）
+## 独立排障（补齐头文件并配置 CANN 后，在仓库根目录尝试）
 
 ```bash
-cd md/gaff2 && mkdir build && cd build
-cmake .. -DASCEND_CANN_PACKAGE_PATH=/path/to/cann
-make -j4
-# → libgaff2_force_host.a + libgaff2_force_kernel.so
+cmake -S md/gaff2 -B md/gaff2/build -DASCEND_CANN_PACKAGE_PATH="$ASCEND_TOOLKIT_HOME"
+cmake --build md/gaff2/build -j2
 ```
 
 ## 快速使用

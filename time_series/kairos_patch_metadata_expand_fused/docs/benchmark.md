@@ -3,7 +3,7 @@
 ## Hardware & Verification Context
 
 - **Measured Lab Device**: Huawei Ascend 910B3 (`node202`), CANN 8.1.RC1, PyTorch 2.5 + `torch_npu`
-- **Default Build Target**: `Ascend910_9362` (overridable via `SOC_VERSION`)
+- **Original benchmark target**: `Ascend910_9362` (not the repository default)
 - **Upstream Model**: Official `mldi-lab/Kairos_50m` (`50,128,384` parameters, source commit `0322393840ccf6e2bfe9c663f9dcd088a5a7ee07`)
 
 ## Two-Level Operator Total & Full-Model Results (Ascend 910B3)
@@ -19,7 +19,7 @@ Note: Official PyTorch boolean-indexed metadata expansion triggers `aten.nonzero
 ## Reproduction Command
 
 ```bash
-bash build.sh
-python tests/validate_benchmark.py --build-dir build --enable-torchair \
+# From the operator directory, with legacy libraries as described in README.md
+python tests/validate_benchmark.py --build-dir "${BENCH_LIB_DIR:?set BENCH_LIB_DIR}" --enable-torchair \
     --output /tmp/kairos_patch_metadata_expand_fused_benchmark.json
 ```

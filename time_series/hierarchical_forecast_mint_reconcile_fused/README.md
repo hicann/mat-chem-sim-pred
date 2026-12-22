@@ -11,5 +11,5 @@ bash build.sh --soc=Ascend910B1 time_series/hierarchical_forecast_mint_reconcile
 ## Test
 
 ```bash
-python3 -m pytest -q tests/test_hierarchical_forecast_mint_reconcile_reference.py
+python3 -m pytest -q time_series/hierarchical_forecast_mint_reconcile_fused/tests/test_hierarchical_forecast_mint_reconcile_reference.py
 ```

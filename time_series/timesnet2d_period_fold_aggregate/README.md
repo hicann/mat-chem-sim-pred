@@ -1,9 +1,14 @@
 # `timesnet2d_period_fold_aggregate` (`aclnnTimesnet2dPeriodFoldAggregate`)
 
-## 1. Operator Mathematical Specification & Architecture
-**TimesNet 2D Multi-Period Fold, Stencil Filter & Softmax Amplitude Aggregation** (`aclnnTimesnet2dPeriodFoldAggregate`) is a production-grade L3 custom Ascend C operator for Huawei Ascend 910B3 (`ai_core-ascend910b`, 40 AI Cores). Both `op_kernel/timesnet2d_period_fold_aggregate_kernel.cpp` and `reference/reference.py` implement the multi-input domain mathematical pipeline verified by `tests/benchmark_timesnet2d_period_fold_aggregate_aclnn.cpp` (`max_abs_err < 1e-3`).
+## 1. Operation
 
-## 2. Hardware Performance & Peak Memory on Ascend 910B3 vs $\min(\text{Eager}, \text{TorchAir})$
+TimesNet folds the sequence into a grid for each period, applies a stencil filter and combines the results using softmax weights.
+
+This operator is excluded from the [default build](../../docs/zh/op_list.md). See the [reference implementation](reference/reference.py) and [benchmark](tests/benchmark_timesnet2d_period_fold_aggregate_aclnn.cpp) for the comparison with the Ascend C kernel (`max_abs_err < 1e-3`).
+
+## 2. Recorded latency on Ascend 910B3 (40 AI Cores, `ai_core-ascend910b`)
+
+Speedup is relative to the faster of Eager and TorchAir for each workload.
 
 | Workload / Shape | PyTorch NPU Eager (ms) | TorchAir NPU Dynamo (ms) | Custom ACLNN (ms) | Speedup vs Min | Numerical Match |
 |---|---:|---:|---:|---:|---:|

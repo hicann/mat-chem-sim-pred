@@ -65,7 +65,7 @@ forEach atom i:
 - **全局误差**：$O(dt^2)$
 - **能量漂移**：随步长$O(dt^2)$（有界）
 
-## NPU精度
+## 历史 NPU 精度（[暂缓构建](../README.md)，未复测）
 
 NPU单精度float32与CPU双精度double路径对比（5步VV）：
 

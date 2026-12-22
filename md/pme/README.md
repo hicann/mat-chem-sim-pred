@@ -1,6 +1,6 @@
 # PME — 长程静电 (Particle Mesh Ewald)
 
-**类型**: NPU AIV Kernel | **依赖**: 无（NPU 路径）；FFTW3 仅用于未纳入 CMake 构建的 CPU 参考头文件 `op_host/pme_host.h` | **编译**: 可独立编译
+**暂缓常规构建**：NPU 路径缺少 `pme_types.h` 和 `ewald_types.h`；FFTW3 仅用于未纳入 CMake 的 CPU 参考头文件 `op_host/pme_host.h`。[示例](examples/README.md) 未注册为测试目标，性能数据仅供历史参考。
 
 ## 功能
 
@@ -14,7 +14,7 @@ Ewald求和 + PME加速的长程静电计算:
 ```
 pme/
 ├── README.md
-├── CMakeLists.txt       # 可独立编译
+├── CMakeLists.txt       # Host / Kernel 构建配置
 ├── op_kernel/
 │   ├── pme_kernel.cpp   # PME主kernel (spread + convolution)
 │   ├── pme_spread.h     # B-spline电荷涂抹
@@ -27,12 +27,11 @@ pme/
 └── docs/algorithm.md
 ```
 
-## 独立编译
+## 独立排障（补齐头文件并配置 CANN 后，在仓库根目录尝试）
 
 ```bash
-cd md/pme && mkdir build && cd build
-cmake .. -DASCEND_CANN_PACKAGE_PATH=/path/to/cann
-make -j4
+cmake -S md/pme -B md/pme/build -DASCEND_CANN_PACKAGE_PATH="$ASCEND_TOOLKIT_HOME"
+cmake --build md/pme/build -j2
 ```
 
 ## 快速使用

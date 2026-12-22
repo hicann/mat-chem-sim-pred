@@ -10,6 +10,8 @@ See LICENSE in the root of the software repository for the full text of the Lice
 
 # Test Report
 
+以下为历史验证结果。当前构建、打包与测试入口见[算子说明](../README.md)。
+
 验证日期：2026-12-16 至 2026-12-17。构建环境：aarch64、CANN 8.5.2。兼容验证目标：`ascend910_93`（由 `Ascend910_9362` msopgen 工程生成）。正式贡献源码同时声明 `ascend910b`、`ascend910_93` 和 `ascend910c`，配置声明不代表各 SOC 均已验证。
 
 | 项目 | 结果 |

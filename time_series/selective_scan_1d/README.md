@@ -43,9 +43,8 @@ int32_t aclnnSelectiveScan1D(
 
 ```bash
 cd time_series/selective_scan_1d
-mkdir -p build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=Ascend910B1
-make -j$(nproc)
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=Ascend910B1
+cmake --build build -j 2
 ```
 
 如本地 CANN 安装路径不是默认路径，可先设置：
@@ -60,7 +59,7 @@ Python reference correctness：
 
 ```bash
 python -m pytest tests/test_selective_scan_1d.py -q
-python -m compileall -q .. selective_scan_1d
+python -m compileall -q tests
 ```
 
 ACL smoke：

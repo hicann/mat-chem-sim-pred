@@ -1,9 +1,14 @@
 # `mlstm_chunkwise_matrix_memory` (`aclnnMlstmChunkwiseMatrixMemory`)
 
-## 1. Operator Mathematical Specification & Architecture
-**xLSTM Stabilized Exponential Gate & Chunkwise Matrix Memory Operator** (`aclnnMlstmChunkwiseMatrixMemory`) is a production-grade L3 custom Ascend C operator for Huawei Ascend 910B3 (`ai_core-ascend910b`, 40 AI Cores). Both `op_kernel/mlstm_chunkwise_matrix_memory_kernel.cpp` and `reference/reference.py` implement the multi-input domain mathematical pipeline verified by `tests/benchmark_mlstm_chunkwise_matrix_memory_aclnn.cpp` (`max_abs_err < 1e-3`).
+## 1. Operation
 
-## 2. Hardware Performance & Peak Memory on Ascend 910B3 vs $\min(\text{Eager}, \text{TorchAir})$
+This xLSTM operator applies stabilized exponential gates and updates the matrix memory one chunk at a time.
+
+This operator is excluded from the [default build](../../docs/zh/op_list.md). See the [reference implementation](reference/reference.py) and [benchmark](tests/benchmark_mlstm_chunkwise_matrix_memory_aclnn.cpp) for the comparison with the Ascend C kernel (`max_abs_err < 1e-3`).
+
+## 2. Recorded latency on Ascend 910B3 (40 AI Cores, `ai_core-ascend910b`)
+
+Speedup is relative to the faster of Eager and TorchAir for each workload.
 
 | Workload / Shape | PyTorch NPU Eager (ms) | TorchAir NPU Dynamo (ms) | Custom ACLNN (ms) | Speedup vs Min | Numerical Match |
 |---|---:|---:|---:|---:|---:|

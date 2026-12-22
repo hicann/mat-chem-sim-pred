@@ -5,6 +5,8 @@ Licensed under the CANN Open Software License Agreement Version 2.0.
 
 # Test Report
 
+以下为历史验证结果。表中命令在[算子目录](../README.md)执行，不代表当前版本已复测。
+
 验证日期：2026-12-15。设备：Ascend 910B（`Ascend910_9362`）。构建目标：`Ascend910B1`。
 CANN：9.0.0。torch / torch_npu：2.9.0。e3nn：0.4.4（仅 NPU 脚本使用）。
 

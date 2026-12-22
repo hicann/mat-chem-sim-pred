@@ -2,7 +2,7 @@
 
 ## 概述
 
-本文档提供DPD（耗散粒子动力学）Ascend C算子的完整API参考，包括主机端接口、内核函数、数据结构和使用示例。
+本文记录 DPD 的接口设计，不是已实现 API 清单。当前 Host 未完成，Kernel 未接入默认构建，算子暂缓常规构建。已有声明见 [dpd_host.h](../op_host/dpd_host.h) 和 [dpd_params.h](../op_host/dpd_params.h)，当前限制见[算子说明](../README.md)。
 
 ## 1. 主机端API
 

@@ -9,10 +9,12 @@ See [algorithm](docs/algorithm.md), [API](docs/api_reference.md), and [benchmark
 ## Build and test
 
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=ascend950pr_9579
-cmake --build build -j 2
+# From the repository root
+op=time_series/cusum_alarm_batch_fused
+bash build.sh --soc=Ascend950PR_9579 "$op"
+cd "$op"
 python -m pytest tests -q
-python tests/validate_benchmark.py --build-dir build --output /tmp/cusum_alarm_batch_fused.json
+python tests/validate_benchmark.py --build-dir "../../build/$op/$op" --output /tmp/cusum_alarm_batch_fused.json
 ```
 
 When AscendC is absent CMake explicitly skips the device build. The NPU benchmark requires PyTorch and torch_npu.

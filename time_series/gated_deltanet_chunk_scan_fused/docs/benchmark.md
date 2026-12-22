@@ -3,9 +3,10 @@
 ## 1. Benchmark Command
 
 ```bash
-SOC_VERSION=Ascend910_9362 bash build.sh
+# From the repository root, with compatible legacy *_kernel.so and *_host.so in BENCH_LIB_DIR
+cd time_series/gated_deltanet_chunk_scan_fused
 python3 tests/validate_benchmark.py \
-    --build-dir build \
+    --build-dir "${BENCH_LIB_DIR:?set BENCH_LIB_DIR}" \
     --output /tmp/gated_deltanet_chunk_scan_benchmark.json
 ```
 

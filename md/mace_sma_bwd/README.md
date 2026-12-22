@@ -17,6 +17,8 @@ MACE 消息链 scatter 融合反传。公开接口保持原来的 10 个输入�
 
 ## 构建与验证
 
+本算子纳入[常规构建](../README.md)。以下命令在 `md/mace_sma_bwd/` 中执行。下文的真机结果为历史记录，计时条件与可选 Torch 构建见[性能报告](../benchmark.md)。
+
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j2

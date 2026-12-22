@@ -1,6 +1,6 @@
 # SHAKE — 键长约束
 
-**类型**: NPU AIV Kernel (迭代) | **依赖**: 无 | **编译**: 可独立编译
+**暂缓常规构建**：Host 与 NPU Kernel 均引用尚未入库的 `shake_types.h`。[示例](examples/README.md) 未注册为测试目标，性能数据仅供历史参考。
 
 ## 功能
 
@@ -24,12 +24,11 @@ shake/
 └── docs/algorithm.md
 ```
 
-## 独立编译
+## 独立排障（补齐头文件并配置 CANN 后，在仓库根目录尝试）
 
 ```bash
-cd md/shake && mkdir build && cd build
-cmake .. -DASCEND_CANN_PACKAGE_PATH=/path/to/cann
-make -j4
+cmake -S md/shake -B md/shake/build -DASCEND_CANN_PACKAGE_PATH="$ASCEND_TOOLKIT_HOME"
+cmake --build md/shake/build -j2
 ```
 
 ## 快速使用

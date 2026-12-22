@@ -2,7 +2,7 @@
 
 ## 概述
 
-本文档提供DPD（耗散粒子动力学）Ascend C算子的完整编译指南，包括环境配置、编译步骤、常见问题和部署说明。
+**暂缓常规构建。** 当前排障命令见第 3.1 节及[算子说明](../README.md)。[CMake 配置](../CMakeLists.txt) 只加入 Host 与示例，Kernel 已注释，Host 尚未完成。第 1、2 节为历史环境说明，第 3.2 节起的脚本和部署方案是原设计草案，不是当前可用流程。
 
 ## 1. 环境要求
 
@@ -163,18 +163,18 @@ if __name__ == "__main__":
 
 ## 3. 编译步骤
 
-### 3.1 获取源代码
+### 3.1 当前排障入口（从仓库根目录开始）
 
 ```bash
-# 克隆仓库
-git clone https://github.com/your-org/dpd-operator.git
-cd dpd-operator
-
-# 或使用已下载的代码
-cd /mnt/transing/dpd算子
+cd md/dissipative_particle_dynamics
+# 先加载 CANN 环境，确认 ASCEND_TOOLKIT_HOME 指向安装目录
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
+cmake --build build -j2
+# Python 脚本可能使用模拟路径，不能证明设备内核已运行
+python3 tests/test_dpd_op.py
 ```
 
-### 3.2 配置编译选项
+### 3.2 历史配置草案（以下选项和安装流程未接入当前工程）
 
 创建构建目录并配置CMake:
 
@@ -225,8 +225,7 @@ make install DESTDIR=/opt/dpd-operator
 # 检查生成的文件
 ls -la bin/ lib/ include/
 
-# 运行单元测试
-cd build
+# 运行单元测试（仅当测试目标已经构建）
 ctest --output-on-failure
 
 # 运行Python测试

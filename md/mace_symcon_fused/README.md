@@ -48,10 +48,12 @@ grad_xt   float32 [16, R, 128]              反向输出，与 xt 同布局
 
 ## 构建与测试
 
+本算子纳入[常规构建](../README.md)。以下命令在 `md/mace_symcon_fused/` 中执行。精度和性能数字来自随附 JSON 的历史测量，不代表当前环境已复测。
+
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=Ascend910B1
 cmake --build build -j 2
-ctest --test-dir build --output-on-failure
+ctest --test-dir build --output-on-failure  # ACL smoke，需 NPU 设备 0
 
 python -m pytest tests -q                                         # x86：reference 与 dispatch
 python tests/smoke_torch_binding_npu.py build 0                   # NPU：融合算子对拍 reference

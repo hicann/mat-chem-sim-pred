@@ -1,6 +1,6 @@
 # Velocity Verlet — 时间积分
 
-**类型**: NPU AIV Kernel × 3 | **依赖**: 无 | **编译**: 可独立编译
+**暂缓常规构建**：Host 与三个 NPU Kernel 均引用尚未入库的 `vv_types.h`。[示例](examples/README.md) 还依赖 GAFF2，未注册为测试目标，性能数据仅供历史参考。
 
 ## 功能
 
@@ -26,13 +26,11 @@ velocity_verlet/
 └── docs/algorithm.md
 ```
 
-## 独立编译
+## 独立排障（补齐头文件并配置 CANN 后，在仓库根目录尝试）
 
 ```bash
-cd md/velocity_verlet && mkdir build && cd build
-cmake .. -DASCEND_CANN_PACKAGE_PATH=/path/to/cann
-make -j4
-# → libvv_host.a + 3个kernel .so
+cmake -S md/velocity_verlet -B md/velocity_verlet/build -DASCEND_CANN_PACKAGE_PATH="$ASCEND_TOOLKIT_HOME"
+cmake --build md/velocity_verlet/build -j2
 ```
 
 ## 快速使用

@@ -22,7 +22,9 @@ out[b,s,:] = h
 native CfC primitive. Batches are independent (each AI core owns a contiguous batch
 slab, holds `h` in UB, no SyncAll / no GM state round-trip / no workspace).
 
-## Three-gate results (Ascend 910B3, fp32, fair framework torch-npu loop baseline)
+## Historical results (Ascend 910B3, fp32)
+
+The [unified build](../README.md) currently skips `CfcScanFused`. The [test report](docs/test_report.md) compares the fused scan with a per-step torch-npu loop.
 
 | Gate | Measurement | Threshold | Result |
 |---|---|---|---|
@@ -44,11 +46,6 @@ slab, holds `h` in UB, no SyncAll / no GM state round-trip / no workspace).
 - `docs/algorithm.md`                  — design notes
 - `docs/api_reference.md`, `docs/benchmark.md`, `docs/test_report.md`
 - `docs/cfc_scan_fused_probe_results.json`, `docs/cfc_scan_fused_e2e_results.json`
-
-## Build (Ascend 910B3 环境)
-```bash
-bash build.sh time_series/cfc_scan_fused
-```
 
 ## TorchAir 补充结论
 

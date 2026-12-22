@@ -8,7 +8,7 @@ INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A
 See LICENSE in the root of the software repository for the full text of the License.
 -->
 
-# MACE 算子代表性性能测量
+# MACE 算子代表性性能测量（历史记录）
 
 测量日期：2026-12-18。环境为 aarch64、CANN 8.5.2、Python 3.11、PyTorch 2.10.0、torch-npu 2.10.0.post4，使用 `ascend910_93` 兼容配置。以下结果仅描述本次环境，不能外推为 `Ascend910C` 或其他 SOC 的性能结论。
 
@@ -35,13 +35,15 @@ See LICENSE in the root of the software repository for the full text of the Lice
 
 ## 复现命令
 
-先使用匹配的 CANN/PyTorch 环境重建对应算子的 Torch integration：
+从仓库根目录执行。先激活匹配的 CANN/PyTorch/torch-npu 环境；常规构建默认关闭 Torch 集成，需要为以下五个目录分别启用：
 
 ```bash
-cmake -S md/<operator> -B md/<operator>/build \
-  -DMACE_BUILD_TORCH=ON -DCMAKE_BUILD_TYPE=Release \
-  -DPython3_EXECUTABLE=/path/to/python-with-torch-npu
-cmake --build md/<operator>/build -j2
+for op in mace_pbc_radius_neighbor_list mace_scatter_mul_add mace_sma_bwd mace_sc_sparse_cg mace_sc_bwd; do
+  cmake -S "md/$op" -B "md/$op/build" \
+    -DMACE_BUILD_TORCH=ON -DCMAKE_BUILD_TYPE=Release \
+    -DPython3_EXECUTABLE="$(command -v python)" || break
+  cmake --build "md/$op/build" -j2 || break
+done
 ```
 
 再分别执行正确性和性能脚本：

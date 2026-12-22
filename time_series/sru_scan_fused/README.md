@@ -28,7 +28,7 @@ making the recurrence extremely launch-bound.
 | Component (B32 L336 H64) | 128.06ms -> 0.78ms = **163.48x** | >1.5x | **PASS** |
 | E2E (3-layer encoder) | 387.41ms -> 5.42ms = **71.46x** | >3x | **PASS** |
 
-**Verdict: STRONG** (highest component speedup in portfolio)
+Historical verdict: **STRONG**. This operator is currently [excluded from the unified build](../README.md).
 
 ## TorchAir 补充结论
 

@@ -54,7 +54,7 @@ for iter = 0..max_iter:
 - 每个kernel迭代写回 `max_error` 到device标量，Host读取判断收敛
 - 支持异构质量系统（每个原子可独立指定质量）
 
-## NPU精度
+## 历史 NPU 精度（[暂缓构建](../README.md)，未复测）
 
 NPU SHAKE与CPU double实现对比：
 

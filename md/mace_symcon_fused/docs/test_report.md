@@ -5,6 +5,8 @@ Licensed under the CANN Open Software License Agreement Version 2.0.
 
 # Test Report
 
+以下为历史验证结果。表中命令在[算子目录](../README.md)执行，不代表当前版本已复测。
+
 验证日期：2026-12-15。设备：Ascend 910B（`Ascend910_9362`）。构建目标：`Ascend910B1`。
 CANN：9.0.0。torch / torch_npu：2.9.0。MACE：mace-torch 0.3.17（仅 NPU benchmark 使用）。
 
@@ -29,9 +31,9 @@ CANN：9.0.0。torch / torch_npu：2.9.0。MACE：mace-torch 0.3.17（仅 NPU be
 - **reference 与 MACE 的形状约定**：`d_out=1` 的 U 矩阵不带 `w` 轴，三个次数的特征数各不相同，
   `build_plan` 已按此处理并有测试覆盖。
 
-## 未运行项
+## 历史验证范围与未运行项
 
-- 仓库聚合构建（`bash build.sh md/mace_symcon_fused`）和仓库契约测试（`python -m pytest tests/ut -q`，42/42）已在本机通过。
+- 报告当时从仓库根目录运行单算子构建（`bash build.sh md/mace_symcon_fused`）和仓库契约测试（`python -m pytest tests/ut -q`，42/42）通过；并非全仓聚合构建结果。
 - x86 CI 镜像、Ascend 910C / 950、OPP 打包与 GE 图模式没有运行。
 - `float16` / `bfloat16` 不在支持范围内，没有测试。
 - 上游 CodeCheck 没有在本机运行；源码已按 pre-commit 的 clang-format 样式和 `ruff format` 格式化并通过校验，

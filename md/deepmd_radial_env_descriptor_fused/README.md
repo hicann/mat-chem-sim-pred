@@ -33,7 +33,7 @@ out = rel_coord + env_scale * exp(rel_coord * radial_weight / nbr_count)
 
 ## 4. 构建与测试
 
-本算子暂不参与 `bash build.sh` 的常规构建，推荐使用打包门禁脚本验证：
+本算子暂不参与 `bash build.sh` 的常规构建。以下命令从仓库根目录执行；独立打包脚本只用于排障和复验，不保证当前版本通过：
 
 ```bash
 # Python 参考单测（无需 NPU）
@@ -48,7 +48,7 @@ bash md/deepmd_radial_env_descriptor_fused/tests/run_packaged_gate.sh \
 
 ## 5. 性能与精度
 
-性能与精度的单一事实来源是 [docs/evidence/deepmd_radial_env_descriptor_fused_results.json](docs/evidence/deepmd_radial_env_descriptor_fused_results.json)，整理说明见 [docs/test_report.md](docs/test_report.md)。本 README 不复制表格，只给出结论与限制：
+原始数据见[测量记录](docs/evidence/deepmd_radial_env_descriptor_fused_results.json)，测试步骤见[测试报告](docs/test_report.md)。
 
 - 环境：Huawei Ascend 910B3（`ascend910b`，40 AI Cores），CANN 9.0.0。
 - evidence JSON 记录四组 shape 的 Custom ACLNN 耗时为 0.0242–0.0627 ms，相对 `min(Eager, TorchAir)` 的加速为 4.42x–48.79x，`max_abs_err` 为 0.0。
@@ -68,7 +68,7 @@ bash md/deepmd_radial_env_descriptor_fused/tests/run_packaged_gate.sh \
 | 文档 | 内容 |
 |---|---|
 | [docs/design.md](docs/design.md) | 实际计算流程、Kernel 分核与 tiling 设计 |
-| [docs/test_report.md](docs/test_report.md) | 性能/精度数据与门禁命令（单一事实来源） |
+| [docs/test_report.md](docs/test_report.md) | 性能、精度数据与门禁命令 |
 | [docs/performance_report.md](docs/performance_report.md) | 性能数据的口径与环境限制说明 |
 | [docs/cross_platform_gpu_npu_analysis.md](docs/cross_platform_gpu_npu_analysis.md) | GPU 基线与 NPU 实现边界 |
 | [docs/model_integration.md](docs/model_integration.md) | 模型接入注意事项 |

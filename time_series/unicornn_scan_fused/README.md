@@ -26,7 +26,9 @@ NPU has no native UnICORNN primitive. Batches are independent (each AI core owns
 contiguous batch slab, holds `y,z` in UB, no SyncAll / no GM state round-trip / no
 workspace).
 
-## Three-gate results (Ascend 910B3, fp32, fair framework torch-npu loop baseline)
+## Historical results (Ascend 910B3, fp32)
+
+The [unified build](../README.md) currently skips `UnicornnScanFused`. The [test report](docs/test_report.md) compares the fused scan with a per-step torch-npu loop.
 
 | Gate | Measurement | Threshold | Result |
 |---|---|---|---|
@@ -50,11 +52,6 @@ extremely launch-bound and fusion into one kernel yields the largest gain.
 - `docs/algorithm.md`                       — design notes
 - `docs/api_reference.md`, `docs/benchmark.md`, `docs/test_report.md`
 - `docs/unicornn_scan_fused_probe_results.json`, `docs/unicornn_scan_fused_e2e_results.json`
-
-## Build (Ascend 910B3 环境)
-```bash
-bash build.sh time_series/unicornn_scan_fused
-```
 
 ## TorchAir 补充结论
 

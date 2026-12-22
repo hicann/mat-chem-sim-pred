@@ -49,8 +49,11 @@ aclnnMaceScatterMulAdd(workspace, workspaceSize, executor, stream);
 
 ## 构建与测试
 
+本算子纳入[常规构建](../README.md)。以下命令从仓库根目录开始。下文的真机结果为历史记录，计时条件与可选 Torch 构建见[性能报告](../benchmark.md)。
+
 ```bash
-# 独立 Host/kernel 构建与 C++ reference UT（在目标仓中）
+# 独立 Host/kernel 构建与 C++ reference UT
+cd md/mace_scatter_mul_add
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j2
 ctest --test-dir build --output-on-failure
@@ -59,6 +62,7 @@ ctest --test-dir build --output-on-failure
 python -m pytest tests/test_mace_scatter_mul_add.py -q
 
 # 在 mat-chem-sim-pred 根目录使用默认完整模板生成/构建 custom OPP
+cd ../..
 bash build.sh --package --package-require-all --soc=ascend910_93 \
   --package-out=build_out/opp_91093 md/mace_scatter_mul_add
 

@@ -27,7 +27,9 @@ no parallel/chunked form; NPU has no native LTC primitive. Batches are independe
 AI core owns a contiguous batch slab, holds `h` in UB, no SyncAll / no GM state
 round-trip / no workspace).
 
-## Three-gate results (Ascend 910B3, fp32, fair framework torch-npu loop baseline)
+## Historical results (Ascend 910B3, fp32)
+
+The [unified build](../README.md) currently skips `LtcScanFused`. The [test report](docs/test_report.md) compares the fused solver with a per-step torch-npu loop.
 
 | Gate | Measurement | Threshold | Result |
 |---|---|---|---|
@@ -51,11 +53,6 @@ so fusing all K·L steps into one kernel yields a very large speedup.
 - `docs/algorithm.md`                       — design notes
 - `docs/api_reference.md`, `docs/benchmark.md`, `docs/test_report.md`
 - `docs/ltc_scan_fused_probe_results.json`, `docs/ltc_scan_fused_e2e_results.json`
-
-## Build (Ascend 910B3 环境)
-```bash
-bash build.sh time_series/ltc_scan_fused
-```
 
 ## TorchAir 补充结论
 

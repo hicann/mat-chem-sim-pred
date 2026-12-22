@@ -5,7 +5,7 @@ Licensed under the CANN Open Software License Agreement Version 2.0.
 
 # Benchmark
 
-贡献阶段：**新增功能首次适配**。只报告本目录下实际测得的数据。
+贡献阶段：**新增功能首次适配**。以下为当时环境的历史测量，命令从[算子目录](../README.md)执行。
 
 ## 基线与口径
 

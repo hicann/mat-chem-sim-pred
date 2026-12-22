@@ -11,5 +11,5 @@ bash build.sh --soc=Ascend910B1 time_series/gaussian_mixture_crps_grad_fused
 ## Test
 
 ```bash
-python3 -m pytest -q tests/test_gaussian_mixture_crps_grad_reference.py
+python3 -m pytest -q time_series/gaussian_mixture_crps_grad_fused/tests/test_gaussian_mixture_crps_grad_reference.py
 ```

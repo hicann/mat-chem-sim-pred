@@ -23,6 +23,8 @@ grad_x = gxt.view(16, N, 96).permute(1, 2, 0).contiguous()
 
 ## 构建与验证
 
+本算子纳入[常规构建](../README.md)。以下命令在 `md/mace_sc_bwd/` 中执行。下文的真机结果为历史记录，计时条件见[性能报告](../benchmark.md)。
+
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j2
@@ -31,7 +33,7 @@ python -m pytest tests/test_mace_sc_bwd.py -q
 
 # 本地 Torch integration 与完整 NPU 回归
 cmake -S . -B build -DMACE_BUILD_TORCH=ON -DCMAKE_BUILD_TYPE=Release \
-  -DPython3_EXECUTABLE=/path/to/python-with-torch-npu
+  -DPython3_EXECUTABLE="$(command -v python)"
 cmake --build build -j2
 MACE_MODEL_PATH=/path/to/authorized.model python scripts/test_torch.py
 ```

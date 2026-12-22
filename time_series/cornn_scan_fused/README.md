@@ -21,7 +21,9 @@ Two states coupled through tanh each step → no parallel/chunked form; NPU has 
 native coRNN primitive. Batches are independent (each AI core owns a contiguous
 batch slab, holds `y,z` in UB, no SyncAll / no GM state round-trip / no workspace).
 
-## Three-gate results (Ascend 910B3, fp32, fair framework torch-npu loop baseline)
+## Historical results (Ascend 910B3, fp32)
+
+The [unified build](../README.md) currently skips `CornnScanFused`. The [test report](docs/test_report.md) compares the fused scan with a per-step torch-npu loop.
 
 | Gate | Measurement | Threshold | Result |
 |---|---|---|---|
@@ -43,11 +45,6 @@ batch slab, holds `y,z` in UB, no SyncAll / no GM state round-trip / no workspac
 - `docs/algorithm.md`                    — design notes
 - `docs/api_reference.md`, `docs/benchmark.md`, `docs/test_report.md`
 - `docs/cornn_scan_fused_probe_results.json`, `docs/cornn_scan_fused_e2e_results.json`
-
-## Build (Ascend 910B3 环境)
-```bash
-bash build.sh time_series/cornn_scan_fused
-```
 
 ## TorchAir 补充结论
 

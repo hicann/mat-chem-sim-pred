@@ -1,9 +1,14 @@
 # `fused_rfft_spectral_filter` (`aclnnFusedRfftSpectralFilter`)
 
-## 1. Operator Mathematical Specification & Architecture
-**Fused RFFT Spectral Filter Operator** (`aclnnFusedRfftSpectralFilter`) is a production-grade L3 custom Ascend C operator for Huawei Ascend 910B3 (`ai_core-ascend910b`, 40 AI Cores). Both `op_kernel/fused_rfft_spectral_filter_kernel.cpp` and `reference/reference.py` implement the multi-input domain mathematical pipeline verified by `tests/benchmark_fused_rfft_spectral_filter_aclnn.cpp` (`max_abs_err < 1e-3`).
+## 1. Operation
 
-## 2. Hardware Performance & Peak Memory on Ascend 910B3 vs $\min(\text{Eager}, \text{TorchAir})$
+This operator filters real-valued time series in the frequency domain. It combines the forward transform, spectral filtering and inverse transform.
+
+This operator is included in the [default build](../../docs/zh/op_list.md). See the [reference implementation](reference/reference.py) and [benchmark](tests/benchmark_fused_rfft_spectral_filter_aclnn.cpp) for the comparison with the Ascend C kernel (`max_abs_err < 1e-3`).
+
+## 2. Recorded latency on Ascend 910B3 (40 AI Cores, `ai_core-ascend910b`)
+
+Speedup is relative to the faster of Eager and TorchAir for each workload.
 
 | Workload / Shape | PyTorch NPU Eager (ms) | TorchAir NPU Dynamo (ms) | Custom ACLNN (ms) | Speedup vs Min | Numerical Match |
 |---|---:|---:|---:|---:|---:|

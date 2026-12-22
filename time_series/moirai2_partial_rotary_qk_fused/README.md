@@ -12,10 +12,15 @@ Fused Ascend C operator for **Moirai 2.0-R-small** (`SalesforceAIResearch/uni2ts
 ## Build & Test
 
 ```bash
-bash build.sh
+# From the repository root
+bash build.sh --soc=Ascend910C time_series/moirai2_partial_rotary_qk_fused
+cd time_series/moirai2_partial_rotary_qk_fused
 python -m pytest tests -q
-python tests/validate_benchmark.py --build-dir build --enable-torchair \
-    --output /tmp/moirai2_partial_rotary_qk_fused_benchmark.json
 ```
 
-When the Ascend C toolkit is absent on CPU-only machines, `CMakeLists.txt` cleanly skips device compilation while keeping the pure NumPy golden reference test suite runnable.
+For CPU tests, skip the build and run only `pytest` from the operator directory. For the NPU benchmark, set `BENCH_LIB_DIR` to the directory containing the legacy `*_kernel.so` and `*_host.so` libraries. The [unified build](../README.md) produces different targets.
+
+```bash
+python tests/validate_benchmark.py --build-dir "${BENCH_LIB_DIR:?set BENCH_LIB_DIR}" --enable-torchair \
+    --output /tmp/moirai2_partial_rotary_qk_fused_benchmark.json
+```

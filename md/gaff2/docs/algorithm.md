@@ -64,7 +64,7 @@ $$E_c = \sum_{i<j} \frac{q_i q_j}{4\pi\varepsilon_0 r_{ij}}$$
 - **排斥对**：通过 exclusion_mask 跳过1-2、1-3对
 - **PBC**：最小镜像处理在力计算中内联完成
 
-## NPU精度
+## 历史 NPU 精度（[暂缓构建](../README.md)，未复测）
 
 由于Ascend C不支持原生 `<math.h>` 和 `__builtin_*`，所有数学函数（sqrt, rsqrt, sin/cos）通过位操作 + Newton-Raphson迭代2次实现，误差约 1×10⁻⁷。
 
