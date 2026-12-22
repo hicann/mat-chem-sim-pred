@@ -11,6 +11,8 @@
 from __future__ import annotations
 
 import importlib.util
+import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +25,7 @@ spec = importlib.util.spec_from_file_location(
 reference = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(reference)
 mpc_box_projected_rollout = reference.mpc_box_projected_rollout
+host_params_accepted = reference.host_params_accepted
 
 
 def test_box_projection_respects_bounds():
@@ -134,3 +137,27 @@ def test_rejects_mismatched_dynamics():
             np.ones(1),
             (1, 0.1),
         )
+
+
+def test_host_gate_mirror_rejects_excessive_iters():
+    assert host_params_accepted(4, 10, 2, 1, 1, 0.05)
+    assert host_params_accepted(4, 32, 8, 4, 256, 0.05)
+    assert not host_params_accepted(4, 10, 2, 1, 0, 0.05)
+    assert not host_params_accepted(4, 10, 2, 1, -1, 0.05)
+    assert not host_params_accepted(4, 10, 2, 1, 257, 0.05)
+    assert not host_params_accepted(4, 10, 2, 1, 10**9, 0.05)
+    assert not host_params_accepted(4, 10, 2, 1, 10, float("nan"))
+    assert not host_params_accepted(4, 10, 2, 1, 10, 0.0)
+    assert not host_params_accepted(4, 10, 2, 1, 10, 0.05, pointers_ok=False)
+
+
+def test_validate_benchmark_help_without_npu():
+    script = ROOT / "tests" / "validate_benchmark.py"
+    proc = subprocess.run(
+        [sys.executable, str(script), "--help"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert "--build-dir" in proc.stdout

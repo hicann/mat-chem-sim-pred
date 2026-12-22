@@ -21,8 +21,15 @@ import time
 from functools import partial
 from pathlib import Path
 
-import torch
-import torch_npu
+try:
+    import torch
+except ImportError:
+    torch = None
+
+try:
+    import torch_npu
+except ImportError:
+    torch_npu = None
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from benchmark_evidence import precision_passed, require_precision_pass
@@ -266,6 +273,8 @@ def main():
         "--output", type=Path, default=Path("/workspace/mpc_benchmark_950.json")
     )
     args = parser.parse_args()
+    if torch is None or torch_npu is None:
+        raise RuntimeError("PyTorch and torch_npu are required to run NPU validation.")
     device = torch.device("npu:0")
     operator = DirectMpcBoxProjectedRollout(args.build_dir)
     test_configs = [

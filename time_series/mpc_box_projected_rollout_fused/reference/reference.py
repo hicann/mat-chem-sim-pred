@@ -73,3 +73,36 @@ def mpc_box_projected_rollout(
     u_opt = u.astype(np.float32)
     u0 = u_opt[:, 0, :].copy()
     return u_opt, u0
+
+
+# Host fixed capacity (must match mpc_box_projected_rollout_tiling.h / host.cpp)
+K_MPC_MAX_HORIZON = 32
+K_MPC_MAX_NX = 8
+K_MPC_MAX_NU = 4
+K_MPC_MAX_ITERS = 256
+
+
+def host_params_accepted(
+    batch: int,
+    horizon: int,
+    nx: int,
+    nu: int,
+    num_iters: int,
+    step_size: float,
+    *,
+    pointers_ok: bool = True,
+) -> bool:
+    """Python mirror of host pre-launch gates (for shape harness / docs)."""
+    if not pointers_ok:
+        return False
+    if batch <= 0 or batch > 2**31 - 1:
+        return False
+    if horizon <= 0 or horizon > K_MPC_MAX_HORIZON:
+        return False
+    if nx <= 0 or nx > K_MPC_MAX_NX:
+        return False
+    if nu <= 0 or nu > K_MPC_MAX_NU:
+        return False
+    if num_iters <= 0 or num_iters > K_MPC_MAX_ITERS:
+        return False
+    return bool(np.isfinite(step_size) and step_size > 0.0)

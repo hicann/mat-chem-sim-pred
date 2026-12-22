@@ -12,6 +12,8 @@
 #define MPC_BOX_PROJECTED_ROLLOUT_TILING_H
 #include <cstdint>
 
+constexpr int32_t kMpcMaxIters = 256;
+
 struct MpcBoxProjectedRolloutTiling {
     uint32_t batch;
     uint32_t horizon;

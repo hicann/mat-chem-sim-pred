@@ -38,7 +38,8 @@ extern "C" int32_t aclnnMpcBoxProjectedRollout(
     }
     if (batch <= 0 || batch > std::numeric_limits<int32_t>::max() ||
         horizon <= 0 || horizon > 32 || nx <= 0 || nx > 8 || nu <= 0 || nu > 4 ||
-        num_iters <= 0 || !std::isfinite(step_size) || step_size <= 0.0f) {
+        num_iters <= 0 || num_iters > kMpcMaxIters ||
+        !std::isfinite(step_size) || step_size <= 0.0f) {
         return ACL_ERROR_INVALID_PARAM;
     }
 

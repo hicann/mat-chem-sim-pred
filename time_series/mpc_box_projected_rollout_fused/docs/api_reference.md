@@ -17,7 +17,7 @@ int32_t aclnnMpcBoxProjectedRollout(
     int64_t horizon, // 1..32
     int64_t nx,      // 1..8
     int64_t nu,      // 1..4
-    int32_t num_iters,
+    int32_t num_iters,  // 1..256
     float step_size, // finite, >0
     void* stream);
 ```

@@ -25,5 +25,3 @@ target_link_directories(mpc_box_projected_rollout_host PRIVATE
 target_link_libraries(mpc_box_projected_rollout_host
     ascendcl
     mpc_box_projected_rollout_kernel)
-
-install(FILES msopgen/mpc_box_projected_rollout_fused_msopgen.json DESTINATION msopgen)

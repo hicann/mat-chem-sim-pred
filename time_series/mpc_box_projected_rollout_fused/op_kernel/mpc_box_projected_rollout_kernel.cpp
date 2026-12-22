@@ -111,6 +111,7 @@ public:
         for (uint32_t l = 0U; l < nu_; ++l) {
             u0Buf.SetValue(l, uTraj.GetValue(l));
         }
+        pipe_barrier(PIPE_ALL);
         StoreRow(u0CmdGm_, static_cast<uint64_t>(b) * nu_, u0Buf, nu_);
         pipe_barrier(PIPE_ALL);
     }

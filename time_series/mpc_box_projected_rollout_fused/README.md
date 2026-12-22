@@ -1,6 +1,6 @@
 # Box-projected MPC rollout
 
-Fixed-iteration projected-gradient rollout, FP32; horizon <=32, state dimension <=8 and control dimension <=4. This is an approximate bounded optimizer, without convergence or hard-real-time guarantees.
+Fixed-iteration projected-gradient rollout, FP32; horizon <=32, state dimension <=8, control dimension <=4, and num_iters in 1..256. This is an approximate bounded optimizer, without convergence or hard-real-time guarantees.
 
 This is a review candidate using an experimental direct-launch C ABI, despite the aclnn-prefixed symbol name. It is not the standard two-stage aclTensor/workspace/executor ACLNN interface. The caller is responsible for valid device allocations, dtype, layout, non-overlap and stream lifetime. MPC does not yet provide an OpDef or msopgen registration.
 
