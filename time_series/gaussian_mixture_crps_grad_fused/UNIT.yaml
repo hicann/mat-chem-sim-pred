@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+
+name: gaussian_mixture_crps_grad_fused
+family: time_series
+owner: CANN Prediction Ops Team
+maturity: L3
+
+soc_verified:
+  ascend910b: false
+  ascend910_93: true
+  ascend950: false
+
+cann: "9.0.0"
+dtypes:
+  - float32
+implementation:
+  - ascend-c
+
+precision:
+  max_abs_err: 1.0e-04
+  max_rel_err: 1.0e-4
+
+benchmark_baseline: "pytorch_npu_strong_and_eager"
+model: "Closed-Form K-Component Gaussian Mixture CRPS Loss & Exact Analytical Parameter Gradients"
+paper: "Gneiting & Raftery, Strictly Proper Scoring Rules, Prediction, and Estimation, JASA 2007"
+
+last_verified: "2026-11-16"
+scenarios:
+  - probabilistic_time_series_and_weather_ensemble_calibration

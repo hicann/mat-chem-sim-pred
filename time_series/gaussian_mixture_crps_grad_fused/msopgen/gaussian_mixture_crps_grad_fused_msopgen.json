@@ -1,0 +1,18 @@
+[
+  {
+    "op": "GaussianMixtureCrpsGradFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "y_target", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "weights", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "means", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "stds", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "crps_out", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "grad_weight_out", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "grad_mean_out", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "grad_std_out", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ]
+  }
+]
