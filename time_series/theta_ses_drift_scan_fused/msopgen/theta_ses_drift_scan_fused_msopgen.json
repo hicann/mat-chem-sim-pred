@@ -1,0 +1,17 @@
+[
+  {
+    "op": "ThetaSesDriftScanFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "y_seq", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "l_init", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "alpha", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "drift_slope", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "fitted_out", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "forecast_out", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "mse_out", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ]
+  }
+]
