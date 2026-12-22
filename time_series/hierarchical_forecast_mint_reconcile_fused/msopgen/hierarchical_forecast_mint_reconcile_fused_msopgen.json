@@ -1,0 +1,16 @@
+[
+  {
+    "op": "HierarchicalForecastMintReconcileFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "y_hat", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "w_inv", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "sum_mat", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "y_rec_out", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "b_bottom_out", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "wls_loss_out", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ]
+  }
+]
