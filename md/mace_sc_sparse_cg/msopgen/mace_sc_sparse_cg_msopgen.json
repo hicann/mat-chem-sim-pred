@@ -1,0 +1,22 @@
+[
+  {
+    "op": "MaceScSparseCg",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "x", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "xt", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "xtm", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "z1", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "z2", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "z3", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "u1", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "tabf_j", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "tabf_v", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "tabf_w", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "tabf_val", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "out", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ]
+  }
+]
