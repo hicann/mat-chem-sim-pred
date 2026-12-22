@@ -1,0 +1,23 @@
+[
+  {
+    "op": "MaceScBwd",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "grad_out", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "x", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "z1", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "z2", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "z3", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "u1", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "tab_j", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "tab_p", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "tab_v", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "tab2_k", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "tab2_p", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "tab2_v", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "gxt", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ]
+  }
+]

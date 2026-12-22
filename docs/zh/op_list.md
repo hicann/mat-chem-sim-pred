@@ -1,6 +1,6 @@
 # 算子清单
 
-仓库当前登记 **79 个 Ascend C 算子目录**，其中 **48 个纳入常规构建**，**31 个暂缓构建**。
+仓库当前登记 **80 个 Ascend C 算子目录**，其中 **49 个纳入常规构建**，**31 个暂缓构建**。
 构建范围以 [cmake/variables.cmake](../../cmake/variables.cmake) 的 `MATCHEM_OP_CATEGORIES` 和
 `MATCHEM_SKIP_OPERATORS` 为准，可用 `bash build.sh --list` 核对。
 
@@ -11,7 +11,7 @@
 
 | 算子族 | 目录数 | 纳入常规构建 | 暂缓构建 |
 | --- | ---: | ---: | ---: |
-| 分子动力学（`md`） | 13 | 6 | 7 |
+| 分子动力学（`md`） | 14 | 7 | 7 |
 | 偏微分方程（`pde`） | 3 | 0 | 3 |
 | 图学习（`graph`） | 20 | 18 | 2 |
 | 几何计算（`geometry`） | 6 | 5 | 1 |
@@ -31,6 +31,7 @@
 | [`mace_sma_bwd`](../../md/mace_sma_bwd/README.md) | MACE 消息链反传三组梯度（内部 edge/sender 多阶段） | 纳入 |
 | [`mace_scatter_mul_add`](../../md/mace_scatter_mul_add/README.md) | MACE 消息乘法与 receiver CSR 聚合前向 | 纳入 |
 | [`mace_sc_sparse_cg`](../../md/mace_sc_sparse_cg/README.md) | 稀疏 CG 前向（内部 gen-A/sparse-mm/tail2 多阶段） | 纳入 |
+| [`mace_sc_bwd`](../../md/mace_sc_bwd/README.md) | 对称收缩反传（内部 Prepare/A/B 多阶段） | 纳入 |
 | [`mace_symcon_fused`](../../md/mace_symcon_fused/README.md) | MACE 乘积基对称收缩（correlation 3）前向 / 反向融合 | 纳入 |
 | [`pme`](../../md/pme/README.md) | PME 静电求和 | 暂缓 |
 | [`shake`](../../md/shake/README.md) | SHAKE 约束算法 | 暂缓 |
