@@ -1,12 +1,11 @@
 # Unit Standard v1.2
 
-> 本文件定义 mat-chem-sim-pred 的**基本单元**：一个算子目录必须长什么样、可以缺什么、
-> 成熟度怎么标、哪些规则不能破。
+> 本标准规定算子目录的必需项和可选项、成熟度分级及实现与测试要求。
 >
-> **本版的边界**（先读这一段，避免按别的版本执行）：
+> **v1.2 适用范围**：
 > - **不引入「模型层」目录**。目录仍是 `<算法族>/<算子>/` 两层；模型归属只作为 UNIT.yaml
 >   的可选字段记录，不改变目录形状。
-> - **UNIT.yaml 登记是自愿的**。仓库不要求 60 个存量单元都补，也不设 CI 门禁；登记与否
+> - **UNIT.yaml 登记是自愿的**。仓库不要求存量单元全部补齐，也不设 CI 门禁；登记与否
 >   只影响该单元能否被自动统计、索引和定级。
 > - 定级（L0–L4）是**标注**，不是门禁。当前没有任何流水线会因为级别低而拦 PR。
 >
@@ -25,15 +24,18 @@
 ```
 
 `cmake/variables.cmake` 的 `MATCHEM_OP_CATEGORIES` 定义族清单，`MATCHEM_SKIP_OPERATORS`
-定义暂不纳入构建的例外（当前只有 `md/dissipative_particle_dynamics`）。
+定义暂不纳入常规构建的例外。当前六族有 **89 个算子目录，58 个纳入常规构建，31 个暂缓**，其中 `md/` 为 14 个目录、7 个常规，`time_series/` 为 34 个目录、16 个常规。多阶段或多份原型按目录计一次。详见[算子清单](../zh/op_list.md)，独立 Python 项目另计。目录存在不代表已通过编译或验证。
 
 ## 2. 目录契约
+
+以下为 Ascend C 推荐布局；PyPTO 的声明、构建和测试见[后端说明](../zh/appendix/operator_backend.md)。
 
 ```text
 <family>/<unit>/
 ├── UNIT.yaml                 # 可选：单元元数据（见第 3 节）。不登记也能构建
 ├── README.md                 # 必需：功能 / 场景 / 输入输出 / 构建测试命令 / 适用性能摘要或未测说明
 ├── CMakeLists.txt            # 必需：声明式构建入口（add_matchem_operator），不引用单元目录外路径
+├── msopgen/*.json             # 新纳入常规构建的 Ascend C 算子须提供原型
 ├── docs/
 │   ├── algorithm.md          # 数学定义、边界条件、NPU 实现策略、精度阈值前置声明
 │   ├── api_reference.md      # API、shape、dtype、workspace、错误条件
@@ -68,17 +70,17 @@ README 应包含算法、API、精度阈值和验证说明，也可链接到共�
 add_matchem_operator(NAME <op>)
 ```
 
-单算子构建经仓根入口，不再进入算子目录独立配置：
+统一构建从仓根选择一个常规算子。只有目标算子文档明确支持时才直接配置子目录：
 
 ```bash
-bash build.sh <op>                                   # 推荐
-cmake -S . -B build/<op> -DMATCHEM_OP=<family>/<op>  # 等价的手工方式
+op=md/mace_scatter_mul_add
+MATCHEM_REQUIRE_CANN=1 bash build.sh "$op"
+# 或手动从仓根配置并编译
+MATCHEM_REQUIRE_CANN=1 cmake -S . -B "build/$op" -DMATCHEM_OP="$op" -DCMAKE_BUILD_TYPE=Release
+cmake --build "build/$op" -j 2
 ```
 
-为什么不用 `cmake -S <unit>`：那样算子 CMakeLists 必须自己 include 仓外的 prelude，
-而 CANN CodeCheck 明确判这种写法 no pass（探针实测，见第 9 节演进记录）。
-社区 `cann/ops-nn`（`add_modules_sources`）、`cann/ops-math`（`add_all_modules_sources`）
-都是同一形态，本仓与之对齐。
+从仓根配置可以复用工具链探测和目标定义，无需子目录自行引入仓根脚本。`MATCHEM_REQUIRE_CANN=1` 可避免缺工具链时仅完成配置而跳过编译。
 
 存量算子的目标组合实测有 24 种，因此 `cmake/operator.cmake` 除了通用的
 `add_matchem_operator()`，另有三个**形态函数**，只覆盖归一后完全一致的三组：
@@ -139,7 +141,7 @@ cmake -S . -B build/<op> -DMATCHEM_OP=<family>/<op>  # 等价的手工方式
 
 1. **`precision` 只填实测值**。没测就填 `null`，并在 PR 说明缺什么；禁止把估计值写成实测值。
 2. **`soc_verified` 只填实机验证过的结果**。编译通过不算验证。
-3. **`paper` / `model` 可留空，禁止编造**。查不到出处就 `null`。
+3. **`paper` / `model` 可省略，禁止编造**。`paper` 允许 `null`，`model` 若填写则必须是字符串。
 
 带注释的完整示例：
 
@@ -165,7 +167,7 @@ precision:                          # 与 docs/algorithm.md 的前置声明一�
   max_rel_err: 2.1e-03
 
 benchmark_baseline: null            # 无真实基线时必须 null
-model: null                         # 可选：服务哪个模型，仅作文档索引，不改目录
+# model: 示例模型名                 # 可选：仅作文档索引，不改目录
 paper: null                         # 可选：arXiv / DOI / 会议名
 upstream: null                      # 可选：PyG 类名 / HF 模型 id
 
@@ -176,15 +178,15 @@ scenarios:
 
 ## 4. 登记什么时候做
 
-登记是**自愿**的，但下面三种情况建议登记，因为不登记会让别人多问一轮：
+以下三种情况建议登记或更新 `UNIT.yaml`：
 
 | 场景 | 为什么建议登记 |
 |---|---|
-| 新增单元 | 新目录本来就要过 review，顺手填一份成本最低 |
+| 新增单元 | 可随目录变更一并评审元数据 |
 | 要参与对外统计 / 旗舰 E2E | `docs/zh/op_list.md`、README 能力矩阵的成熟度标注要有依据 |
-| 精度或 SOC 覆盖发生变化 | 这类变化不看代码看不出来，只有 `precision` / `soc_verified` 能表达 |
+| 精度或 SOC 覆盖发生变化 | 通过 `precision` / `soc_verified` 记录最新实测结果 |
 
-存量单元不登记不需要任何理由。缺口靠正常 PR 流量收敛，不做一次性补齐运动。
+存量单元可随日常 PR 逐步登记，未登记无需说明原因。
 
 ## 5. 成熟度分级（标注用，非门禁）
 
@@ -216,6 +218,8 @@ scenarios:
 - 「单元」= 一个算子目录；「登记」= 在该目录放 UNIT.yaml；「定级」= 写 `maturity`。
 
 ## 8. 存量缺口（2026-10 实测，60 个单元）
+
+以下保留当时的 60 个单元作为历史分母，不代表当前目录规模。最新构建范围见第 1 节；原型覆盖见[交付基线](../zh/appendix/operator_standard.md#2-当前基线)。
 
 | 项 | 覆盖 | 缺口 |
 |---|---|---|

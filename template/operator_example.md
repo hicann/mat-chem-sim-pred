@@ -1,6 +1,6 @@
 # {算子名称} — 算子示例模板
 
-> 本模板说明如何在仓库中添加一个新的 Ascend C 算子。请参考已有算子（如 lennard_jones/、gaff2/）作为完整实现示例。
+> 本模板展示 Ascend C 算子的目录与职责划分。代码片段仅为示意，不是可直接编译的工程。实际示例见 [mace_scatter_mul_add](../md/mace_scatter_mul_add/README.md)。
 
 ---
 
@@ -25,8 +25,8 @@
 │   ├── CMakeLists.txt          # Kernel 侧构建
 │   ├── {算子名}_kernel.cpp      # Kernel 实现
 │   └── {算子名}_kernel.h        # Kernel 头文件
-├── op_proto/
-│   └── {算子名}_op.json         # 算子原型定义（可选）
+├── msopgen/
+│   └── {算子名}.json            # 纳入构建的 Ascend C 算子须提供算子描述
 ├── examples/
 │   ├── CMakeLists.txt
 │   └── {算子名}_demo.cpp        # 使用示例
@@ -129,22 +129,11 @@ int main() {
 
 ## 构建配置
 
-### 顶层 CMakeLists.txt
+参考 [算子级 CMakeLists.txt](../md/mace_scatter_mul_add/CMakeLists.txt) 配置 Host 和 Kernel 目标、示例及测试，确保能由仓库顶层工程引入。
 
-```cmake
-cmake_minimum_required(VERSION 3.16)
-project({OPERATOR_NAME})
+加载 CANN Toolkit 环境后，在仓库根目录执行以下命令（强制运行 UT 时需要 GTest）：
 
-add_subdirectory(op_host)
-add_subdirectory(op_kernel)
-add_subdirectory(examples)
-add_subdirectory(tests)
+```bash
+bash build.sh --list
+bash build.sh md/mace_scatter_mul_add --test --ut=required
 ```
-
-### op_host/CMakeLists.txt
-
-```cmake
-add_modules_sources(HOSTNAME ${OPHOST_NAME} MODE PRIVATE DIR ${CMAKE_CURRENT_SOURCE_DIR} OPTYPE {算子名} ACLNNTYPE aclnn_exclude)
-```
-
-> 更多构建配置请参考已有算子（如 `lennard_jones/`、`gaff2/`）的实际 CMakeLists.txt 文件。

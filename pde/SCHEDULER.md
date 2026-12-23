@@ -8,7 +8,9 @@ INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A
 See LICENSE in the root of the software repository for the full text of the License.
 -->
 
-# AI4PDE — Schedule & Milestones
+# AI4PDE — Historical schedule & milestones
+
+> **Current status:** All three source directories are [excluded from regular builds](../cmake/variables.cmake). See the [current scope and commands](README.md). Week numbers, DONE labels and metrics below describe the original plan and development notes, not validated deliverables. The Python tests and benchmarks exercise NumPy, not the NPU. Paths in Phases 1–3 are relative to each operator directory.
 
 > Based on [roadmap.md](../roadmap.md) and [README.md](./README.md).
 > Reference implementation patterns: `md/lennard_jones/`, `md/dissipative_particle_dynamics/`.
@@ -110,7 +112,7 @@ See LICENSE in the root of the software repository for the full text of the Lice
 ```
 pde/
 ├── SCHEDULER.md              # This file
-├── build.sh                  # Build script (all, pinn, fno, deeponet)
+├── build.sh                  # No argument for all; or pinn, fno, deeponet
 ├── CMakeLists.txt            # Top-level build
 ├── pde_common/
 │   ├── pde_math.h            # tanh, sigmoid, relu, exp, cos, sin (no math.h)
@@ -120,7 +122,7 @@ pde/
 ├── deeponet/                 # Phase 3a: DeepONet
 ```
 
-**Total**: Three complete operator implementations: PINN, FNO and DeepONet.
+**Source directories**: [PINN](pinn/), [FNO](fno/) and [DeepONet](deeponet/). Device validation is outstanding.
 
 ---
 

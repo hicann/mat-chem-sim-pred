@@ -4,7 +4,11 @@
 
 ```text
 tests/
+├── support/                      # Python 绑定测试辅助模块
 ├── ut/
+│   ├── test_build_options.py     # build.sh 参数解析
+│   ├── test_cann_toolkit_discovery.py  # CANN Toolkit 路径探测
+│   ├── test_style_policy.py      # 风格建议和阻断性检查的边界
 │   ├── test_repo_layout.py      # 目录契约与 BASELINE（无需 CANN/NPU）
 │   ├── test_package_contract.py # 算子包输入与 SOC 声明
 │   └── test_reference_modes.py  # 真实 pytest 子进程验证 reference 策略（需 Bash）
@@ -27,12 +31,12 @@ python -m pytest tests/ut -q
 - R6 仓库不跟踪构建产物；
 - R7 Ascend C 算子提供 `msopgen/*.json`，PyPTO 算子满足对应契约。
 
-已存在的缺口写在 `test_repo_layout.py` 的 `BASELINE` 中。规则是**棘轮**：缺口可以修掉，但不能新增——
-给新算子豁免会被测试直接拒绝。
+发现算子时排除 `MATCHEM_SKIP_OPERATORS`。测试还检查 Python 项目目录是否存在，以及 [算子清单](../docs/zh/op_list.md) 是否覆盖发现的算子。
+`test_repo_layout.py` 的 `BASELINE` 记录历史缺口，测试拒绝基线外的新缺口。新增算子应补齐交付件，不要扩大豁免范围。
 
 ## 参考测试策略
 
 `bash build.sh --reference-test <prefix>` 默认 `--reference=auto`，由 pytest 解析实际依赖。
 测试可直接使用 NumPy/PyTorch、共享实现、`tests/assets/golden.py` 或内联确定性预期值。
-`--reference=required` 保留旧目录契约；`--reference=off` 只关闭目录预检。所有模式都运行
-选中的 pytest 测试，实际失败不会被放行。新增策略回归测试已接入 CI 的 Python reference job。
+`--reference=required` 保留旧目录契约，目录缺失会导致预检失败；`--reference=off` 只关闭目录预检。
+通过预检后仍需运行选中的 pytest 测试，实际失败不会被放行。

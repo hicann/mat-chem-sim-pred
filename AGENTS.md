@@ -5,7 +5,7 @@
 ## 1. 仓库与工作边界
 
 - 这是基于 CANN / Ascend C 的**工业制造**领域算子仓库：以材料、化学与过程工业为起点，服务研发（设计、仿真、试制）与生产（控制、质量、运行优化）两类负载；算子按能力族放在 `md/`、`pde/`、`graph/`、`geometry/`、`pid/`、`time_series/` 六个一级目录。
-- 顶层 `CMakeLists.txt` 默认聚合全部算子（需 CANN）；日常单算子构建仍走 `bash build.sh <op>`，每个算子目录也能通过 `cmake -S <op>` 独立配置。
+- 顶层 CMake 默认聚合纳入常规构建的算子（需 CANN）。在仓根用 `bash build.sh <族>/<算子名>` 构建单个算子；只有算子文档明确支持时才单独配置子目录。
 - 只想配置公共层、不装 CANN 时，用 `cmake -S . -B build -DMATCHEM_BUILD_OPS=OFF`。
 - 修改前先阅读目标目录的 `README.md`、`CMakeLists.txt`、`docs/`、`tests/` 及相邻同类算子；优先复用同级 `common/` 中确有跨算子共性的逻辑。
 - 不要擅自修改无关算子、批量格式化全仓库、提交构建产物、临时脚本、日志或测试缓存。
@@ -33,6 +33,7 @@
 
 - 以 `template/` 中的 `operator_example.md`、`algorithm.md`、`test_architecture.md` 为模板。
 - 算子族、暂缓算子、Python 算子与共享目录登记在 `cmake/variables.cmake`；新增算子无需修改 `build.sh` 或顶层 `CMakeLists.txt`。
+- 新增常规构建的 Ascend C 算子需提供 `msopgen/*.json`，同步[算子清单](docs/zh/op_list.md)、根 README 能力矩阵和族入口。多阶段实现按目录计一次，不能以扩充测试豁免名单替代交付件。
 - 每个算子族在其 `README.md` 声明服务阶段（研发 / 生产）与“不在本族范围”的内容；新方向先说明对应工业任务，再决定是否建族。
 - 算法、reference、Host API 和 kernel 实现必须语义一致；不得为了通过测试而让 reference 反向拟合当前错误实现。
 - `README.md` 至少说明功能、应用场景、输入输出、构建与测试命令、适用阶段的性能摘要或未测说明。
@@ -82,15 +83,9 @@ python scripts/check_style.py --all-files
 python -m compileall -q <changed-python-path>
 python -m pytest <op>/tests/test_<op>.py -q
 
-# 单个 Ascend C 算子独立构建
-cmake -S <op> -B <op>/build \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DSOC_VERSION=Ascend910B1
-cmake --build <op>/build -j 2
-ctest --test-dir <op>/build --output-on-failure
-
-# 有 NPU 环境时运行示例（名称和参数以目标算子 README 为准）
-<op>/build/test_aclnn_<op> <device_id>
+# 在仓根构建并要求执行 CTest（示例需 CANN、GTest 和已注册的用例）
+bash build.sh md/mace_scatter_mul_add --soc=Ascend910B1 --test --ut=required -j2
+# 实机 smoke 的依赖与命令以对应 README 为准，部分示例需先打包、安装。
 ```
 
 - 变更公共代码时，运行所有受影响算子的测试；只验证一个调用方不足以证明兼容性。
@@ -104,11 +99,12 @@ ctest --test-dir <op>/build --output-on-failure
 
 | 工作流 | 实际覆盖内容 |
 |---|---|
-| `mat-chem-sim-pred_actions.yml` | 唯一流水线，四段：PreBuild（镜像与 PR 文件清单）→ CodeCheck（pre-commit + 社区 SCA/CodeCheck）→ Test（x86：Python 算子 + 受影响的 reference 测试）→ AscendCBuildTest（ARM：分片编译 + ctest，另有 NPU Python job）。跑哪些算子、要不要强制 UT，由 `build.sh` 从 filelist 和 `cmake/variables.cmake` 推导；workflow 不写族名。 |
+| [PR 门禁](.gitcode/workflows/mat-chem-sim-pred_actions.yml) | PreBuild 准备镜像和文件清单；Compile 执行静态检查和分片编译；ReferenceTest 独立运行受影响的参考测试；UT 执行分片测试。PyPTO 专项任务由 `PYPTO_ENABLED` 控制。 |
+| [OPP 打包](.gitcode/workflows/opp_package.yml) | 手动触发，验证打包和隔离安装；按配置执行实机 smoke，独立于常规 PR 门禁。 |
 
-- CodeCheck 阶段另有 `Style_Advisory`：只检查变更文件的排版和拼写，允许失败；基础检查、Ruff 语法/Pyflakes、社区 SCA/CodeCheck 和实际测试继续按原门禁执行。
+- Compile 阶段另有 `Style_Advisory`：只检查变更文件的排版和拼写，允许失败；文档静态检查使用社区集中式工作流。
 
-- 本地复刻同一份门禁：`.local-ci/ci-local.sh`（不随仓提交），编排与上述四段一致，构建仍调用 `build.sh`。
+- 本地复验按[快速入门](docs/zh/QUICKSTART.md)准备文件清单，分别执行编译、参考测试和 UT。确认测试实际运行，区分通过和跳过。
 
 - CI 对 PR 的 merge commit 执行检查，并启用按 MR 的并发抢占；排查失败时以 merge commit 和流水线日志为准。
 - 新增目录或测试后，确认工作流能实际发现并运行它。若尚未接入 CI，在 PR 中明确说明，并补充对应工作流或后续接入计划。
