@@ -10,24 +10,24 @@ See LICENSE in the root of the software repository for the full text of the Lice
 
 # mat-chem-sim-pred 算子贡献指南
 
-本指南面向向 [mat-chem-sim-pred](https://gitcode.com/cann/mat-chem-sim-pred) 仓库贡献 Ascend C 算子的开发者。内容基于 CANN 社区通用算子贡献规则，结合本仓库已有算子的实践编写。如本指南与 GitCode 页面提示、CLA 机器人指令或维护者要求冲突，以 GitCode 页面和上游维护者要求为准。
+本指南介绍如何为 [mat-chem-sim-pred](https://gitcode.com/cann/mat-chem-sim-pred) 开发、验证和提交 Ascend C 算子。如与 GitCode 页面提示、CLA 机器人指令或维护者要求有出入，以 GitCode 页面和上游维护者要求为准。
 
 ---
 
 ## 1 仓库定位与已有算子
 
-mat-chem-sim-pred 是基于华为 CANN（Ascend C）计算框架的工业制造算子库，聚焦工业制造的**研发**（设计、仿真、试制）与**生产**（控制、质量、运行优化）两类负载；以材料、化学与过程工业为起点，逐步覆盖流程工业与离散制造。仓库整体采用 [Apache 2.0](https://www.apache.org/licenses/) 许可证；按 CANN 社区惯例，所有源文件版权声明头使用 CANN Open Software License Agreement Version 2.0 格式（详见第 7 节）。
+本仓库收录面向工业研发和生产的算子。新增算子请按计算任务选择目录，并说明使用场景、接口、独立正确性基准和精度阈值。仓库许可证见 [LICENSE](LICENSE)，源文件版权头要求见第 7 节。
 
 ### 1.1 仓库结构
 
 ```text
 mat-chem-sim-pred/
-├── md/            # 分子动力学（7 个算子）
-├── pde/           # AI for PDE（3 个算子 + pde_common）
-├── graph/         # 图学习（20 个算子）
-├── geometry/      # 点云与分子几何（6 个算子）
-├── pid/           # PID 模型辨识与整定（12 个算子）
-├── time_series/   # 时序预测（21 个算子）
+├── md/            # 分子动力学、MACE 与族内共享实现
+├── pde/           # AI for PDE 与 pde_common
+├── graph/         # 图学习
+├── geometry/      # 点云与分子几何
+├── pid/           # PID 模型辨识与整定
+├── time_series/   # 时序预测、滤波与控制
 ├── common/        # 跨算子公共层
 ├── cmake/         # 构建配置与算子族单一配置源（variables.cmake）
 ├── docs/zh/       # 文档中心
@@ -42,6 +42,7 @@ mat-chem-sim-pred/
 
 完整清单与常规构建范围见 [docs/zh/op_list.md](docs/zh/op_list.md)，能力矩阵见 [README.md](README.md)。
 新增算子前，先读同族已有算子的 `CMakeLists.txt`、`op_host/`、`op_kernel/` 与 `tests/`。
+提交时请基于最新主分支核对 `bash build.sh --list`，同步清单明细、分族与合计、根 README 能力矩阵和族入口。同一算子的多个执行阶段不重复计数。解决清单冲突时需保留已合入的条目并重算总数。
 
 ---
 
@@ -107,11 +108,9 @@ python -m pytest <op>/tests/test_<op>.py -q
 有 CANN 环境时追加编译和 smoke 测试：
 
 ```bash
-cd <op>
-rm -rf build
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=Ascend910B1
-cmake --build build -j 2
-./build/test_aclnn_<op> <device_id>
+# 在仓库根目录执行；将路径换成待验证的算子
+bash build.sh md/mace_scatter_mul_add --soc=Ascend910B1 -j2
+# 按算子 README 运行 smoke；需要安装生成头和库时参见算子包说明
 ```
 
 无法运行的测试项必须在 PR 说明中写明原因。
@@ -186,6 +185,7 @@ git log --pretty=fuller
 ```
 
 正式 PR 至少包含：`CMakeLists.txt`、`README.md`、`op_host/`、`op_kernel/`、`examples/`、`tests/`。
+新增纳入常规构建的 Ascend C 算子还需提供 `msopgen/*.json`，见[算子标准](docs/zh/appendix/operator_standard.md)与[打包说明](docs/zh/appendix/operator_package.md)。
 算法、API、精度阈值、验证命令与结果必须说明清楚，但可集中写在 README，或链接到已有共享文档；
 不强制为每个算子分别创建 `algorithm.md`、`api_reference.md`、`benchmark.md` 和 `test_report.md`。
 
@@ -302,13 +302,10 @@ relative error < 1e-6  for strict geometric/bond constraints
 
 ### 5.3 构建测试
 
-每个算子应能独立构建：
+在仓根单独选择目标算子构建。以下示例要求已安装 CANN 和 GTest，且目标已注册 CTest 用例。`--ut=auto` 在缺少 GTest 时跳过 UT；`--ut=required` 不允许缺少 GTest。进入 CTest 阶段后，如果没有注册用例，脚本会报错。
 
 ```bash
-cd <op>
-rm -rf build
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSOC_VERSION=Ascend910B1
-cmake --build build -j 2
+bash build.sh md/mace_scatter_mul_add --test --ut=required -j2
 ```
 
 ### 5.4 Python 测试

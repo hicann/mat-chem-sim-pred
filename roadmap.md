@@ -1,19 +1,13 @@
-# Roadmap——项目路线图
+# 项目路线图
 
-`mat-chem-sim-pred` 面向**工业制造的研发与生产**：以材料、化学与过程工业为起点，建设可复用的 Ascend C 算子、参考实现与评测工具，覆盖从设计、仿真、试制到控制、质量与运行优化的计算链路。
+本页列出工业研发和生产中已有的计算组件及后续计划。路线图按任务统计，例如 7 个 MACE 算子在这里归为一项。要查看具体算子和构建状态，请查[算子清单](docs/zh/op_list.md)。
 
-本路线图描述仓库的能力版图和候选建设方向。表格中的数量按路线图条目统计：**已有实现**表示仓库中已有可运行实现或 PyTorch 参考实现；**其中 Ascend C** 表示已有对应的 CANN/Ascend C 实现；**规划中**表示仓库尚未完成的候选方向。参考实现不等同于 Ascend C 算子，后续仍可能需要进行平台适配、性能优化和模型级验证。
-
-> 数量口径：本页按“能力条目”统计（同一模型的不同算子合并计一条），与按目录统计的算子数不同。
-> 已入库算子的准确数量、常规构建范围与逐项状态以 [docs/zh/op_list.md](docs/zh/op_list.md) 为准。
+“已有实现”包括 Ascend C 组件和 Python 参考实现，不要求完整模型已通过验证。“其中 Ascend C”只统计已有 Ascend C 代码的条目。
 
 ## 项目目标
 
-- 支撑工业制造从研发到生产的计算链路：设计、仿真、试制 → 控制、质量、运行优化；
-- 以材料、化学与过程工业为起点，逐步覆盖流程工业与离散制造中可复用的算子能力；
-- 提供可复用、可测试、可说明的 Ascend C 算子与 CPU 参考实现；
-- 降低在昇腾平台开展工业模型适配、验证与性能优化的成本；
-- 通过数据说明、脚本、示例和报告提升结果的可复现性与可比较性。
+- 从材料、化学和过程工业中的计算任务出发，提取可在其他行业复用的算子。
+- 为算子提供独立的正确性基准、示例和测试脚本，方便开发者在目标设备上复现结果。
 
 ## 项目原则
 
@@ -57,7 +51,7 @@
 | 类别 | 规划条目数 | 已有实现 | 其中 Ascend C | 规划中 | 当前说明 |
 |---|---:|---:|---:|---:|---|
 | 材料性质预测与结构生成 | 6 | 1 | 0 | 5 | 已有 PyPTO / PyTorch 参考实现，模型和数据集适配仍需扩展 |
-| 机器学习分子动力学 | 7 | 1 | 1 | 6 | 已有 `md/` 基础计算组件及 DeepMD SeA 描述子算子，ML 势模型方向持续补充 |
+| 机器学习分子动力学 | 7 | 1 | 1 | 6 | MACE 已有算子级实现；完整模型推理和在线描述符仍需完善 |
 | AI for PDE | 6 | 3 | 3 | 3 | PINN、FNO、DeepONet 已有 Ascend C 实现，其他方向待扩展 |
 | 图学习与预测 | 1 | 1 | 1 | 0 | 已有图注意力、稀疏传播、图池化与谱图计算算子 |
 | 点云和三维几何 | 1 | 1 | 1 | 0 | 已有 PointNet++、Point Transformer、PPF 的点云几何算子 |
@@ -82,13 +76,13 @@
 |---|---|---|
 | DeepMD 风格推理 | 基于 embedding net 和 fitting net 输出能量与原子力 | 规划中 |
 | SchNet/PaiNN 推理 | 连续滤波器卷积或等变消息传递推理 | 规划中 |
-| MACE/NequIP 推理 | 多体等变图神经网络和球形谐波相关计算 | 规划中 |
+| MACE/NequIP 推理 | MACE 已有周期近邻、等变张量积、消息聚合与对称收缩组件；不代表完整 MACE 或 NequIP 模型已适配 | Ascend C 已实现（MACE 组件） |
 | ANI 风格推理 | 原子环境向量与原子中心神经网络推理 | 规划中 |
-| 描述符在线计算 | 在 MD 轨迹中计算 DeepMD SeA、SOAP、ACSF 等描述符（已入库 `deepmd_radial_env_descriptor_fused`） | Ascend C 已实现 |
+| 描述符在线计算 | 目标为在 MD 轨迹中计算 DeepMD SeA、SOAP、ACSF 等；[当前实现](md/deepmd_radial_env_descriptor_fused/README.md)仅执行逐元素指数混合 | 规划中 |
 | D3/D4 色散校正 | 基于坐标计算色散项和阻尼函数 | 规划中 |
 | 势能面在线拟合 | sGP 或贝叶斯线性回归的增量拟合 | 规划中 |
 
-> 仓库在 `md/` 下共维护 7 个算子目录：6 个经典力场、静电、约束与积分等基础计算组件，以及 1 个 DeepMD-kit SeA 描述子融合算子。经典基础组件不计入上表 7 个 ML 势模型条目的“已有实现”数量。
+> [分子模拟族](md/README.md)中的 7 个 MACE 算子按一个能力条目统计。128 通道的张量积与对称收缩路径和 96 通道的消息聚合、稀疏收缩路径不能直接互换。经典模拟基础组件不计入 ML 势条目。
 
 ### 图学习与预测
 
@@ -97,7 +91,7 @@
 | 图注意力与消息聚合 | GAT、GATv2、Graph Transformer、AGNN、GENConv、SuperGAT、FiLM、LightGCN、Signed GCN、Point Transformer 等 CSR 图注意力和消息聚合 | Ascend C 已实现 |
 | 稀疏图传播、谱图与池化 | ARMA、APPNP、超图注意力、ChebNet、GCNII、TAGCN、AttentionalAggregation、EdgePooling、SortAggregation 等 | Ascend C 已实现 |
 
-> 仓库在 `graph/` 下提供 20 个图学习相关 Ascend C 算子目录，服务 Cora、MovieLens、Bitcoin、PROTEINS 等图数据场景；上表将多种图模型组件归并为一个能力条目。
+> [图学习族](graph/README.md)服务 Cora、MovieLens、Bitcoin、PROTEINS 等图数据场景。上表按两类任务介绍，分类汇总将它们合计为一个图学习能力条目。
 > 在工业研发中，这类能力可用于分子图、晶体图、装配关系图与工艺拓扑图的表征。
 
 ### 点云和三维几何
@@ -128,7 +122,7 @@
 | 可微分 PDE 层 | 将有限差分、有限体积等离散格式封装为可微分层 | 规划中 |
 | CFD 降阶模型 | POD-RNN、Autoencoder-LSTM 等流场快速推理 | 规划中 |
 
-> PDE 能力是研发域向离散制造延伸的主通道：结构、流体、传热与工艺仿真的代理模型都可以复用这一族。
+> PINN、FNO 和 DeepONet 均已入库，但目前均暂缓常规构建。参见 [PDE 族说明](pde/README.md)。
 
 ### 小数据预测优化
 
@@ -149,7 +143,7 @@
 | 类别 | 规划条目数 | 已有实现 | 其中 Ascend C | 规划中 | 当前说明 |
 |---|---:|---:|---:|---:|---|
 | 工业过程控制 | 1 | 1 | 1 | 0 | 已有 PID 模型辨识、诊断、整定、闭环仿真和性能评估的完整 Ascend C 能力链路 |
-| 时序数据建模 | 6 | 1 | 1 | 5 | 已有 Mamba/SSM、Autoformer、Reformer、TimesNet、TimeKAN、Anomaly Transformer、连续时间 RNN 等 21 个时序算子目录 |
+| 时序数据建模 | 6 | 1 | 1 | 5 | 已有 Mamba/SSM 选择性扫描；其他模型组件、统计预测与概率损失见[时序族](time_series/README.md) |
 | 表格数据建模 | 6 | 0 | 0 | 6 | 面向生产质量、工艺参数与化验数据的表格模型，尚未形成仓内实现 |
 | 质量与检测 | 4 | 0 | 0 | 4 | 规划方向，尚无仓内实现 |
 | 设备健康与运维 | 4 | 1 | 0 | 3 | 已有面向材料/工艺性能偏差的根因分析 PyTorch 参考实现（`experimental/matrca/`），其余条目规划中 |
@@ -175,7 +169,7 @@
 | 时序预训练 | 对比学习或掩码重建时序表征 | 规划中 |
 | 时序异常检测 | 基于 Autoencoder、VAE 或 Transformer 的异常检测（已入库 Anomaly Transformer KL 差异算子，完整模型适配持续完善） | 规划中 |
 
-> 仓库在 `time_series/` 下共提供 21 个 Ascend C 算子目录，覆盖 Mamba/Mamba-2/SSM、Autoformer、Reformer、Koopa/DMD、TiRex/xLSTM/mLSTM、TimesNet、TimeKAN、RevIN/Patch、Anomaly Transformer、RFFT 谱滤波以及 CfC、coRNN、SRU、UnICORNN、LTC 等模型或模型族；逐项常规构建状态以 [docs/zh/op_list.md](docs/zh/op_list.md) 为准。上表按模型或能力类别归并为 1 个已实现条目，不按独立算子重复计数。
+> 以上六项是既有模型规划，不是全部算子的目录清单。[时序族](time_series/README.md)还包括卡尔曼滤波、CUSUM、MPC、Holt-Winters、Theta、MinT、Kairos、Moirai 2.0、Gated DeltaNet、混合高斯 CRPS 和分位数相关计算。单个组件入库不等同于完成模型适配。
 >
 > 生产时序既服务工艺预测，也服务设备振动、电流等高频信号的在线特征计算；后者与“设备健康与运维”共用同一批扫描/聚合算子。
 

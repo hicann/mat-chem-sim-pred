@@ -1,11 +1,12 @@
 # 算子清单
 
-仓库当前登记 **80 个 Ascend C 算子目录**，其中 **49 个纳入常规构建**，**31 个暂缓构建**。
+仓库当前登记 **89 个 Ascend C 算子目录**，其中 **58 个纳入常规构建**，**31 个暂缓构建**。
 构建范围以 [cmake/variables.cmake](../../cmake/variables.cmake) 的 `MATCHEM_OP_CATEGORIES` 和
 `MATCHEM_SKIP_OPERATORS` 为准，可用 `bash build.sh --list` 核对。
 
-表中的状态描述常规构建范围。打包、安装和实机验证结果见各算子文档及
-[OPP 打包与安装验证](appendix/operator_standard.md#6-opp-打包与安装验证)。
+六个算子族下，每个含 `CMakeLists.txt` 的直接子目录计为一个算子。同一目录的前向、反向和内部阶段不重复计数。共享目录和文末的 Python 项目单列。
+
+“纳入”表示构建脚本会选择该算子。要确认某个芯片上的实际运行结果，请查阅算子测试报告和 [OPP 打包与安装验证](appendix/operator_standard.md#6-opp-打包与安装验证)。
 
 ## 按族统计
 
@@ -16,13 +17,14 @@
 | 图学习（`graph`） | 20 | 18 | 2 |
 | 几何计算（`geometry`） | 6 | 5 | 1 |
 | PID 整定（`pid`） | 12 | 12 | 0 |
-| 时序预测（`time_series`） | 25 | 7 | 18 |
+| 时序预测（`time_series`） | 34 | 16 | 18 |
+| **合计** | **89** | **58** | **31** |
 
 ## 分子动力学（md）
 
 | 算子 | 功能 | 常规构建 |
 | --- | --- | --- |
-| [`deepmd_radial_env_descriptor_fused`](../../md/deepmd_radial_env_descriptor_fused/README.md) | DeepMD-kit SeA 光滑余弦截断 + 径向-角向环境描述子 | 暂缓 |
+| [`deepmd_radial_env_descriptor_fused`](../../md/deepmd_radial_env_descriptor_fused/README.md) | 逐元素指数混合，不是完整的 DeepMD SeA 环境描述子 | 暂缓 |
 | [`dissipative_particle_dynamics`](../../md/dissipative_particle_dynamics/README.md) | DPD 耗散粒子动力学 | 暂缓 |
 | [`gaff2`](../../md/gaff2/README.md) | GAFF2 力场 | 暂缓 |
 | [`lennard_jones`](../../md/lennard_jones/README.md) | Lennard-Jones 力场 | 暂缓 |
@@ -41,9 +43,9 @@
 
 | 算子 | 功能 | 常规构建 |
 | --- | --- | --- |
-| [`deeponet`](../../pde/deeponet/) | DeepONet 深度算子网络推理 | 暂缓 |
-| [`fno`](../../pde/fno/) | FNO 傅里叶神经网络算子推理 | 暂缓 |
-| [`pinn`](../../pde/pinn/) | PINN 物理信息神经网络推理 | 暂缓 |
+| [`deeponet`](../../pde/deeponet/README.md) | DeepONet 深度算子网络推理 | 暂缓 |
+| [`fno`](../../pde/fno/README.md) | FNO 傅里叶神经网络算子推理 | 暂缓 |
+| [`pinn`](../../pde/pinn/README.md) | PINN 物理信息神经网络推理 | 暂缓 |
 
 ## 图学习（graph）
 
@@ -110,19 +112,28 @@
 | [`cfc_scan_fused`](../../time_series/cfc_scan_fused/README.md) | CfC 递归扫描融合 | 暂缓 |
 | [`cornn_scan_fused`](../../time_series/cornn_scan_fused/README.md) | coRNN 递归扫描融合 | 暂缓 |
 | [`cusum_alarm_batch_fused`](../../time_series/cusum_alarm_batch_fused/README.md) | 批量双侧 CUSUM 漂移检测与报警状态机融合 | 纳入 |
+| [`ets_holt_winters_damped_scan_fused`](../../time_series/ets_holt_winters_damped_scan_fused/README.md) | 阻尼加法 Holt-Winters 季节滤波、多步预测与创新误差平方和 | 纳入 |
 | [`fused_kan_spline_basis_linear`](../../time_series/fused_kan_spline_basis_linear/README.md) | TimeKAN 三阶 Cox-de Boor B 样条基 + SiLU 残差收缩融合 | 暂缓 |
 | [`fused_revin_patch_unfold_linear`](../../time_series/fused_revin_patch_unfold_linear/README.md) | RevIN 归一化 + patch unfold + 线性投影融合 | 暂缓 |
 | [`fused_rfft_spectral_filter`](../../time_series/fused_rfft_spectral_filter/README.md) | 实序列 FFT + 频域谱滤波 + IFFT 融合 | 纳入 |
+| [`gated_deltanet_chunk_scan_fused`](../../time_series/gated_deltanet_chunk_scan_fused/README.md) | Gated DeltaNet 分块扫描，融合门控遗忘与基于预测误差的状态更新 | 纳入 |
+| [`gaussian_mixture_crps_grad_fused`](../../time_series/gaussian_mixture_crps_grad_fused/README.md) | 高斯混合分布的连续排名概率评分（CRPS）及权重、均值、标准差梯度 | 纳入 |
+| [`hierarchical_forecast_mint_reconcile_fused`](../../time_series/hierarchical_forecast_mint_reconcile_fused/README.md) | 分层预测的 WLS/MinT 一致性校正与非负投影 | 纳入 |
+| [`kairos_dynamic_patch_split_fused`](../../time_series/kairos_dynamic_patch_split_fused/README.md) | Kairos 动态拆分序列片段，同步整理掩码、片段长度与专家路由信息 | 纳入 |
+| [`kairos_patch_metadata_expand_fused`](../../time_series/kairos_patch_metadata_expand_fused/README.md) | Kairos 多粒度片段的父块索引、时间区间及路由层级展开 | 纳入 |
 | [`ltc_scan_fused`](../../time_series/ltc_scan_fused/README.md) | LTC 递归扫描融合 | 暂缓 |
 | [`mamba2_ssd_chunk_scan`](../../time_series/mamba2_ssd_chunk_scan/README.md) | Mamba-2 SSD 分块扫描的四阶段 Cube-Vector 融合 | 暂缓 |
 | [`mamba2_ssd_chunk_scan_grad`](../../time_series/mamba2_ssd_chunk_scan_grad/README.md) | Mamba-2 SSD 分块扫描的反向梯度融合 | 暂缓 |
 | [`mlstm_chunkwise_matrix_memory`](../../time_series/mlstm_chunkwise_matrix_memory/README.md) | mLSTM 分块矩阵记忆（chunkwise matrix memory）融合 | 暂缓 |
+| [`moirai2_partial_rotary_qk_fused`](../../time_series/moirai2_partial_rotary_qk_fused/README.md) | Moirai 2.0 注意力 Q/K 联合部分旋转位置编码（RoPE） | 纳入 |
 | [`mpc_box_projected_rollout_fused`](../../time_series/mpc_box_projected_rollout_fused/README.md) | 盒约束投影梯度 MPC 滚动优化融合 | 纳入 |
+| [`quantile_huber_monotonic_rearrange_grad_fused`](../../time_series/quantile_huber_monotonic_rearrange_grad_fused/README.md) | 分位数单调重排、Quantile-Huber 损失与逆置换梯度回传 | 纳入 |
 | [`reformer_lsh_bucket_sort`](../../time_series/reformer_lsh_bucket_sort/README.md) | LSH 分桶排序 + sticker/inverse 构造融合 | 纳入 |
 | [`reformer_lsh_qkv_gather`](../../time_series/reformer_lsh_qkv_gather/README.md) | 复用 LSH index 整理 query/key 与 value | 暂缓 |
 | [`s6scan_fused`](../../time_series/s6scan_fused/README.md) | S6 扫描 + softplus + 累积融合 | 暂缓 |
 | [`selective_scan_1d`](../../time_series/selective_scan_1d/README.md) | 时间维选择性扫描融合 | 纳入 |
 | [`sru_scan_fused`](../../time_series/sru_scan_fused/README.md) | SRU 递归扫描融合 | 暂缓 |
+| [`theta_ses_drift_scan_fused`](../../time_series/theta_ses_drift_scan_fused/README.md) | 阻尼 Theta / 带漂移的简单指数平滑（SES）递推、样本内均方误差与多步预测 | 纳入 |
 | [`timesnet2d_period_fold_aggregate`](../../time_series/timesnet2d_period_fold_aggregate/README.md) | TimesNet 二维多周期折叠 + stencil 滤波 + softmax 幅度聚合 | 暂缓 |
 | [`tirex_slstm_cell`](../../time_series/tirex_slstm_cell/README.md) | sLSTM 门控 + 稳定化 + 状态更新融合 | 暂缓 |
 | [`toto2_quantile_sort9_fused`](../../time_series/toto2_quantile_sort9_fused/README.md) | 九分位无分支排序网络融合 | 纳入 |

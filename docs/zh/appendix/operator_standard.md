@@ -1,6 +1,6 @@
 # 算子标准化与治理
 
-存量算子不标准是事实，治理方式不是一次性大改，而是“先定契约，再用棘轮收敛”。
+新算子按以下标准交付，存量算子按族分批补齐缺失项。
 
 ## 1. 正规算子的六条硬标准
 
@@ -9,10 +9,10 @@
 | # | 标准 | 检查方式 |
 |---|---|---|
 | S1 | 有 `msopgen/*.json`（ascendc）或 `op.yaml` + `pyproject.toml`（pypto） | `tests/ut/test_repo_layout.py` R7 / PyPTO 契约 |
-| S2 | 有 `op_host/`、`op_kernel/`，能独立构建 | `build.sh <op>` / 顶层 CMake |
+| S2 | Ascend C 有 `op_host/`、`op_kernel/`，PyPTO 有可执行的构建命令 | 在仓根 `bash build.sh <族>/<算子>` |
 | S3 | 有 `tests/`，且测试有真实断言 | UT stage / 人工评审 |
 | S4 | 有独立正确性基准：reference、共享实现、golden 或测试内解析预期值，不限定目录 | 测试实际断言 + 人工评审 |
-| S5 | 能打成 custom opp `.run` | `build.sh --package` |
+| S5 | Ascend C 能打成 custom opp `.run`，PyPTO 产生 wheel 或 sdist | `build.sh --package` 并核对产物清单 |
 | S6 | 声明支持的 SOC | `MATCHEM_SOCS` + 包内 kernel |
 
 目录规则的存量例外由 `tests/ut/test_repo_layout.py` 的 `BASELINE` 记录；例外只能缩小，不能新增。
@@ -24,11 +24,11 @@ R5 不再以固定 `reference/` 目录作为门禁。Python 参考测试默认 a
 | 指标 | 数值 |
 |---|---|
 | 算子目录与常规构建范围 | 见[算子清单](../op_list.md) |
-| 包含 `msopgen/*.json` 的算子目录 | 20（`md/` 1 个，`time_series/` 19 个） |
-| 已纳入常规构建且包含 `msopgen/*.json` 的算子 | 2（`fused_rfft_spectral_filter`、`reformer_lsh_bucket_sort`） |
-| 已验证打包、安装和实机调用的算子 | 1（`fused_rfft_spectral_filter`，Ascend910B1 目标） |
+| 包含 `msopgen/*.json` 的算子目录 | 39（`md/` 8 个，`time_series/` 31 个，多份原型按目录计一次） |
+| 已纳入常规构建且包含 `msopgen/*.json` 的算子 | 21（`md/` 7 个，`time_series/` 14 个） |
+| 本页记录的打包、安装和实机调用实例 | `fused_rfft_spectral_filter`，Ascend910B1 目标，见第 6 节 |
 
-所以现在的“正规”只能做到：
+原型存在不等于能交付。例如 [CUSUM](../../../time_series/cusum_alarm_batch_fused/README.md) 的原型未链接到当前实验性直调实现。评审时应分别核对构建、注册、产包和安装后调用：
 
 - 新算子按 S1–S6 评估交付条件。R7 检查纳入构建的算子是否具备 `msopgen` 原型；
 - 存量算子：按族分批补，例外表逐批缩短；
@@ -41,11 +41,11 @@ R5 不再以固定 `reference/` 目录作为门禁。Python 参考测试默认 a
 | 批次 | 范围 | 现状 | 主要工作 | 完成判据 |
 |---|---|---|---|---|
 | B0 | 基础设施 | 打包脚本、SOC 清单、R7 | 真机跑通一个 `.run` | `fused_rfft_spectral_filter` 可安装、可调用 |
-| B1 | `time_series/` | 已有 19 个原型 | 补齐原型、补有断言的 UT、逐算子打包 | 原型覆盖本族，至少 3 个有断言 UT |
+| B1 | `time_series/` | 31 个目录有原型 | 补齐原型、补有断言的 UT、逐算子打包 | 原型覆盖本族，至少 3 个有断言 UT |
 | B2a | `graph/` | 有 model_e2e 示例 | 补原型、把 E2E 收编成 UT/ST | 原型覆盖本族，UT 覆盖图学习算子 |
 | B2b | `geometry/` 6 个 | 0 个 JSON，6 个有 model_e2e | 补 JSON、把 e2e 收编成 UT/ST | 6/6 有 JSON，UT 覆盖几何类 |
 | B3 | `pid/` 12 个 | 0 个 JSON，12 个有 Python tests | 补 JSON、把 Python 测试转成 C++ UT 或保留为 reference | 12/12 有 JSON |
-| B4 | `md/` + `pde/` | 已有 1 个原型，部分缺正确性基准 | 补原型和测试基准 | 两个算子族满足 S1–S5 |
+| B4 | `md/` + `pde/` | `md/` 8 个目录有原型，`pde/` 暂无 | 核查 MACE 前反向接口，补原型和测试基准 | 两个算子族满足 S1–S5 |
 
 每批的退出条件一致：
 
@@ -66,19 +66,20 @@ OPP 打包走第 6 节的独立手动流程。
 B2/B3 完成后，计划由 Compile 阶段产包并上传 OBS，UT 下载包后安装并运行 ctest，
 再对 master 或标签运行最小真机用例。
 
-原则：先在“被改动的路径”上强制，再逐步扩到全仓；不搞一次性全量整改。
+新增门禁先检查变更路径，再逐步扩展到全仓。
 
 ## 5. 新算子的提交前检查
 
 ```bash
 # 1. 目录与原型
-ls <op>/msopgen/*.json <op>/op_host <op>/op_kernel
+op=time_series/fused_rfft_spectral_filter
+ls "$op"/msopgen/*.json "$op"/op_host "$op"/op_kernel
 
 # 2. 构建与 UT
-bash build.sh <op> --test --ut=required
+MATCHEM_REQUIRE_CANN=1 bash build.sh "$op" --test --ut=required
 
 # 3. 打包（有 CANN 的 ARM 环境）
-bash build.sh --package --soc=Ascend910B1 <op>
+bash build.sh --package --package-require-all --framework=aclnn --soc=Ascend910B1 "$op"
 
 # 4. 契约棘轮
 python3 -m pytest tests/ut -q

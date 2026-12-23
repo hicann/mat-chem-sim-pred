@@ -1,6 +1,6 @@
 # 目录结构
 
-本页说明每个目录"放什么、不放什么"。新增文件前先对照本页；与 [CONTRIBUTING.md](../../../CONTRIBUTING.md) 冲突时以 CONTRIBUTING 为准。
+新增文件时按以下目录职责选择路径。如有冲突，以[贡献指南](../../../CONTRIBUTING.md)为准。
 
 ## 顶层
 
@@ -10,17 +10,19 @@ mat-chem-sim-pred/
 ├── cmake/
 │   ├── variables.cmake             # 唯一配置源：算子族、暂缓清单、Python 项目、SOC 与共享目录
 │   ├── ops.cmake                   # 算子发现（CMake 侧，与 build.sh 同口径）
-│   └── op_prelude.cmake            # 算子工程前置：CANN 探测 + 顶层/独立两种模式
+│   ├── op_prelude.cmake            # 仓根统一探测 CANN、配置工具链
+│   ├── operator.cmake              # 算子公共构建宏和目标组合
+│   └── MaceTorchExtension.cmake    # MACE 的 PyTorch 扩展构建辅助函数
 ├── common/                         # 跨算子公共层（C++ 头文件与 Python 公共工具）
 │   ├── inc/{op_host,op_kernel,op_api}/
 │   ├── src/                        # 确有跨族 C++ 实现时新增，当前为空
-│   └── tests/                      # 公共层 UT
-├── md/                             # 分子动力学算子族（7）
+│   └── tests/                      # 公共层 UT 占位
+├── md/                             # 分子动力学、DeepMD 描述子与 MACE（14）
 ├── pde/                            # AI for PDE 算子族（3 + pde_common）
 ├── graph/                          # 图学习算子族（20）
 ├── geometry/                       # 点云与分子几何算子族（6）
 ├── pid/                            # PID 整定算子族（12 + common / docs / e2e）
-├── time_series/                    # 时序预测算子族（21 + common / docs）
+├── time_series/                    # 时序预测、信号监测与控制（34 + common / docs）
 ├── docs/
 │   ├── standards/                  # 跨算子单元标准
 │   └── zh/                         # 文档中心（跨算子文档）
@@ -56,16 +58,16 @@ mat-chem-sim-pred/
 
 ## 算子族
 
-一级目录即能力边界，不再按"科学计算 / 预测优化"分桶：
+一级目录即能力边界。上图括号内数字为目录总数，常规构建数及暂缓名单见[算子清单](../op_list.md)。
 
 | 族 | 阶段 | 服务对象 | 典型上游 |
 |---|---|---|---|
-| `md/` | 研发 | 分子动力学基础计算与 ML-MD 描述子 | LAMMPS / GROMACS / DeepMD-kit |
+| `md/` | 研发 | 分子动力学、径向描述子、周期邻居表与等变张量计算 | LAMMPS / GROMACS / DeepMD-kit / MACE |
 | `pde/` | 研发 | 连续介质与 PDE 仿真 | PINN / FNO / DeepONet、结构/流体/传热代理 |
 | `graph/` | 研发 | CSR 图传播、图注意力、图池化 | PyG；可复用于分子图、社交图、CAD 装配图 |
 | `geometry/` | 研发 | 点云、点对特征、分子多体几何 | PointNet++、DimeNet、GemNet；可复用于 CAD / 扫描 |
 | `pid/` | 生产 | 过程模型辨识与整定 | FOPDT / IPDT / SOPDT、ZN / IMC / CC |
-| `time_series/` | 生产 | 生产时序与设备信号 | Mamba、Autoformer、Reformer、TimesNet、TimeKAN、CfC |
+| `time_series/` | 生产 | 时序预测、概率损失、设备信号监测与控制 | Mamba、Reformer、Kairos、Moirai2、Toto2、Kalman、CUSUM、MPC |
 
 族的增删改在 `cmake/variables.cmake` 的 `MATCHEM_OP_CATEGORIES` 登记，构建脚本与 CMake 自动跟随。
 
@@ -75,7 +77,7 @@ mat-chem-sim-pred/
 
 ```text
 <op>/
-├── CMakeLists.txt        # 父级片段；单独 cmake -S <op> 时由 op_prelude 自举
+├── CMakeLists.txt        # Ascend C 构建目标；统一从仓根选择本算子
 ├── README.md             # 必需：功能、输入输出、构建与测试命令、精度与性能摘要
 ├── msopgen/              # Ascend C 算子原型 JSON（纳入构建的正式算子提供）
 ├── docs/                 # 可选：算法、API、benchmark、测试报告（也可集中在 README）
@@ -102,9 +104,9 @@ mat-chem-sim-pred/
 ## 构建入口
 
 ```bash
-bash build.sh <op>                            # 单算子，独立 configure（推荐日常）
-cmake -S . -B build                           # 顶层聚合，默认编译全部纳入构建算子（需 CANN）
-cmake -S . -B build -DMATCHEM_OP=graph/<op>   # 只聚合一个算子
+bash build.sh pid/pid_fopdt_basis_gemm_fit   # 单算子：build/pid/pid_fopdt_basis_gemm_fit/
+cmake -S . -B build/all && cmake --build build/all -j 4
+cmake -S . -B build/one -DMATCHEM_OP=time_series/selective_scan_1d && cmake --build build/one -j 4
 ```
 
-新增算子或算子族都不需要修改 `build.sh` / 顶层 `CMakeLists.txt`。
+统一入口从仓根运行，不假定每个算子都能 `cmake -S <算子目录>` 自举。默认未探测到 CANN 时只配置，设 `MATCHEM_REQUIRE_CANN=1` 可要求编译环境完整。新增算子或算子族都不需要修改 `build.sh` / 顶层 `CMakeLists.txt`。

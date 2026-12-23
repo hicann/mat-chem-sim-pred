@@ -8,15 +8,49 @@ INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A
 See LICENSE in the root of the software repository for the full text of the License.
 -->
 
-# time_series — 时序预测 CANN 算子
+# time_series — 时序预测、监测与控制算子
 
-本目录承接时序预测模型中框架路径难以高效表达的 fused operator。第一批提交只包含交付件相对完整、性能证据清楚、适合单独评审的 10 个算子。
+时序算子用于研发阶段的模型训练与验证，以及生产阶段的预测、异常监测和滚动控制。图学习、点云与分子几何、PID 整定不在本族范围。
 
-服务阶段：研发阶段的时序模型验证和生产阶段的时序推理。图学习、点云和分子几何、PID 整定分别归对应的算子族。
+版本 `9f38c41` 共 **34 个算子**。统一构建默认包含 16 个，跳过 [MATCHEM_SKIP_OPERATORS](../cmake/variables.cmake) 中列出的 18 个。构建状态不代表各芯片的测试结果。暂缓构建的算子仍保留源码、参考测试和历史报告。
 
-## 第一批算子
+## 常规构建（16）
 
-| 算子目录 | 服务模型/模型族 | 主要价值 | 性能摘要 |
+| 任务 | 算子 |
+|---|---|
+| 序列递推 | [selective_scan_1d](selective_scan_1d/README.md)、[gated_deltanet_chunk_scan_fused](gated_deltanet_chunk_scan_fused/README.md) |
+| 注意力与频域 | [reformer_lsh_bucket_sort](reformer_lsh_bucket_sort/README.md)、[moirai2_partial_rotary_qk_fused](moirai2_partial_rotary_qk_fused/README.md)、[fused_rfft_spectral_filter](fused_rfft_spectral_filter/README.md) |
+| Kairos 分块 | [kairos_dynamic_patch_split_fused](kairos_dynamic_patch_split_fused/README.md)、[kairos_patch_metadata_expand_fused](kairos_patch_metadata_expand_fused/README.md) |
+| 统计预测 | [ets_holt_winters_damped_scan_fused](ets_holt_winters_damped_scan_fused/README.md)、[theta_ses_drift_scan_fused](theta_ses_drift_scan_fused/README.md)、[hierarchical_forecast_mint_reconcile_fused](hierarchical_forecast_mint_reconcile_fused/README.md) |
+| 概率预测 | [gaussian_mixture_crps_grad_fused](gaussian_mixture_crps_grad_fused/README.md)、[quantile_huber_monotonic_rearrange_grad_fused](quantile_huber_monotonic_rearrange_grad_fused/README.md)、[toto2_quantile_sort9_fused](toto2_quantile_sort9_fused/README.md) |
+| 监测与控制 | [batched_kalman_filter_rollout_fused](batched_kalman_filter_rollout_fused/README.md)、[cusum_alarm_batch_fused](cusum_alarm_batch_fused/README.md)、[mpc_box_projected_rollout_fused](mpc_box_projected_rollout_fused/README.md) |
+
+## 暂缓构建（18）
+
+| 任务 | 算子 |
+|---|---|
+| 状态空间模型 | [s6scan_fused](s6scan_fused/README.md)、[mamba2_ssd_chunk_scan](mamba2_ssd_chunk_scan/README.md)、[mamba2_ssd_chunk_scan_grad](mamba2_ssd_chunk_scan_grad/README.md) |
+| 循环网络与矩阵记忆 | [cfc_scan_fused](cfc_scan_fused/README.md)、[cornn_scan_fused](cornn_scan_fused/README.md)、[ltc_scan_fused](ltc_scan_fused/README.md)、[sru_scan_fused](sru_scan_fused/README.md)、[unicornn_scan_fused](unicornn_scan_fused/README.md)、[tirex_slstm_cell](tirex_slstm_cell/README.md)、[mlstm_chunkwise_matrix_memory](mlstm_chunkwise_matrix_memory/README.md) |
+| 自相关与注意力 | [autocorr_fused_aggregate](autocorr_fused_aggregate/README.md)、[autoformer_inference_aggregate_fused](autoformer_inference_aggregate_fused/README.md)、[reformer_lsh_qkv_gather](reformer_lsh_qkv_gather/README.md) |
+| 特征变换与周期聚合 | [fused_kan_spline_basis_linear](fused_kan_spline_basis_linear/README.md)、[fused_revin_patch_unfold_linear](fused_revin_patch_unfold_linear/README.md)、[timesnet2d_period_fold_aggregate](timesnet2d_period_fold_aggregate/README.md) |
+| 异常检测与矩阵求逆 | [anomaly_association_discrepancy_kl_fused](anomaly_association_discrepancy_kl_fused/README.md)、[batch_spd_inv_fp32](batch_spd_inv_fp32/README.md) |
+
+## 构建与测试
+
+以 `selective_scan_1d` 为例，在仓库根目录运行以下命令。构建需要 CANN，请按目标芯片设置 `--soc`。Python 参考测试可单独运行，不验证 NPU 上的执行结果。
+
+```bash
+bash build.sh --soc=Ascend910B1 time_series/selective_scan_1d
+python3 -m pytest -q time_series/selective_scan_1d/tests/test_selective_scan_1d.py
+```
+
+单算子的构建目录为 `build/time_series/<op>`。部分旧版 `tests/validate_benchmark.py` 需要 `*_kernel.so` 和 `*_host.so`，而[统一 CMake 宏](../cmake/operator.cmake) 定义的目标是 `*_kernel_lib` 和 `*_op_def`。复现旧版基准前，请核对库名、接口和路径。
+
+## 历史实测：第一批 10 个算子
+
+以下两表记录原测试环境下的结果，并非当前版本的复测数据。第一批算子在 Ascend 910B3 上与 TorchAir 的对比见[测试报告](docs/torchair_first_batch_report.md)。
+
+| 算子 | 模型或模型族 | 融合或替换的计算 | 加速比 |
 |---|---|---|---|
 | [selective_scan_1d](selective_scan_1d/README.md) | Mamba / SSM | 将 torch_npu 中 Python loop + 多小算子的 selective scan 融合为单算子 | Mamba block E2E `9.02x`；真实 validation loop `10.22x` |
 | [s6scan_fused](s6scan_fused/README.md) | S6 / Mamba-style SSM | 融合 selective SSM recurrence | component `136.56x`；E2E `44.15x` |
@@ -29,9 +63,9 @@ See LICENSE in the root of the software repository for the full text of the Lice
 | [unicornn_scan_fused](unicornn_scan_fused/README.md) | UnICORNN | 融合 diagonal oscillatory recurrence | component `160.68x`；E2E `100.43x` |
 | [ltc_scan_fused](ltc_scan_fused/README.md) | LTC / continuous-time RNN | 融合 `K * L` ODE unfold recurrence | component `82.44x`；E2E `76.90x` |
 
-## Reformer / Autoformer 推理算子
+## 历史实测：Reformer / Autoformer 推理算子
 
-| 算子目录 | 服务模型 | 主要价值 | ETTh1 完整测试集 B32 |
+| 算子 | 模型 | 融合的计算 | ETTh1 完整测试集 B32 |
 |---|---|---|---|
 | [reformer_lsh_bucket_sort](reformer_lsh_bucket_sort/README.md) | Reformer | 一次完成稳定 LSH 分桶排序、sticker 和 inverse 构造 | `1558.82 -> 682.56 ms`，降低 `56.21%` |
 | [autoformer_inference_aggregate_fused](autoformer_inference_aggregate_fused/README.md) | Autoformer | 融合均值归约、TopK、softmax、循环移位和加权聚合 | `720.53 -> 606.95 ms`，降低 `15.76%` |
@@ -39,13 +73,13 @@ See LICENSE in the root of the software repository for the full text of the Lice
 
 ## 性能口径
 
-本批次主要对比的是“不开发自定义算子时，使用 torch_npu/PyTorch 框架在 NPU 上表达同一子图”的路径，不把 CPU baseline 当作主要收益来源。
+多数测试以 PyTorch 和 torch_npu 在 NPU 上执行相同子图的耗时为基线。
 
-例外是 `BatchSpdInvFp32`：Koopa 原始 `torch.linalg.lstsq` 不支持 NPU，只能回退 CPU；TorchAir 也无法把该路径编译为 NPU 完整图。该算子的价值是补齐设备能力，使 DMD 求解能够在 NPU 上运行。DMD `B32,m7,E128` 相对 CPU fallback 提升 `12823.56x`，Koopa `seq336,pred96,B32` 端到端提升 `602.19x`。
+`BatchSpdInvFp32` 的基线包含 CPU 回退。当时 Koopa 使用的 `torch.linalg.lstsq` 不支持 NPU，TorchAir 也无法将这条路径编译成完整的 NPU 图。改用该算子后，DMD 求解全程在 NPU 上运行。表中的 DMD 和 Koopa 端到端加速比分别对应 `B32,m7,E128` 和 `seq336,pred96,B32`。
 
 ## 交付结构
 
-每个算子目录按[贡献指南](../CONTRIBUTING.md)整理，包含以下交付件。
+以下是[贡献指南](../CONTRIBUTING.md)中的常见组织方式。算法、接口与验证说明也可合并到算子 README，具体文件以各目录为准。
 
 ```text
 <op>/
@@ -62,6 +96,4 @@ See LICENSE in the root of the software repository for the full text of the Lice
 └── tests/
 ```
 
-第一批 10 个算子已在 Ascend 910B3 环境完成 msopgen/C++ 构建、ACLNN runtime、正确性和性能验证。TorchAir 与 custom 的统一结论见 [第一批 TorchAir 与自定义算子报告](docs/torchair_first_batch_report.md)。
-
-使用大模型协作开发后续 CANN 算子时，可复用 [CANN 算子大模型协作开发提示词模板](CANN_OPERATOR_LLM_PROMPT_TEMPLATE.md)。模板覆盖需求分析、契约冻结、Host/tiling、Ascend C 实现、编译闭环、NPU 数值验证、性能优化、模型集成和提交审查。
+使用大模型辅助开发时，可参考 [CANN 算子提示词模板](CANN_OPERATOR_LLM_PROMPT_TEMPLATE.md)，从需求和接口定义开始，逐步完成 Host 与 tiling、Ascend C 实现、编译、NPU 精度验证、性能优化、模型集成和提交审查。

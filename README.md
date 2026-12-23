@@ -10,60 +10,40 @@
 
 ---
 
-## 最新动态
-
-- [2026/12] 完成全仓一级算子族布局迁移（`md/`、`pde/`、`graph/`、`geometry/`、`pid/`、`time_series/`、`experimental/`），补齐全量算子清单（[docs/zh/op_list.md](docs/zh/op_list.md)）与文档中心（[docs/zh/README.md](docs/zh/README.md)），并接入 `opp-package` 手动打包与实机安装验证。
-- [2026/12] 新增 `experimental/matrca/`（材料性能根因分析 PyTorch 参考实现），并放宽算子贡献的文件布局、风格建议与分阶段性能材料要求（见 [CONTRIBUTING.md](CONTRIBUTING.md)）。
-- [2026/11] 仓库骨架对齐 CANN 算子仓：统一 `build.sh` 与顶层 CMake 入口，算子族、暂缓构建清单、Python 参考项目与目标 SOC 收敛到 `cmake/variables.cmake` 单一配置源。
-
 ## 概述
 
-mat-chem-sim-pred 是 [CANN](https://www.hiascend.com/software/cann) 面向**工业制造**的领域算子仓：以材料、化学与过程工业为起点，服务工业制造中**研发**（设计、仿真、试制）与**生产**（控制、质量、运行优化）两类负载，把工业模型里"框架不支持或需要多次 kernel launch"的子图，下沉为可独立编译、可参考验证、可 benchmark 的 Ascend C 算子。
+mat-chem-sim-pred 是基于 [CANN](https://www.hiascend.com/software/cann) 的工业制造算子库。算子按计算任务分为六类：分子模拟、连续介质仿真、图学习、几何计算、PID 整定和时序预测。
 
-核心定位：**工业制造模型的 NPU 融合算子底座**。上游是材料与分子模拟、PDE / 结构仿真、图与几何表征、过程控制、生产时序等工业模型；下游是 CANN 上的单 kernel 替换。
+[算子清单](docs/zh/op_list.md) · [安装说明](docs/zh/install/quick_install.md) · [快速开始](#快速开始) · [贡献指南](CONTRIBUTING.md)
 
-仓库名 `mat-chem-sim-pred` 保留历史（材料 / 化学 / 模拟 / 预测）。能力边界已从流程工业扩展到工业制造的研发与生产；目录按能力族组织，不按行业切分——同一族可以服务材料、流程工业或离散制造。
+## 最新动态
 
-边界：
+- [2026/12] [时序预测](time_series/README.md) 新增 9 个算子，覆盖 Holt-Winters 与 Theta 预测、Gated DeltaNet、Kairos 动态分片、Moirai 2.0 位置编码、分层预测校正和概率预测损失梯度。
+- [2026/12] [分子模拟](md/README.md) 新增 7 个 MACE 算子，用于周期性近邻搜索、等变张量积、消息聚合和对称收缩。[性能报告](md/benchmark.md)记录了各算子的输入规模和计时范围。
+- [2026/12] 新增 [MatRCA](experimental/matrca/README.md)，提供材料性能根因分析的 PyTorch 参考实现。
+- [2026/12] 六个算子族迁至仓库根目录，支持通过[手动流水线](docs/zh/appendix/operator_package.md)打包、安装和验证自定义算子。
 
-- 收入：有明确工业任务、有 aclnn / Host API、有独立正确性基准与精度阈值、有可复现验证说明的算子。
-- 不收：行业应用、工艺包、模型训练框架、数据集与一次性实验代码；探索性原型与参考实现留在仓外或 `experimental/`。
-- 只解决"计算子图在 NPU 上跑得快且可验证"，不承担产线编排、MES/APC 集成或业务闭环。
+## 适用范围
 
-算子总数、常规构建范围与逐项说明见 [docs/zh/op_list.md](docs/zh/op_list.md)。
+本仓库提供工业模型中的计算组件，不包含完整的训练框架、工艺包或产线控制系统。例如，MACE 近邻算子负责生成周期边，模型仍需准备晶胞和坐标；PID 算子可以对候选参数评分，实际控制回路由应用管理。
 
-## 研发与生产两类负载
-
-| 阶段 | 典型任务 | 已落地算子族 | 规划方向 |
-|---|---|---|---|
-| 研发（设计 / 仿真 / 试制） | 分子与材料模拟、PDE / 结构 / 流体仿真、几何与结构表征、小数据寻优、配方根因分析 | `md/`、`pde/`、`graph/`、`geometry/`、`experimental/` | ML 势、材料性质与结构生成、CAD / 网格几何、仿真代理 |
-| 生产（控制 / 质量 / 运行） | 过程控制与整定、生产时序预测、质量异常追溯、设备健康、排产与能耗优化 | `pid/`、`time_series/`、`experimental/matrca/` | 质量与检测、设备健康、生产运行优化 |
-
-行业覆盖（需求来源，不是目录划分）：
-
-| 行业 | 研发 | 生产 |
-|---|---|---|
-| 材料与化工 | 已覆盖：`md/`、`graph/`、`geometry/`、`experimental/` | 已覆盖：`pid/`、`time_series/`、`experimental/matrca/` |
-| 流程工业（冶金、建材、造纸等） | 部分覆盖：`pde/` | 已覆盖：`pid/`、`time_series/`；质量与运行规划中 |
-| 离散制造（装备、汽车、电子等） | 规划：`pde/`、`geometry/` 的几何能力可复用 | 规划：质量检测、设备健康、排产调度 |
-
-> 规划项的完整清单与状态见 [roadmap.md](roadmap.md)；已入库算子与常规构建状态见 [docs/zh/op_list.md](docs/zh/op_list.md)。
+集成前，请核对算子 README 中的输入布局、工作区和硬件要求。一个公开接口可能按顺序启动多个内核。各行业应用场景和后续计划见[路线图](roadmap.md)。
 
 ## 能力矩阵
 
+下表按目录统计。常规构建列表示 `bash build.sh --list` 列出的算子数。打包结果和实机测试记录请查阅各算子文档。
+
 | 能力族 | 目录 | 阶段 | 算子目录数 | 常规构建 | 服务场景 |
 |---|---|---|---:|---:|---|
-| 分子与材料模拟（AI4MD） | [`md/`](md/README.md) | 研发 | 7 | 0 | 经典力场、静电求和、约束、积分、耗散粒子动力学、DeepMD 描述子 |
+| 分子与材料模拟（AI4MD） | [`md/`](md/README.md) | 研发 | 14 | 7 | MACE 近邻、张量积、消息聚合与对称收缩；经典力场、约束、积分、DPD 和 DeepMD 逐元素计算暂缓构建 |
 | 连续介质仿真（AI4PDE） | [`pde/`](pde/README.md) | 研发 | 3 | 0 | PINN / FNO / DeepONet 推理；结构、流体、传热仿真代理的基础 |
 | 图学习（graph） | [`graph/`](graph/README.md) | 研发 | 20 | 18 | CSR 图传播、图注意力、图池化；可复用于分子图、社交图、CAD 装配图 |
 | 点云与分子几何（geometry） | [`geometry/`](geometry/README.md) | 研发 | 6 | 5 | 点云邻域/采样、点对特征、DimeNet/GemNet 多体几何；可复用于 CAD / 扫描表征 |
 | PID 整定全流程（PIDModelFit） | [`pid/`](pid/README.md) | 生产 | 12 | 12 | 模型辨识 → 诊断 → 整定 → 仿真选优 → 评估 |
-| 生产时序预测（TimeSeriesForecast） | [`time_series/`](time_series/README.md) | 生产 | 21 | 3 | SSM 扫描、lag 聚合、LSH 分桶、TimesNet/KAN/Anomaly Transformer 融合；可用于工艺与设备信号 |
-| **合计** | | | **69** | **38** | 其余 **31 个算子暂缓构建**，集中在 `cmake/variables.cmake` 的 `MATCHEM_SKIP_OPERATORS` 登记，待逐项修复并验证后恢复纳入构建 |
+| 生产时序预测（TimeSeriesForecast） | [`time_series/`](time_series/README.md) | 生产 | 34 | 16 | 时序扫描、统计预测、概率损失梯度、分层预测校正、卡尔曼滤波、CUSUM 报警与 MPC 滚动优化 |
+| **合计** | | | **89** | **58** | **31 个暂缓构建**，见 [构建配置](cmake/variables.cmake) 中的 `MATCHEM_SKIP_OPERATORS` |
 
-> 阶段说明：研发 = 设计、仿真、试制；生产 = 控制、质量、运行。规划中的生产域方向（质量检测、设备健康、运行优化）尚未形成算子族，见 [roadmap.md](roadmap.md)。
-
-另有三个 Python 参考实现（在 `MATCHEM_PYTHON_OPERATORS` 单独登记，不计入 Ascend C 算子数）：[`experimental/dao`](experimental/dao/)、[`experimental/small_data`](experimental/small_data/README.md)（GP 回归 / 贝叶斯优化）与 [`experimental/matrca`](experimental/matrca/README.md)（材料性能根因分析）。
+三个 Python 参考项目单独统计：[DAO](experimental/dao/) 用于材料性质预测，[SmallData](experimental/small_data/README.md) 提供高斯过程回归和贝叶斯优化，[MatRCA](experimental/matrca/README.md) 用于分析材料性能偏差的原因。
 
 ## 仓库结构
 
@@ -71,12 +51,13 @@ mat-chem-sim-pred 是 [CANN](https://www.hiascend.com/software/cann) 面向**工
 mat-chem-sim-pred/
 ├── cmake/                  # 构建配置与算子族单一配置源（variables.cmake）
 ├── common/                 # 跨算子公共层（inc / src / tests 与 Python 公共模块）
-├── md/                     # 研发域：分子与材料模拟算子族（7）
-├── pde/                    # 研发域：连续介质仿真算子族（3 + pde_common）
-├── graph/                  # 研发域：图学习算子族（20）
-├── geometry/               # 研发域：点云与分子几何算子族（6）
-├── pid/                    # 生产域：PID 整定算子族（12 + common / docs / e2e）
-├── time_series/            # 生产域：生产时序算子族（21 + common / docs）
+├── md/                     # 分子与材料模拟，含 MACE 公共实现和性能报告
+├── pde/                    # 连续介质仿真与 pde_common
+├── graph/                  # 图学习
+├── geometry/               # 点云与分子几何
+├── pid/                    # PID 整定与端到端验证
+├── time_series/            # 生产时序、滤波、预测与控制
+├── docs/standards/         # 算子单元标准
 ├── docs/zh/                # 文档中心：快速入门、算子清单、目录与治理说明
 ├── examples/               # 跨算子示例（当前仅占位）
 ├── experimental/           # 试验区与 Python 参考实现（dao / small_data / matrca）
@@ -93,21 +74,7 @@ mat-chem-sim-pred/
 
 ## 版本配套
 
-本仓源码随 CANN 社区版本发布。具体 tag 与 CANN 版本的对应关系，在 release 流程建立后登记到本表；
-在此之前请以 `.gitcode/workflows/` 使用的编译镜像与 [release-management](https://gitcode.com/cann/release-management) 为准。
-
-## 环境准备
-
-- CANN Toolkit（含 Ascend C 编译链）；使用前 `source /usr/local/Ascend/ascend-toolkit/set_env.sh`。
-- Python 3.9+（参考实现与测试）。
-- CMake >= 3.16、支持 C++17 的编译器；GTest 可选（缺失时跳过 C++ UT）。
-- 基础依赖一键安装（Ubuntu / Debian、RHEL / CentOS / openEuler）：
-
-```bash
-bash install_deps.sh
-```
-
-无 NPU 的机器仍可运行目录契约测试与 Python 参考测试，见 [快速开始](#快速开始) 与 [docs/zh/install/quick_install.md](docs/zh/install/quick_install.md)。
+选择 CANN 版本时，先查目标算子的测试报告，再核对 [CI 编译镜像](.gitcode/workflows/)和[社区版本说明](https://gitcode.com/cann/release-management)。
 
 ## 源码下载
 
@@ -116,28 +83,42 @@ git clone https://gitcode.com/cann/mat-chem-sim-pred.git
 cd mat-chem-sim-pred
 ```
 
+## 环境准备
+
+- 推荐 Linux 和 Bash。仅查看清单或运行目录契约测试时无需 CANN。编译 Ascend C 时，先按安装路径加载 CANN Toolkit，例如 `source /usr/local/Ascend/ascend-toolkit/set_env.sh`。
+- Python 3.9+（参考实现与测试）。
+- CMake >= 3.16、支持 C++17 的编译器；GTest 可选（缺失时跳过 C++ UT）。
+- 基础依赖一键安装（Ubuntu / Debian、RHEL / CentOS / openEuler）：
+
+```bash
+bash install_deps.sh
+```
+
+Python 依赖见 [requirements.txt](requirements.txt)。在 NPU 环境中请保留与 CANN 配套的 PyTorch 和 torch_npu 版本。部分参考项目还需要专用依赖，见[安装说明](docs/zh/install/quick_install.md)。
+
 ## 快速开始
 
 ```bash
 # 1. 查看仓库发现的算子与暂缓清单（无需 CANN）
 bash build.sh --list
 
-# 2. 目录契约与打包契约测试（无需 CANN / NPU）
-python -m pytest tests/ut -q
+# 2. 核对清单是否覆盖所有常规构建算子（需要 pytest，无需 CANN / NPU）
+python -m pytest tests/ut/test_repo_layout.py::test_docs_op_list_covers_every_operator -q
 
-# 3. 编译单个已纳入常规构建的算子（需要 CANN）
+# 3. 运行 CPU 参考测试（需要项目依赖，无需 NPU）
+bash build.sh --python experimental/small_data
+```
+
+加载 CANN 环境后，按需选择以下命令：
+
+```bash
+# 编译单个已纳入常规构建的算子
 bash build.sh pid/pid_fopdt_basis_gemm_fit
 
-# 4. 编译并跑 ctest（需要 CANN；GTest 缺失时自动跳过 UT）
-bash build.sh --ops=pid_fopdt_basis_gemm_fit,selective_scan_1d --test
+# 编译并要求运行已注册的 CTest 用例（需 GTest）
+bash build.sh md/mace_scatter_mul_add --test --ut=required -j2
 
-# 5. Python 参考实现测试（无需 NPU）
-bash build.sh --python experimental/small_data
-
-# 6. 按文件清单增量跑参考测试
-bash build.sh --reference-test pid/,time_series/,graph/,geometry/ -f pr_filelist.txt -j8
-
-# 7. 顶层聚合编译（需要 CANN；默认全部纳入构建算子，也可 -DMATCHEM_OP=<path> 只编一个）
+# 聚合编译常规构建范围内的算子，也可用 -DMATCHEM_OP=<path> 只编一个
 cmake -S . -B build && cmake --build build -j
 ```
 
@@ -149,7 +130,7 @@ cmake -S . -B build && cmake --build build -j
 |---|---|
 | [文档中心](docs/zh/README.md) | 跨算子文档索引与阅读路径 |
 | [快速入门](docs/zh/QUICKSTART.md) | 环境、构建、测试与增量门禁 |
-| [算子清单](docs/zh/op_list.md) | 69 个 Ascend C 算子目录（38 个纳入构建）与 Python 参考项目的逐项说明 |
+| [算子清单](docs/zh/op_list.md) | 逐项查找算子功能、常规构建状态和 Python 参考项目 |
 | [目录结构](docs/zh/appendix/dir_structure.md) | 每个目录的职责与放置规则 |
 | [算子包](docs/zh/appendix/operator_package.md) | custom opp 打包、安装、实机验证与多芯片说明 |
 | [算子标准](docs/zh/appendix/operator_standard.md) | 正规算子的六条标准、分批治理与 OPP 实机验证记录 |
@@ -170,7 +151,7 @@ pre-commit run --all-files
 python -m pytest tests/ut -q
 ```
 
-新增算子不需要修改 `build.sh` 或顶层 `CMakeLists.txt`：把算子目录放进 `cmake/variables.cmake` 登记的族目录即可被发现。
+新增 Ascend C 算子时，在已登记的算子族下新建含 `CMakeLists.txt` 的直接子目录。一般无需修改 `build.sh` 或顶层 CMake；请同步更新[算子清单](docs/zh/op_list.md)、本页能力矩阵与算子族入口，并对照 `bash build.sh --list` 检查。
 目录命名、交付件要求、风格建议与参考实现策略见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 参考资源
@@ -184,7 +165,7 @@ python -m pytest tests/ut -q
 
 ## 维护团队
 
-本仓库由多家单位联合维护，按 CANN 社区惯例设 Maintainer / Committer 两级角色，详见 [MAINTAINERS.md](MAINTAINERS.md)：成员名单、参与方分工、角色职责与合入流程均在该文件维护。
+维护成员、职责分工和 PR 合入流程见 [MAINTAINERS.md](MAINTAINERS.md)。
 
 ## 许可证
 

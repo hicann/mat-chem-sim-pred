@@ -10,7 +10,21 @@ See LICENSE in the root of the software repository for the full text of the Lice
 
 # AI for PDE — 物理信息驱动与神经算子模型
 
-服务阶段：研发阶段的物理仿真和生产阶段的 PDE 代理推理。经典分子动力学在 `md/`。
+本目录面向研发阶段的物理仿真和生产阶段的 PDE 代理推理。分子动力学模拟见 [MD](../md/README.md)。
+
+## 当前范围与验证
+
+**3 个算子均暂缓常规构建**：[PINN](pinn/README.md)、[FNO](fno/README.md) 和 [DeepONet](deeponet/README.md) 已列入 [MATCHEM_SKIP_OPERATORS](../cmake/variables.cmake)。`pde_common/` 仅提供共享头文件。
+
+从仓库根目录执行（Python 需 NumPy 和 pytest）：
+
+```bash
+python -m pytest -q pde/pinn/tests/test_pinn.py pde/fno/tests/test_fno.py pde/deeponet/tests/test_deeponet.py
+```
+
+这些测试和各目录的 `tests/benchmark_*.py` 只运行 NumPy 代码，不验证设备输出或 NPU 性能。下文的模型和加速潜力属于领域综述。
+
+在 Linux/CANN 环境中，可用 `bash pde/build.sh fno` 排查编译问题（也可指定 `pinn` 或 `deeponet`）。[独立构建脚本](build.sh) 在 `pde/build` 下针对 `Ascend910B1` 构建，不读取仓库跳过表。不传参数时尝试全部三个目标，显式传 `all` 无效。
 
 ## 领域简介
 
@@ -129,11 +143,11 @@ $$(\mathcal{K}(\phi) v_t)(x) = \mathcal{F}^{-1}(R_\phi \cdot \mathcal{F}(v_t))(x
 
 ## 综合对比矩阵
 
-| 模型 | 类型 | 计算核心 | 已迁移 | 迁移难度 | 推荐优先级 |
+| 模型 | 类型 | 计算核心 | 实现状态 | 迁移难度 | 推荐优先级 |
 |------|------|----------|--------|----------|------------|
-| **PINN** | PINN 族 | FC + AutoDiff | ✅ | N/A | P0（已完成） |
-| **FNO** | 神经算子 | FFT + 谱乘积 | ✅ | N/A | P0（已完成） |
-| **DeepONet** | 神经算子 | 双网络 + 内积 | ✅ | N/A | P0（已完成） |
+| **PINN** | PINN 族 | FC + 手写一阶反传 | 暂缓构建 | N/A | P0 |
+| **FNO** | 神经算子 | 一维 DFT + 谱乘积 + IDFT | 暂缓构建 | N/A | P0 |
+| **DeepONet** | 神经算子 | 双网络 + 内积 | 暂缓构建 | N/A | P0 |
 | **MeshGraphNet** | 图网络 | 消息传递 | 否 | 未评估 | 规划中 |
 | **cPINN/XPINN** | PINN 变体 | 复用 PINN | 否 | 低 | P1（短期） |
 | **MIONet** | 神经算子 | 复用 DeepONet | 否 | 低 | P1（短期） |
@@ -149,7 +163,7 @@ $$(\mathcal{K}(\phi) v_t)(x) = \mathcal{F}^{-1}(R_\phi \cdot \mathcal{F}(v_t))(x
 | **等变 GNN** | 图网络 | 球谐 + CG 积 | 否 | 高 | P3（长期） |
 | **Diffusion-PDE** | 扩散模型 | U-Net + 多步采样 | 否 | 高 | P3（长期） |
 
-> MeshGraphNet 当前仅有 tiling 数据结构定义（`pde_common/pde_types.h` 中的 `MeshGraphNetTilingData`），对应的 `mesh_graph_net/` 算子目录尚未创建，因此标记为规划中而非已完成。默认 `BUILD_TARGET=all` 只构建已实现的 PINN、FNO 和 DeepONet。
+> MeshGraphNet 仅有 `pde_common/pde_types.h` 中的 `MeshGraphNetTilingData`，没有独立算子目录。
 
 ## 标杆工作与资源
 
@@ -164,15 +178,7 @@ $$(\mathcal{K}(\phi) v_t)(x) = \mathcal{F}^{-1}(R_\phi \cdot \mathcal{F}(v_t))(x
 | Modulus | Hennigh et al., *ICCS* 2021 | https://github.com/NVIDIA/modulus |
 | DeepXDE | Lu et al., *SIAM Rev.* 2021 | https://github.com/lululxvi/deepxde |
 
-## 本仓库中的定位
-
-本方向已实现的算子：
-
-- PINN 推理算子（全连接前向 + 自动微分）✅ 已发布
-- FNO 推理算子（FFT → 频域变换 → IFFT 完整链路）✅ 已发布
-- DeepONet 推理算子（Branch net × Trunk net 内积）✅ 已发布
-
-本方向规划中的算子/模型包括：
+## 后续规划（非发布清单）
 
 - MeshGraphNet 推理算子（非结构网格上的消息传递）
 - PINN 变体推理算子（cPINN / XPINN / B-PINN / PINNsFormer / gPINN）

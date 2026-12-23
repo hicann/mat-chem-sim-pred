@@ -1,6 +1,17 @@
-# 机器学习分子动力学（Machine Learning Molecular Dynamics, ML-MD）
+# 分子动力学（MD）：经典力场、介观模拟与机器学习势
 
-服务阶段：研发阶段的分子动力学模拟与模型验证。PDE 代理和过程控制分别归对应算子族。
+本目录用于研发阶段的分子动力学模拟与模型验证。PDE 代理推理和过程控制分别见 [PDE](../pde/README.md) 和 [PID](../pid/README.md)。
+
+## 构建与测试入口
+
+[仓库配置](../cmake/variables.cmake)只将[算子清单](#本仓库现有基础)中的 7 个 MACE 目录纳入常规构建。从仓库根目录运行 CPU 参考测试或构建单个算子：
+
+```bash
+python -m pytest -q md/mace_scatter_mul_add/tests/test_mace_scatter_mul_add.py  # CPU 参考
+bash build.sh md/mace_scatter_mul_add  # Linux + CANN
+```
+
+真机测试范围和历史数据见 [5 条 MACE Torch 路径](benchmark.md)、[Conv TP](mace_conv_tp_fused/docs/benchmark.md) 和 [Symcon](mace_symcon_fused/docs/benchmark.md)。下文比较的是模型方法，不是仓库的整模型测试结果。
 
 ## 领域简介
 
@@ -202,22 +213,22 @@ Grimme D3 / D4 色散校正作为 ML 势的物理先验修正：
 
 | 算子 | 功能 | 常规构建 |
 |------|------|----------|
-| **MACE Conv TP Fused** | MACE 等变张量积前向 / 反向融合 | 纳入 |
-| **MACE PBC Radius Neighbor List** | PBC 半径近邻列表，内部 mask → emit → expand | 纳入 |
-| **MACE Scatter Mul Add** | 消息乘法与 receiver CSR 聚合前向 | 纳入 |
-| **MACE SMA Backward** | 消息链反传三组梯度，内部 edge → sender | 纳入 |
-| **MACE SC Sparse CG** | 稀疏 CG 前向，内部 gen-A → sparse-mm → tail2 | 纳入 |
-| **MACE SC Backward** | 对称收缩反传，内部 Prepare → A → B | 纳入 |
-| **MACE Symcon Fused** | MACE 乘积基对称收缩前向 / 反向融合 | 纳入 |
-| **Lennard-Jones** | LJ 12-6 力场融合计算 | 暂缓 |
-| **GAFF2** | GAFF2 力场（键/角/二面角/LJ/库仑） | 暂缓 |
-| **PME** | Ewald 求和 + PME 加速长程静电 | 暂缓 |
-| **SHAKE** | 迭代键长约束 | 暂缓 |
-| **Velocity Verlet** | Velocity Verlet 时间积分器 | 暂缓 |
-| **DPD** | 耗散粒子动力学 | 暂缓 |
-| **DeepMD 径向环境描述子** | DeepMD 环境描述子的逐元素融合计算（当前实现范围见算子文档） | 暂缓 |
+| [MACE Conv TP Fused](mace_conv_tp_fused/README.md) | MACE 等变张量积前向 / 反向融合 | 纳入 |
+| [MACE PBC Radius Neighbor List](mace_pbc_radius_neighbor_list/README.md) | PBC 半径近邻列表，内部 mask → emit → expand | 纳入 |
+| [MACE Scatter Mul Add](mace_scatter_mul_add/README.md) | 消息乘法与 receiver CSR 聚合前向 | 纳入 |
+| [MACE SMA Backward](mace_sma_bwd/README.md) | 消息链反传三组梯度，内部 edge → sender | 纳入 |
+| [MACE SC Sparse CG](mace_sc_sparse_cg/README.md) | 稀疏 CG 前向，内部 gen-A → sparse-mm → tail2 | 纳入 |
+| [MACE SC Backward](mace_sc_bwd/README.md) | 对称收缩反传，内部 Prepare → A → B | 纳入 |
+| [MACE Symcon Fused](mace_symcon_fused/README.md) | MACE 乘积基对称收缩前向 / 反向融合 | 纳入 |
+| [Lennard-Jones](lennard_jones/README.md) | LJ 12-6 力场融合计算 | 暂缓 |
+| [GAFF2](gaff2/README.md) | GAFF2 力场（键/角/二面角/LJ/库仑） | 暂缓 |
+| [PME](pme/README.md) | Ewald 求和 + PME 加速长程静电 | 暂缓 |
+| [SHAKE](shake/README.md) | 迭代键长约束 | 暂缓 |
+| [Velocity Verlet](velocity_verlet/README.md) | Velocity Verlet 时间积分器 | 暂缓 |
+| [DPD](dissipative_particle_dynamics/README.md) | 耗散粒子动力学 | 暂缓 |
+| [DeepMD 径向环境描述子](deepmd_radial_env_descriptor_fused/README.md) | DeepMD 环境描述子的逐元素融合计算（当前实现范围见算子文档） | 暂缓 |
 
-> 算子数量与构建状态的单一事实来源是 [docs/zh/op_list.md](../docs/zh/op_list.md)；本页不再重复维护数量，也不再把暂缓构建的算子标为「已发布」。
+> 跨族清单见[算子总表](../docs/zh/op_list.md)。暂缓目录保留源码、示例或历史报告，不代表可独立构建。
 
 本方向是在经典力场基础上的 ML 势扩展，规划中的算子包括：
 
