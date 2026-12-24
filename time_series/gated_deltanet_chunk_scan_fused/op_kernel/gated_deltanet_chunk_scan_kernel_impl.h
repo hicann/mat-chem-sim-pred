@@ -8,6 +8,8 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
+#pragma once
+
 /**
  * Gated DeltaNet Matrix-Memory Recurrence Scan Fused Kernel (ICLR 2025).
  *
@@ -271,14 +273,3 @@ private:
 };
 
 }  // namespace
-
-extern "C" __global__ __aicore__ void gated_deltanet_chunk_scan_kernel(
-    GM_ADDR q, GM_ADDR k, GM_ADDR v,
-    GM_ADDR alpha, GM_ADDR beta, GM_ADDR initState,
-    GM_ADDR out, GM_ADDR finalState,
-    GatedDeltanetChunkScanTiling tiling)
-{
-    GatedDeltanetChunkScanKernel kernel;
-    kernel.Init(q, k, v, alpha, beta, initState, out, finalState, tiling);
-    kernel.Process();
-}

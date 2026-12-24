@@ -20,13 +20,14 @@ Per `(b, h)` head, `S` (`[D, D]`, up to `64 x 64 = 16 KB`) is transposed once in
 ```bash
 # From the repository root
 bash build.sh --soc=Ascend910C time_series/gated_deltanet_chunk_scan_fused
+export GATED_DELTANET_BUILD_DIR="$PWD/build/time_series/gated_deltanet_chunk_scan_fused"
 cd time_series/gated_deltanet_chunk_scan_fused
 
 # Run reference & TorchAir adapter unit tests
 python3 -m pytest tests -q
 
-# Legacy benchmark: point BENCH_LIB_DIR to compatible *_kernel.so and *_host.so libraries.
-python3 tests/validate_benchmark.py --build-dir "${BENCH_LIB_DIR:?set BENCH_LIB_DIR}" --output /tmp/gated_deltanet_bench.json
+# Load the direct Host API and kernel from the unified build's lib/ directory.
+python3 tests/validate_benchmark.py --build-dir "$GATED_DELTANET_BUILD_DIR" --output /tmp/gated_deltanet_bench.json
 ```
 
 Note: C++ GTest `tests/ut/` is omitted in favor of `examples/test_aclnn_gated_deltanet_chunk_scan.cpp` and `pytest` suites under `tests/`.

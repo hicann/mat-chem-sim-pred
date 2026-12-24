@@ -42,7 +42,8 @@ def _get_operator() -> DirectGatedDeltanetChunkScan:
     build_dir = Path(
         os.environ.get("GATED_DELTANET_BUILD_DIR", str(ROOT / "build"))
     )
-    if not (build_dir / "libgated_deltanet_chunk_scan_host.so").is_file():
+    host = build_dir / "libgated_deltanet_chunk_scan_host.so"
+    if not host.is_file() and not (build_dir / "lib" / host.name).is_file():
         pytest.skip("Device build artifacts not found")
     return DirectGatedDeltanetChunkScan(build_dir)
 

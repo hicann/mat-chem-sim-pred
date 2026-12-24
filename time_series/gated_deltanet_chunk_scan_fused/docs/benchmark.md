@@ -3,10 +3,10 @@
 ## 1. Benchmark Command
 
 ```bash
-# From the repository root, with compatible legacy *_kernel.so and *_host.so in BENCH_LIB_DIR
+# From the repository root after the unified build described in README.md
 cd time_series/gated_deltanet_chunk_scan_fused
 python3 tests/validate_benchmark.py \
-    --build-dir "${BENCH_LIB_DIR:?set BENCH_LIB_DIR}" \
+    --build-dir ../../build/time_series/gated_deltanet_chunk_scan_fused \
     --output /tmp/gated_deltanet_chunk_scan_benchmark.json
 ```
 

@@ -61,7 +61,10 @@ class DirectGatedDeltanetChunkScan:
         if not kernel.is_file():
             kernel = build_dir / "lib" / "libgated_deltanet_chunk_scan_kernel.so"
         ctypes.CDLL(str(kernel))
-        host = ctypes.CDLL(str(build_dir / "libgated_deltanet_chunk_scan_host.so"))
+        host_path = build_dir / "libgated_deltanet_chunk_scan_host.so"
+        if not host_path.is_file():
+            host_path = build_dir / "lib" / host_path.name
+        host = ctypes.CDLL(str(host_path))
         self.fn = host.aclnnGatedDeltanetChunkScan
         self.fn.restype = ctypes.c_int32
         self.fn.argtypes = [ctypes.c_void_p] * 8 + [ctypes.c_int64] * 4 + [ctypes.c_void_p]

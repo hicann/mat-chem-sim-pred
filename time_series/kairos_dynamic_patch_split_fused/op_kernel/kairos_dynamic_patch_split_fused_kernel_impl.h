@@ -8,7 +8,9 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
-#include "kernel_operator.h"
+#pragma once
+
+#include "../../common/kernel_group_utils.h"
 #include "../op_host/kairos_dynamic_patch_split_fused_tiling.h"
 
 using namespace AscendC;
@@ -42,10 +44,9 @@ public:
 
     __aicore__ inline void Process()
     {
-        const uint32_t block = GetBlockIdx();
-        const uint32_t blocks = GetBlockNum();
-        for (uint32_t batchIdx = block; batchIdx < batch_; batchIdx += blocks) {
-            ProcessBatch(batchIdx);
+        const auto range = timeseries_kernel::SplitGroups(batch_, GetBlockNum(), GetBlockIdx());
+        for (uint32_t i = 0; i < range.count; ++i) {
+            ProcessBatch(range.start + i);
         }
     }
 
@@ -221,15 +222,3 @@ private:
 };
 
 }  // namespace
-
-extern "C" __global__ __aicore__ void kairos_dynamic_patch_split_fused_kernel(
-    GM_ADDR x, GM_ADDR mask, GM_ADDR size, GM_ADDR weights, GM_ADDR indices, GM_ADDR toDivide,
-    GM_ADDR xOutput, GM_ADDR maskOutput, GM_ADDR sizeOutput, GM_ADDR weightsOutput, GM_ADDR indicesOutput,
-    KairosDynamicPatchSplitFusedTiling tiling)
-{
-    KairosDynamicPatchSplitFusedKernel kernel;
-    kernel.Init(
-        x, mask, size, weights, indices, toDivide,
-        xOutput, maskOutput, sizeOutput, weightsOutput, indicesOutput, tiling);
-    kernel.Process();
-}

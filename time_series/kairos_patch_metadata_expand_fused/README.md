@@ -18,9 +18,12 @@ cd time_series/kairos_patch_metadata_expand_fused
 python -m pytest tests -q
 ```
 
-For CPU tests, skip the build and run only `pytest` from the operator directory. For the NPU benchmark, set `BENCH_LIB_DIR` to the directory containing the legacy `*_kernel.so` and `*_host.so` libraries. The [unified build](../README.md) produces different targets.
+For CPU tests, skip the build and run only `pytest` from the operator directory.
+For the NPU benchmark, stay in that directory and use the direct Host API and kernel
+from the unified build's `lib/` directory.
 
 ```bash
-python tests/validate_benchmark.py --build-dir "${BENCH_LIB_DIR:?set BENCH_LIB_DIR}" --enable-torchair \
+python tests/validate_benchmark.py \
+    --build-dir ../../build/time_series/kairos_patch_metadata_expand_fused --enable-torchair \
     --output /tmp/kairos_patch_metadata_expand_fused_benchmark.json
 ```

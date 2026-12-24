@@ -31,14 +31,17 @@ def _resolve_build_dir(build_dir: Path | None = None) -> Path:
     return Path(env_dir) if env_dir else _DEFAULT_BUILD_DIR
 
 
+def _find_lib(build_dir: Path, filename: str) -> Path:
+    direct = build_dir / filename
+    return direct if direct.is_file() else build_dir / "lib" / filename
+
+
 def _load_aclnn_fn(build_dir: Path):
     key = str(build_dir.resolve())
     if key in _NPU_LAUNCHER_CACHE:
         return _NPU_LAUNCHER_CACHE[key]
-    kernel_so = build_dir / "libgated_deltanet_chunk_scan_kernel.so"
-    if not kernel_so.is_file():
-        kernel_so = build_dir / "lib" / "libgated_deltanet_chunk_scan_kernel.so"
-    host_so = build_dir / "libgated_deltanet_chunk_scan_host.so"
+    kernel_so = _find_lib(build_dir, "libgated_deltanet_chunk_scan_kernel.so")
+    host_so = _find_lib(build_dir, "libgated_deltanet_chunk_scan_host.so")
     if not kernel_so.is_file() or not host_so.is_file():
         return None
     ctypes.CDLL(str(kernel_so))
@@ -53,10 +56,8 @@ def _load_aclnn_fn(build_dir: Path):
 def has_compiled_npu_kernel(build_dir: Path | None = None) -> bool:
     """Return True when the compiled Ascend C host/kernel shared libraries exist."""
     target = _resolve_build_dir(build_dir)
-    host_ok = (target / "libgated_deltanet_chunk_scan_host.so").is_file()
-    kern_ok = (target / "libgated_deltanet_chunk_scan_kernel.so").is_file() or (
-        target / "lib" / "libgated_deltanet_chunk_scan_kernel.so"
-    ).is_file()
+    host_ok = _find_lib(target, "libgated_deltanet_chunk_scan_host.so").is_file()
+    kern_ok = _find_lib(target, "libgated_deltanet_chunk_scan_kernel.so").is_file()
     return host_ok and kern_ok
 
 

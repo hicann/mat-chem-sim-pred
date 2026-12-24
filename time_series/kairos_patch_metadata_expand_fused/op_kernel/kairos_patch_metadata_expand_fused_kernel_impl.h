@@ -8,7 +8,9 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
-#include "kernel_operator.h"
+#pragma once
+
+#include "../../common/kernel_group_utils.h"
 #include "../op_host/kairos_patch_metadata_expand_fused_tiling.h"
 
 using namespace AscendC;
@@ -52,10 +54,9 @@ public:
 
     __aicore__ inline void Process()
     {
-        const uint32_t block = GetBlockIdx();
-        const uint32_t blocks = GetBlockNum();
-        for (uint32_t batchIdx = block; batchIdx < batch_; batchIdx += blocks) {
-            ProcessBatch(batchIdx);
+        const auto range = timeseries_kernel::SplitGroups(batch_, GetBlockNum(), GetBlockIdx());
+        for (uint32_t i = 0; i < range.count; ++i) {
+            ProcessBatch(range.start + i);
         }
     }
 
@@ -153,20 +154,3 @@ private:
 };
 
 }  // namespace
-
-extern "C" __global__ __aicore__ void kairos_patch_metadata_expand_fused_kernel(
-    GM_ADDR parentMapping,
-    GM_ADDR positionMapping,
-    GM_ADDR routingLevels,
-    GM_ADDR toDivide,
-    GM_ADDR outputParent,
-    GM_ADDR outputPosition,
-    GM_ADDR outputRouting,
-    KairosPatchMetadataExpandFusedTiling tiling)
-{
-    KairosPatchMetadataExpandFusedKernel kernel;
-    kernel.Init(
-        parentMapping, positionMapping, routingLevels, toDivide,
-        outputParent, outputPosition, outputRouting, tiling);
-    kernel.Process();
-}

@@ -19,7 +19,8 @@ Note: Official PyTorch boolean-indexed metadata expansion triggers `aten.nonzero
 ## Reproduction Command
 
 ```bash
-# From the operator directory, with legacy libraries as described in README.md
-python tests/validate_benchmark.py --build-dir "${BENCH_LIB_DIR:?set BENCH_LIB_DIR}" --enable-torchair \
+# From the operator directory after the unified build described in README.md
+python tests/validate_benchmark.py \
+    --build-dir ../../build/time_series/kairos_patch_metadata_expand_fused --enable-torchair \
     --output /tmp/kairos_patch_metadata_expand_fused_benchmark.json
 ```

@@ -8,6 +8,8 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
+#pragma once
+
 #include "kernel_operator.h"
 #include "../op_host/moirai2_partial_rotary_qk_fused_tiling.h"
 
@@ -267,18 +269,3 @@ private:
 };
 
 }  // namespace
-
-extern "C" __global__ __aicore__ void moirai2_partial_rotary_qk_fused_kernel(
-    GM_ADDR query,
-    GM_ADDR key,
-    GM_ADDR cosine,
-    GM_ADDR sine,
-    GM_ADDR sequenceId,
-    GM_ADDR queryOutput,
-    GM_ADDR keyOutput,
-    Moirai2PartialRotaryQkFusedTiling tiling)
-{
-    Moirai2PartialRotaryQkFusedKernel kernel;
-    kernel.Init(query, key, cosine, sine, sequenceId, queryOutput, keyOutput, tiling);
-    kernel.Process();
-}
