@@ -37,7 +37,12 @@ int32_t aclnnSelectiveScan1D(
     void* workspace, uint64_t workspace_size, void* stream);
 ```
 
-当前 host API 为轻量 ACL launch 封装，shape 由显式参数传入，workspace 用于保存 device tiling。
+以上为 direct 路径的轻量 ACL launch 封装，shape 由显式参数传入，workspace 用于保存 device tiling。
+两个路径均支持 `1 ≤ N ≤ 4096`，不要求 N 为 8 的倍数。各张量元素总数不能超过 `UINT32_MAX`。
+
+`scripts/package_opp.sh` 通过 `msopgen/` 和 `opp/` 构建独立的双阶段 ACLNN 包。
+安装后按 [OPP 对拍示例](opp/test_aclnn_selective_scan_1d.cpp) 调用，勿混用同名 direct 符号。
+对拍覆盖 N=1、5、16、65、4096，每组使用两个 batch、三个时间步和两个通道，与 FP64 标量递推逐元素比较，绝对误差阈值 `2e-5`。
 
 ## 构建
 

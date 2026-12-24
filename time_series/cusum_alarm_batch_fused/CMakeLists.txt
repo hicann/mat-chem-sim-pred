@@ -27,3 +27,11 @@ target_link_libraries(cusum_alarm_host
     cusum_alarm_kernel)
 
 install(FILES msopgen/cusum_alarm_batch_fused_msopgen.json DESTINATION msopgen)
+
+if(BUILD_TESTS)
+    enable_testing()
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME cusum_alarm_batch_fused_reference
+        COMMAND "${Python3_EXECUTABLE}" -m pytest -q -p no:cacheprovider
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cusum_alarm_reference.py")
+endif()

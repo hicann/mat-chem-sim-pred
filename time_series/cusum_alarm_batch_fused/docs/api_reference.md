@@ -35,7 +35,7 @@ int32_t aclnnCusumAlarm(
 
 ## Workspace
 
-当前实验 shim **无**独立 device workspace / `GetWorkspaceSize` 双阶段 API。Tiling 结构在 Host 栈上构造后随 launch 传入。迁入正式 ACLNN 包时需按目标仓 msopgen 流程补齐。
+原 direct 入口以 POD 传递 tiling，无独立 workspace。`scripts/package_opp.sh` 使用 `opp/` 中的 Ascend910B 包装器；安装后先调用 `aclnnCusumAlarmBatchFusedGetWorkspaceSize` 获取 executor 和所需字节数，再调用 `aclnnCusumAlarmBatchFused`。示例见 [安装后对拍](../opp/test_aclnn_cusum_alarm_batch_fused.cpp)。
 
 ## Shape / dtype / format
 

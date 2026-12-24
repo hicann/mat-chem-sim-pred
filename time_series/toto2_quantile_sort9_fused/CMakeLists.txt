@@ -27,3 +27,11 @@ target_link_libraries(toto2_quantile_sort9_host
     toto2_quantile_sort9_kernel)
 
 install(FILES msopgen/toto2_quantile_sort9_fused_msopgen.json DESTINATION msopgen)
+
+if(BUILD_TESTS)
+    enable_testing()
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME toto2_quantile_sort9_fused_reference
+        COMMAND "${Python3_EXECUTABLE}" -m pytest -q -p no:cacheprovider
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_toto_sort9_reference.py")
+endif()

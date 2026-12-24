@@ -2,7 +2,7 @@
 
 FP32 input [B,T], per-batch mean, drift and threshold; output positive and negative accumulators and alarm flags. Reset after alarm is optional. Each call starts at zero.
 
-This is a review candidate using an experimental direct-launch C ABI, despite the aclnn-prefixed symbol name. It is not the standard two-stage aclTensor/workspace/executor ACLNN interface. The caller is responsible for valid device allocations, dtype, layout, non-overlap and stream lifetime. OpDef/msopgen files are scaffolding and are not linked by this prototype CMake.
+This is a review candidate using an experimental direct-launch C ABI, despite the aclnn-prefixed symbol name. It is not the standard two-stage aclTensor/workspace/executor ACLNN interface. The caller is responsible for valid device allocations, dtype, layout, non-overlap and stream lifetime. The separate `opp/` path uses `scripts/package_opp.sh` and msopgen for Ascend910B. Its two-stage ACLNN smoke test is `opp/test_aclnn_cusum_alarm_batch_fused.cpp`.
 
 See [algorithm](docs/algorithm.md), [API](docs/api_reference.md), and [benchmark](docs/benchmark.md).
 

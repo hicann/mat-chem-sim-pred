@@ -37,7 +37,13 @@ public:
         this->Attr("d_x").AttrType(REQUIRED).Int();
         this->Attr("d_z").AttrType(REQUIRED).Int();
         this->Attr("d_u").AttrType(REQUIRED).Int();
+#ifdef BATCHED_KALMAN_FILTER_ROLLOUT_OPP
+        this->SetInferShape(optiling::InferKalmanShape).SetInferDataType(optiling::InferKalmanType);
+        this->AICore().SetTiling(optiling::TileKalman);
+        this->AICore().AddConfig("ascend910b");
+#else
         this->AICore().AddConfig("ascend950pr_9579");
+#endif
     }
 };
 

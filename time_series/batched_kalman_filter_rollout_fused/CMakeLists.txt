@@ -27,3 +27,11 @@ target_link_libraries(batched_kalman_filter_rollout_host
     batched_kalman_filter_rollout_kernel)
 
 install(FILES msopgen/batched_kalman_filter_rollout_fused_msopgen.json DESTINATION msopgen)
+
+if(BUILD_TESTS)
+    enable_testing()
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME batched_kalman_filter_rollout_fused_reference
+        COMMAND "${Python3_EXECUTABLE}" -m pytest -q -p no:cacheprovider
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_kalman_reference.py")
+endif()

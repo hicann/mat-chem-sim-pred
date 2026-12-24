@@ -1,16 +1,15 @@
-{
-  "op": {
-    "name": "Toto2QuantileSort9Fused",
+[
+  {
+    "op": "Toto2QuantileSort9Fused",
     "language": "cpp",
+    "input_desc": [
+      {"name": "input", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "output", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
     "attr": [
-      {"name": "groups", "type": "int"}
-    ],
-    "input": [
-      {"name": "input", "dtype": ["float"], "format": ["ND"]}
-    ],
-    "output": [
-      {"name": "output", "dtype": ["float"], "format": ["ND"]}
+      {"name": "groups", "param_type": "required", "type": "int"}
     ]
-  },
-  "comment": "Conditional-pilot msopgen stub for fixed K=9 Toto-style quantile sort. Packaging finalized in target repo."
-}
+  }
+]

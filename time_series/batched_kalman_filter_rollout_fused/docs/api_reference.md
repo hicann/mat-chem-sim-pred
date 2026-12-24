@@ -39,12 +39,12 @@ int32_t aclnnBatchedKalmanFilterRollout(
 
 ## Workspace
 
-当前实验 shim **无**独立 device workspace / `GetWorkspaceSize`。迁入正式 ACLNN 包时按目标仓 msopgen 补齐。
+原 direct 入口以 POD 传递 tiling，无独立 workspace。`scripts/package_opp.sh` 使用 `opp/` 中的 Ascend910B 包装器；安装后先调用 `aclnnBatchedKalmanFilterRolloutFusedGetWorkspaceSize` 获取 executor 和所需字节数，再调用 `aclnnBatchedKalmanFilterRolloutFused`。示例见 [安装后对拍](../opp/test_aclnn_batched_kalman_filter_rollout_fused.cpp)。
 
 ## Shape / dtype / format
 
 - dtype：`float32`
-- format：逻辑 ND（见 README 表）
+- format：逻辑 ND。输入为 `z[B,T,Dz]`、`u[B,T,Du]`、`x0[B,Dx]`、`P0[B,Dx,Dx]`、`FMat[Dx,Dx]`、`BMat[Dx,Du]`、`HMat[Dz,Dx]`、`QMat[Dx,Dx]`、`RMat[Dz,Dz]`；输出为 `xOut[B,T,Dx]`、`POut[B,T,Dx,Dx]`。
 - SoC（原型默认）：`ascend950pr_9579`
 
 ## 错误条件摘要

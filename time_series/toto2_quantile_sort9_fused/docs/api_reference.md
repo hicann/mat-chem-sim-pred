@@ -29,7 +29,7 @@ int32_t aclnnToto2QuantileSort9(
 
 ## Workspace
 
-无独立 workspace / `GetWorkspaceSize`。迁仓后按 msopgen 补齐。
+原 direct 入口以 POD 传递 tiling，无独立 workspace。`scripts/package_opp.sh` 使用 `opp/` 中的 Ascend910B 包装器；安装后先调用 `aclnnToto2QuantileSort9FusedGetWorkspaceSize` 获取 executor 和所需字节数，再调用 `aclnnToto2QuantileSort9Fused`。示例见 [安装后对拍](../opp/test_aclnn_toto2_quantile_sort9_fused.cpp)。
 
 ## SoC
 

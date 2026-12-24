@@ -10,7 +10,9 @@
 
 /** Batched two-sided CUSUM: per-batch sequential scan with optional alarm reset. */
 #include "kernel_operator.h"
+#ifndef CUSUM_ALARM_OPP
 #include "../op_host/cusum_alarm_tiling.h"
+#endif
 
 using namespace AscendC;
 
@@ -21,10 +23,11 @@ class CusumAlarmKernel {
 public:
     __aicore__ inline CusumAlarmKernel() = default;
 
+    template <typename Tiling>
     __aicore__ inline void Init(
         GM_ADDR x, GM_ADDR mu, GM_ADDR driftK, GM_ADDR thresholdH,
         GM_ADDR sPos, GM_ADDR sNeg, GM_ADDR alarms,
-        const CusumAlarmTiling& tiling)
+        const Tiling& tiling)
     {
         batchSize_ = tiling.batch_size;
         seqLen_ = tiling.seq_len;
@@ -139,6 +142,7 @@ private:
 };
 }
 
+#ifndef CUSUM_ALARM_OPP
 extern "C" __global__ __aicore__ void cusum_alarm_kernel(
     GM_ADDR x, GM_ADDR mu, GM_ADDR driftK, GM_ADDR thresholdH,
     GM_ADDR sPos, GM_ADDR sNeg, GM_ADDR alarms,
@@ -148,3 +152,4 @@ extern "C" __global__ __aicore__ void cusum_alarm_kernel(
     kernel.Init(x, mu, driftK, thresholdH, sPos, sNeg, alarms, tiling);
     kernel.Process();
 }
+#endif

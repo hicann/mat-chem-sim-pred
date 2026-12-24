@@ -19,7 +19,13 @@ public:
         this->Input("input").ParamType(REQUIRED).DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND});
         this->Output("output").ParamType(REQUIRED).DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND});
         this->Attr("groups").AttrType(REQUIRED).Int();
+#ifdef TOTO2_SORT9_OPP
+        this->SetInferShape(timeseries_host::CopyFirstInputShape).SetInferDataType(timeseries_host::CopyFirstInputDataType);
+        this->AICore().SetTiling(optiling::TileSort9);
+        this->AICore().AddConfig("ascend910b");
+#else
         this->AICore().AddConfig("ascend950pr_9579");
+#endif
     }
 };
 

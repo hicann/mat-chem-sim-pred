@@ -1,29 +1,28 @@
-{
-  "op": {
-    "name": "BatchedKalmanFilterRolloutFused",
+[
+  {
+    "op": "BatchedKalmanFilterRolloutFused",
     "language": "cpp",
+    "input_desc": [
+      {"name": "z", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "u", "param_type": "optional", "format": ["ND"], "type": ["float"]},
+      {"name": "x0", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "P0", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "FMat", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "BMat", "param_type": "optional", "format": ["ND"], "type": ["float"]},
+      {"name": "HMat", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "QMat", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "RMat", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "xOut", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "POut", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
     "attr": [
-      {"name": "batch_size", "type": "int"},
-      {"name": "seq_len", "type": "int"},
-      {"name": "d_x", "type": "int"},
-      {"name": "d_z", "type": "int"},
-      {"name": "d_u", "type": "int"}
-    ],
-    "input": [
-      {"name": "z", "dtype": ["float"], "format": ["ND"]},
-      {"name": "u", "dtype": ["float"], "format": ["ND"]},
-      {"name": "x0", "dtype": ["float"], "format": ["ND"]},
-      {"name": "P0", "dtype": ["float"], "format": ["ND"]},
-      {"name": "FMat", "dtype": ["float"], "format": ["ND"]},
-      {"name": "BMat", "dtype": ["float"], "format": ["ND"]},
-      {"name": "HMat", "dtype": ["float"], "format": ["ND"]},
-      {"name": "QMat", "dtype": ["float"], "format": ["ND"]},
-      {"name": "RMat", "dtype": ["float"], "format": ["ND"]}
-    ],
-    "output": [
-      {"name": "xOut", "dtype": ["float"], "format": ["ND"]},
-      {"name": "POut", "dtype": ["float"], "format": ["ND"]}
+      {"name": "batch_size", "param_type": "required", "type": "int"},
+      {"name": "seq_len", "param_type": "required", "type": "int"},
+      {"name": "d_x", "param_type": "required", "type": "int"},
+      {"name": "d_z", "param_type": "required", "type": "int"},
+      {"name": "d_u", "param_type": "required", "type": "int"}
     ]
-  },
-  "comment": "Conditional-pilot msopgen stub. Hard contract Dx<=4,Dz<=2,Du<=2. Packaging finalized in target repo."
-}
+  }
+]

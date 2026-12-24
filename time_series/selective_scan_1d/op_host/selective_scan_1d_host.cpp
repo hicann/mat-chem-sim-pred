@@ -9,9 +9,9 @@
  */
 
 #include "selective_scan_1d_host.h"
+#include "selective_scan_limits.h"
 
 #include <algorithm>
-#include <limits>
 
 #include "acl/acl.h"
 
@@ -27,18 +27,6 @@ struct SelectiveScanTilingData {
 uint64_t AlignUp(uint64_t value, uint64_t align)
 {
     return ((value + align - 1U) / align) * align;
-}
-
-bool FitsUint32(int64_t value)
-{
-    constexpr int64_t kUint32Max = static_cast<int64_t>(std::numeric_limits<uint32_t>::max());
-    return value >= 0 && value <= kUint32Max;
-}
-
-bool HasValidShape(int64_t batch, int64_t length, int64_t dim, int64_t state)
-{
-    return batch > 0 && length > 0 && dim > 0 && state > 0 && FitsUint32(batch) && FitsUint32(length) &&
-           FitsUint32(dim) && FitsUint32(state);
 }
 
 uint32_t ComputeBlockDim(int64_t batch, int64_t dim)
@@ -61,7 +49,7 @@ extern "C" int32_t aclnnSelectiveScan1D(
         output == nullptr || workspace == nullptr || stream == nullptr) {
         return ACL_ERROR_INVALID_PARAM;
     }
-    if (!HasValidShape(batch, length, dim, state) ||
+    if (!selective_scan::HasValidShape(batch, length, dim, state) ||
         workspace_size < aclnnSelectiveScan1DGetWorkspaceSize(batch, length, dim, state)) {
         return ACL_ERROR_INVALID_PARAM;
     }

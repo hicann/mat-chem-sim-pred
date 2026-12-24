@@ -27,6 +27,10 @@ public:
         this->Attr("length").AttrType(REQUIRED).Int();
         this->Attr("dim").AttrType(REQUIRED).Int();
         this->Attr("state").AttrType(REQUIRED).Int();
+#ifdef SELECTIVE_SCAN_OPP
+        this->SetInferShape(timeseries_host::CopyFirstInputShape).SetInferDataType(timeseries_host::CopyFirstInputDataType);
+        this->AICore().SetTiling(optiling::TileSelectiveScan);
+#endif
         this->AICore().AddConfig("ascend910b");
         this->AICore().AddConfig("ascend910_93");
     }

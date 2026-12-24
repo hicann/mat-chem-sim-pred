@@ -2,7 +2,7 @@
 
 Sort finite FP32 values on axis 0 of contiguous [9, groups]; groups>0. NaN, Inf and signed-zero ordering are outside the contract.
 
-This is a review candidate using an experimental direct-launch C ABI, despite the aclnn-prefixed symbol name. It is not the standard two-stage aclTensor/workspace/executor ACLNN interface. The caller is responsible for valid device allocations, dtype, layout, non-overlap and stream lifetime. OpDef/msopgen files are scaffolding and are not linked by this prototype CMake.
+This is a review candidate using an experimental direct-launch C ABI, despite the aclnn-prefixed symbol name. It is not the standard two-stage aclTensor/workspace/executor ACLNN interface. The caller is responsible for valid device allocations, dtype, layout, non-overlap and stream lifetime. The separate `opp/` path uses `scripts/package_opp.sh` and msopgen for Ascend910B. Its two-stage ACLNN smoke test is `opp/test_aclnn_toto2_quantile_sort9_fused.cpp`.
 
 See [algorithm](docs/algorithm.md), [API](docs/api_reference.md), and [benchmark](docs/benchmark.md).
 

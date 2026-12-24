@@ -1,0 +1,23 @@
+[
+  {
+    "op": "SelectiveScan1D",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "u", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "delta", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "a", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "b", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "c", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "d", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "output", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "attr": [
+      {"name": "batch", "param_type": "required", "type": "int"},
+      {"name": "length", "param_type": "required", "type": "int"},
+      {"name": "dim", "param_type": "required", "type": "int"},
+      {"name": "state", "param_type": "required", "type": "int"}
+    ]
+  }
+]

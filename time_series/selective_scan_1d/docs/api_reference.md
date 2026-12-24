@@ -49,7 +49,7 @@ extern "C" int32_t aclnnSelectiveScan1D(
 | `batch` | batch size，必须大于 0 |
 | `length` | 序列长度，必须大于 0 |
 | `dim` | scan channel 数，必须大于 0 |
-| `state` | SSM state size，必须大于 0 |
+| `state` | SSM state size，范围 1..4096，不要求 8 对齐 |
 | `workspace` | device workspace pointer，大小不小于查询结果 |
 | `workspace_size` | workspace 字节数 |
 | `stream` | `aclrtStream` |
@@ -94,4 +94,10 @@ int32_t ret = aclnnSelectiveScan1D(
 - 输入/输出均为 contiguous ND layout。
 - `workspace` 必须为 device memory。
 - 调用方负责 `aclInit`、`aclrtSetDevice`、stream 创建与同步。
-- host API 当前不持有 executor 对象；后续如改为标准 msopgen/aclnn executor 形态，应同步更新本文件和 smoke。
+- `batch*length*dim`、`batch*length*state`、`dim*state` 均不得超过 `UINT32_MAX`。
+
+## 安装后 OPP 接口
+
+以上签名仅用于 direct 路径。安装 msopgen 包后，以生成的 ACLNN 头文件为准，不要同时链接同名 direct 库。
+`aclnnSelectiveScan1DGetWorkspaceSize` 按 `u, delta, a, b, c, d` 六个 FP32 ND 输入、`batch, length, dim, state` 四个整型属性、输出 tensor、workspace 字节数指针和 executor 指针的顺序调用。
+Host 校验全部输入输出 shape 和属性一致性。`aclnnSelectiveScan1D` 接收 workspace、字节数、executor 和 stream，调用后同步并检查输出。见 [示例](../opp/test_aclnn_selective_scan_1d.cpp)。

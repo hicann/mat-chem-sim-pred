@@ -50,3 +50,11 @@ add_library(reformer_lsh_bucket_sort_op_def SHARED
 target_include_directories(reformer_lsh_bucket_sort_op_def PRIVATE
     ${ASCEND_CANN_PACKAGE_PATH}/include ${CMAKE_CURRENT_SOURCE_DIR}/op_host)
 install(FILES msopgen/reformer_lsh_bucket_sort_msopgen.json DESTINATION msopgen)
+
+if(BUILD_TESTS)
+    enable_testing()
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME reformer_lsh_bucket_sort_reference
+        COMMAND "${Python3_EXECUTABLE}" -m pytest -q -p no:cacheprovider
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_reference.py")
+endif()

@@ -55,7 +55,8 @@ output[b, t, d] = sum_n x[b, d, n] * C[b, t, n] + u[b, t, d] * D_skip[d]
 
 - `batch/length/dim/state` 必须均为正数，且能放入 `uint32_t` tiling。
 - 当前 kernel 按 float32 实现；其他 dtype 需要新增 kernel 分支和精度阈值。
-- `state` 会决定 UB buffer 大小。正式扩大支持范围前需要在目标 SOC 上验证 UB 容量和 tiling。
+- `state` 范围为 1..4096。UB 每行按 32 字节对齐，非 8 倍数行用 `DataCopyPad` 仅读取有效字节，向量操作和归约使用实际 N。最大 N 时八行及归约、输出缓冲区合计 131136 字节。
+- 各张量元素总数不得超过 `UINT32_MAX`。使用单元素 `DataCopyPad` 写回，避免不同核标量更新同一缓存行。
 - 输入 `delta` 建议为非负值；这与 Mamba 中 `softplus` 后的离散化步长一致。
 
 ## 精度

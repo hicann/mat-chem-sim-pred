@@ -126,3 +126,11 @@ target_link_libraries(benchmark_selective_scan_1d
 
 install(TARGETS selective_scan_1d_host LIBRARY DESTINATION lib)
 install(FILES op_host/selective_scan_1d_host.h DESTINATION include)
+
+if(BUILD_TESTS)
+    enable_testing()
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME selective_scan_1d_reference
+        COMMAND "${Python3_EXECUTABLE}" -m pytest -q -p no:cacheprovider
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_selective_scan_1d.py")
+endif()

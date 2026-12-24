@@ -8,12 +8,10 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
-#include <dlfcn.h>
-
-#include <algorithm>
+#include <charconv>
 #include <chrono>
-#include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <iostream>
 #include <numeric>
 #include <vector>
@@ -73,25 +71,19 @@ size_t MismatchCount(const std::vector<T>& lhs, const std::vector<T>& rhs)
 class RuntimeContext
 {
    public:
-    bool Initialize()
+    bool Initialize(int32_t device)
     {
         if (aclInit(nullptr) != ACL_SUCCESS)
         {
             return false;
         }
         initialized_ = true;
-        if (aclrtSetDevice(0) != ACL_SUCCESS)
+        if (aclrtSetDevice(device) != ACL_SUCCESS)
         {
             return false;
         }
-        deviceSet_ = true;
-        allOps_ = dlopen("libascend_all_ops.so", RTLD_NOW | RTLD_GLOBAL);
-        opApi_ = dlopen("libcust_opapi.so", RTLD_NOW | RTLD_GLOBAL);
-        if (allOps_ == nullptr || opApi_ == nullptr)
-        {
-            std::cerr << "custom operator libraries unavailable" << std::endl;
-            return false;
-        }
+        device_ = device;
+        // The smoke binary links libcust_opapi directly; the installed OPP supplies tiling and kernels.
         return aclrtCreateStream(&stream_) == ACL_SUCCESS;
     }
 
@@ -101,17 +93,9 @@ class RuntimeContext
         {
             aclrtDestroyStream(stream_);
         }
-        if (opApi_ != nullptr)
+        if (device_ >= 0)
         {
-            dlclose(opApi_);
-        }
-        if (allOps_ != nullptr)
-        {
-            dlclose(allOps_);
-        }
-        if (deviceSet_)
-        {
-            aclrtResetDevice(0);
+            aclrtResetDevice(device_);
         }
         if (initialized_)
         {
@@ -122,11 +106,9 @@ class RuntimeContext
     aclrtStream Stream() const { return stream_; }
 
    private:
-    void* allOps_ = nullptr;
-    void* opApi_ = nullptr;
     aclrtStream stream_ = nullptr;
     bool initialized_ = false;
-    bool deviceSet_ = false;
+    int32_t device_ = -1;
 };
 
 class SortFixture
@@ -241,6 +223,8 @@ bool RunBenchmark(const SortFixture& fixture, aclrtStream stream, double* meanMs
         }
         if (launchStatus != 0 || synchronizeStatus != ACL_SUCCESS)
         {
+            std::cerr << "ReformerLshBucketSort iteration=" << iteration << ", launch=" << launchStatus
+                      << ", synchronize=" << synchronizeStatus << std::endl;
             return false;
         }
         if (iteration >= kWarmup)
@@ -254,11 +238,22 @@ bool RunBenchmark(const SortFixture& fixture, aclrtStream stream, double* meanMs
 
 }  // namespace
 
-int main()
+int main(int argc, char** argv)
 {
+    int32_t device = 0;
+    if (argc > 1)
+    {
+        const char* end = argv[1] + std::strlen(argv[1]);
+        const auto parsed = std::from_chars(argv[1], end, device);
+        if (argc != 2 || argv[1][0] == '-' || parsed.ec != std::errc{} || parsed.ptr != end)
+        {
+            std::cerr << "Expected a nonnegative logical device ID\n";
+            return 1;
+        }
+    }
     RuntimeContext runtime;
     SortFixture fixture;
-    if (!runtime.Initialize() || !fixture.Initialize())
+    if (!runtime.Initialize(device) || !fixture.Initialize())
     {
         return 1;
     }

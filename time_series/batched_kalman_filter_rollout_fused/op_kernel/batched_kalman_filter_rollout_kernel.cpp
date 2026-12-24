@@ -9,7 +9,9 @@
  */
 
 #include "kernel_operator.h"
+#ifndef BATCHED_KALMAN_FILTER_ROLLOUT_OPP
 #include "../op_host/batched_kalman_filter_rollout_tiling.h"
+#endif
 
 using namespace AscendC;
 
@@ -22,11 +24,12 @@ class BatchedKalmanFilterRolloutKernel {
 public:
     __aicore__ inline BatchedKalmanFilterRolloutKernel() = default;
 
+    template <typename Tiling>
     __aicore__ inline void Init(
         GM_ADDR z, GM_ADDR u, GM_ADDR x0, GM_ADDR P0,
         GM_ADDR FMat, GM_ADDR BMat, GM_ADDR HMat, GM_ADDR QMat, GM_ADDR RMat,
         GM_ADDR xOut, GM_ADDR POut,
-        const BatchedKalmanFilterRolloutTiling& tiling)
+        const Tiling& tiling)
     {
         batchSize_ = tiling.batch_size;
         seqLen_ = tiling.seq_len;
@@ -409,6 +412,7 @@ private:
 };
 }
 
+#ifndef BATCHED_KALMAN_FILTER_ROLLOUT_OPP
 extern "C" __global__ __aicore__ void batched_kalman_filter_rollout_kernel(
     GM_ADDR z, GM_ADDR u, GM_ADDR x0, GM_ADDR P0,
     GM_ADDR FMat, GM_ADDR BMat, GM_ADDR HMat, GM_ADDR QMat, GM_ADDR RMat,
@@ -419,3 +423,4 @@ extern "C" __global__ __aicore__ void batched_kalman_filter_rollout_kernel(
     kernel.Init(z, u, x0, P0, FMat, BMat, HMat, QMat, RMat, xOut, POut, tiling);
     kernel.Process();
 }
+#endif

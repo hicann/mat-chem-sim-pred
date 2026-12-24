@@ -9,7 +9,9 @@
  */
 
 #include "kernel_operator.h"
+#ifndef TOTO2_SORT9_OPP
 #include "toto2_quantile_sort9_tiling.h"
+#endif
 using namespace AscendC;
 namespace {
 constexpr uint32_t kQuantiles = 9U;
@@ -17,8 +19,8 @@ constexpr uint32_t kTile = 128U;
 class Toto2QuantileSort9Kernel {
 public:
     __aicore__ inline Toto2QuantileSort9Kernel() = default;
-    __aicore__ inline void Init(
-        GM_ADDR input, GM_ADDR output, const Toto2QuantileSort9Tiling& tiling)
+    template <typename Tiling>
+    __aicore__ inline void Init(GM_ADDR input, GM_ADDR output, const Tiling& tiling)
     {
         groups_ = tiling.groups;
         inputGm_.SetGlobalBuffer(
@@ -99,6 +101,7 @@ private:
     uint32_t groups_ = 0U;
 };
 }
+#ifndef TOTO2_SORT9_OPP
 extern "C" __global__ __aicore__ void toto2_quantile_sort9_kernel(
     GM_ADDR input, GM_ADDR output, Toto2QuantileSort9Tiling tiling)
 {
@@ -106,3 +109,4 @@ extern "C" __global__ __aicore__ void toto2_quantile_sort9_kernel(
     kernel.Init(input, output, tiling);
     kernel.Process();
 }
+#endif

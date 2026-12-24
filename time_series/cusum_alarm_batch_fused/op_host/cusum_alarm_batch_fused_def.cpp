@@ -31,8 +31,14 @@ public:
         this->Attr("batch_size").AttrType(REQUIRED).Int();
         this->Attr("seq_len").AttrType(REQUIRED).Int();
         this->Attr("reset_on_alarm").AttrType(REQUIRED).Int();
+#ifdef CUSUM_ALARM_OPP
+        this->SetInferShape(optiling::InferCusumShape).SetInferDataType(optiling::InferCusumType);
+        this->AICore().SetTiling(optiling::TileCusum);
+        this->AICore().AddConfig("ascend910b");
+#else
         // Prototype SoC used in 950PR evidence; adjust when migrating to other chip lists.
         this->AICore().AddConfig("ascend950pr_9579");
+#endif
     }
 };
 

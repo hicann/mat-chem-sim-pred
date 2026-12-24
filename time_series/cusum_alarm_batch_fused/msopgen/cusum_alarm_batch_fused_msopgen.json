@@ -1,23 +1,22 @@
-{
-  "op": {
-    "name": "CusumAlarmBatchFused",
+[
+  {
+    "op": "CusumAlarmBatchFused",
     "language": "cpp",
+    "input_desc": [
+      {"name": "x", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "mu", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "driftK", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "thresholdH", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "sPos", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "sNeg", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "alarms", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
     "attr": [
-      {"name": "batch_size", "type": "int"},
-      {"name": "seq_len", "type": "int"},
-      {"name": "reset_on_alarm", "type": "int"}
-    ],
-    "input": [
-      {"name": "x", "dtype": ["float"], "format": ["ND"]},
-      {"name": "mu", "dtype": ["float"], "format": ["ND"]},
-      {"name": "driftK", "dtype": ["float"], "format": ["ND"]},
-      {"name": "thresholdH", "dtype": ["float"], "format": ["ND"]}
-    ],
-    "output": [
-      {"name": "sPos", "dtype": ["float"], "format": ["ND"]},
-      {"name": "sNeg", "dtype": ["float"], "format": ["ND"]},
-      {"name": "alarms", "dtype": ["float"], "format": ["ND"]}
+      {"name": "batch_size", "param_type": "required", "type": "int"},
+      {"name": "seq_len", "param_type": "required", "type": "int"},
+      {"name": "reset_on_alarm", "param_type": "required", "type": "int"}
     ]
-  },
-  "comment": "Pilot msopgen stub for CusumAlarmBatchFused. SoC and packaging path are finalized in the target repository."
-}
+  }
+]
