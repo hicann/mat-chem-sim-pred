@@ -6,6 +6,11 @@
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
 
+if(COMMAND npu_op_kernel_sources)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/../../common/mace_multistage_kernel.cmake)
+    return()
+endif()
+
 # set custom compile options
 if ("${CMAKE_BUILD_TYPE}x" STREQUAL "Debugx")
     add_ops_compile_options(ALL OPTIONS -g -O0)

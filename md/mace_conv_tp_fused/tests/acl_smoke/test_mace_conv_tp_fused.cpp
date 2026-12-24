@@ -20,6 +20,7 @@
 
 #include "acl/acl.h"
 #include "mace_conv_tp_fused_host.h"
+#include "../../mace_conv_tp_fused_tiling.h"
 
 namespace
 {
@@ -83,6 +84,36 @@ Plan BuildPlan(uint32_t dIn, uint32_t dOut)
     plan.words[11] = dIn;   // inDesc[0] = {xOff = 0, dIn}
     plan.words[14] = dOut;  // block[0] = {dOut, outOff, inBlk, wOff, ytOff, pathIdx, bcastOff}
     return plan;
+}
+
+// Exercise the same validation as the kernel without submitting invalid device work.
+struct TableView
+{
+    const std::vector<uint32_t>& words;
+    uint32_t GetValue(uint32_t i) const { return words.at(i); }
+};
+
+bool CheckPlanGuard()
+{
+    Plan plan = BuildPlan(3, 3);
+    TableView words{plan.words}, indices{plan.idx};
+    auto valid = [&]() { return MctPlanValid(words, indices, 384, 384, 1, 9, plan.words[7]); };
+    if (!valid()) return false;
+    for (uint32_t field : {1U, 2U, 7U, 8U, 9U, 10U, 11U, 14U, 15U, 16U, 17U, 18U, 19U, 20U})
+    {
+        const auto saved = plan.words[field];
+        plan.words[field] = field == 7U ? 8U : UINT32_MAX;
+        if (valid()) return false;
+        plan.words[field] = saved;
+    }
+    for (uint32_t offset : {MCT_OFF_BCAST, MCT_OFF_BCAST + 72U, MCT_OFF_X + MctIdxXOff(3), MCT_OFF_B + MctIdxOff(3)})
+    {
+        const auto saved = plan.idx[offset];
+        plan.idx[offset] = UINT32_MAX - 3U;
+        if (valid()) return false;
+        plan.idx[offset] = saved;
+    }
+    return valid();
 }
 
 float Sample(uint32_t index) { return static_cast<float>(std::sin(0.37 * static_cast<double>(index) + 1.3)); }
@@ -302,6 +333,11 @@ size_t RunCase(aclrtStream stream, uint32_t dIn, uint32_t dOut)
 
 int main(int argc, char** argv)
 {
+    if (!CheckPlanGuard())
+    {
+        std::fprintf(stderr, "ConvTP plan guard regression\n");
+        return 1;
+    }
     const int device = argc > 1 ? std::atoi(argv[1]) : 0;
     Check(aclInit(nullptr), "init");
     Check(aclrtSetDevice(device), "device");

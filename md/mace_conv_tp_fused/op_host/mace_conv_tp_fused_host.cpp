@@ -44,7 +44,7 @@ bool ValidGeometry(const Geometry& g)
 {
     return InRange(g.numEdges, 1U, static_cast<uint32_t>(INT32_MAX)) && InRange(g.dimIn1, MCT_MUL, MCT_MAX_DIM_IN1) &&
            InRange(g.dimOut, MCT_MUL, MCT_MAX_DIM_OUT) && InRange(g.nPaths, 1U, MCT_MAX_PATHS) &&
-           InRange(g.ytLen, 1U, MCT_MAX_YT_LEN) && InRange(g.nIdx, 8U, MCT_MAX_N_IDX) && g.nIdx % 8 == 0;
+           InRange(g.ytLen, 1U, MCT_MAX_YT_LEN) && g.nIdx == MctIndexWords(static_cast<u32>(g.ytLen));
 }
 
 bool ValidPointers(void* const* pointers, uint32_t count, void* workspace)

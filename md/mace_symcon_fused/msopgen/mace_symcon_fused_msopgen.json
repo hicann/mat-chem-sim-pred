@@ -1,0 +1,37 @@
+[
+  {
+    "op": "MaceSymconFusedForward",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "xt", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "eoff", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "a", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "out", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "attr": [
+      {"name": "num_rows", "param_type": "required", "type": "int"},
+      {"name": "n_elem", "param_type": "required", "type": "int"},
+      {"name": "d_out", "param_type": "required", "type": "int"}
+    ]
+  },
+  {
+    "op": "MaceSymconFusedBackward",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "xt", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "grad_out", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "eoff", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "a", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "grad_xt", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "attr": [
+      {"name": "num_rows", "param_type": "required", "type": "int"},
+      {"name": "n_elem", "param_type": "required", "type": "int"},
+      {"name": "d_out", "param_type": "required", "type": "int"}
+    ]
+  }
+]

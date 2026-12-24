@@ -56,7 +56,7 @@ class KernelMaceConvTpBase
 
     __aicore__ inline void Process()
     {
-        if (!GeometryMatchesPlan()) return;
+        if (!planValid_) return;
         for (u32 e0 = start_; e0 < end_; e0 += T)
         {
             u32 cnt = end_ - e0;
@@ -70,7 +70,9 @@ class KernelMaceConvTpBase
     __aicore__ inline void InitBase(const __gm__ MaceConvTpTiling* t, GM_ADDR x, GM_ADDR yt, GM_ADDR w, GM_ADDR plan,
                                     GM_ADDR idx)
     {
-        tiling_ = t;
+        planValid_ = false;
+        if (t == nullptr || t->blockNum == 0 || t->ytLen == 0 || t->ytLen > MCT_MAX_YT_LEN ||
+            t->nIdx != MctIndexWords(t->ytLen)) return;
         numEdges_ = t->numEdges;
         dimIn1_ = t->dimIn1;
         dimOut_ = t->dimOut;
@@ -118,18 +120,18 @@ class KernelMaceConvTpBase
         AscendC::LocalTensor<u32> ix = idxBuf_.Get<u32>();
         AscendC::DataCopy(ix, idxGm, ((nIdx_ + 7) / 8) * 8);
         AscendC::PipeBarrier<PIPE_ALL>();
+        // CWE-129 fix: reject malformed descriptors before backward Init uses bInBlk_ or kPad_.
+        if (!MctPlanValid(pl, ix, dimIn1_, dimOut_, nPaths_, ytLen_, nIdx_)) return;
         nBcast_ = pl.GetValue(MCT_PLAN_N_BCAST);
         kPad_ = pl.GetValue(MCT_PLAN_K_PAD);
         nBlocks_ = pl.GetValue(MCT_PLAN_N_BLOCKS);
         nIn1_ = pl.GetValue(MCT_PLAN_N_IN1);
-        if (nBlocks_ > MCT_MAX_BLOCKS) nBlocks_ = MCT_MAX_BLOCKS;
-        if (nIn1_ > MCT_MAX_IN1) nIn1_ = MCT_MAX_IN1;
-        for (u32 j = 0; j < MCT_MAX_IN1; j++)
+        for (u32 j = 0; j < nIn1_; j++)
         {
             inXOff_[j] = pl.GetValue(MCT_PLAN_IN_DESC + 2 * j);
             inDIn_[j] = pl.GetValue(MCT_PLAN_IN_DESC + 2 * j + 1);
         }
-        for (u32 k = 0; k < MCT_MAX_BLOCKS; k++)
+        for (u32 k = 0; k < nBlocks_; k++)
         {
             u32 o = MCT_PLAN_BLOCK + MCT_PLAN_BLOCK_WORDS * k;
             bDOut_[k] = pl.GetValue(o);
@@ -139,20 +141,7 @@ class KernelMaceConvTpBase
             bYtOff_[k] = pl.GetValue(o + 4);
             bBcast_[k] = pl.GetValue(o + 6);
         }
-    }
-
-    // The plan buffer is on the device, so the host API can only validate the caller's sizes. Compare
-    // them with the plan header here and compute nothing when they disagree.
-    __aicore__ inline bool GeometryMatchesPlan()
-    {
-        AscendC::LocalTensor<u32> pl = planBuf_.Get<u32>();
-        AscendC::DataCopy(pl, planGm, MCT_PLAN_WORDS);
-        AscendC::PipeBarrier<PIPE_ALL>();
-        const __gm__ MaceConvTpTiling* t = tiling_;
-        return t != nullptr && t->blockNum > 0 && pl.GetValue(MCT_PLAN_MUL) == MCT_MUL &&
-               pl.GetValue(MCT_PLAN_DIM_IN1) == t->dimIn1 && pl.GetValue(MCT_PLAN_DIM_OUT) == t->dimOut &&
-               pl.GetValue(MCT_PLAN_N_PATHS) == t->nPaths && pl.GetValue(MCT_PLAN_YT_LEN) == t->ytLen &&
-               pl.GetValue(MCT_PLAN_N_IDX) == t->nIdx;
+        planValid_ = true;
     }
 
     __aicore__ inline void CopyIn(u32 e0, u32 cnt)
@@ -260,7 +249,7 @@ class KernelMaceConvTpBase
     }
 
     AscendC::TPipe* pipe_;
-    const __gm__ MaceConvTpTiling* tiling_;
+    bool planValid_;
     u32 numEdges_, dimIn1_, dimOut_, nPaths_, ytLen_, nBlocks_, nIn1_, nIdx_, nBcast_, kPad_;
     u32 start_, end_;
     u32 inXOff_[MCT_MAX_IN1], inDIn_[MCT_MAX_IN1];
@@ -283,6 +272,7 @@ class KernelMaceConvTpFwd : public KernelMaceConvTpBase<KernelMaceConvTpFwd>
                                 const __gm__ MaceConvTpTiling* t)
     {
         InitBase(t, x, yt, w, plan, idx);
+        if (!planValid_) return;
         outGm.SetGlobalBuffer((__gm__ float*)out, static_cast<u64>(numEdges_) * dimOut_);
         pipe_->InitBuffer(outQ_, 2, T * MCT_MAX_D_OUT * MCT_MUL * sizeof(float));
         pipe_->InitBuffer(tmpBuf_, LANES * sizeof(float));
@@ -373,6 +363,7 @@ class KernelMaceConvTpFwd : public KernelMaceConvTpBase<KernelMaceConvTpFwd>
     AscendC::TBuf<AscendC::TPosition::VECCALC> tmpBuf_;
 };
 
+#ifndef MACE_OPP
 extern "C" __global__ __aicore__ void mace_conv_tp_fused_forward_kernel(GM_ADDR x, GM_ADDR yt, GM_ADDR w, GM_ADDR out,
                                                                         GM_ADDR plan, GM_ADDR idx, GM_ADDR tiling)
 {
@@ -381,6 +372,7 @@ extern "C" __global__ __aicore__ void mace_conv_tp_fused_forward_kernel(GM_ADDR 
     op.Init(x, yt, w, out, plan, idx, (__gm__ MaceConvTpTiling*)tiling);
     op.Process();
 }
+#endif
 
 // ---------------------------------------------------------------------------
 // The per-block state of the backward kernel.
@@ -399,6 +391,7 @@ class KernelMaceConvTpBwd : public KernelMaceConvTpBase<KernelMaceConvTpBwd>
                                 GM_ADDR plan, GM_ADDR idx, const __gm__ MaceConvTpTiling* t)
     {
         InitBase(t, x, yt, w, plan, idx);
+        if (!planValid_) return;
         u64 ne = numEdges_;
         goutGm.SetGlobalBuffer((__gm__ float*)gout, ne * dimOut_);
         gxGm.SetGlobalBuffer((__gm__ float*)gx, ne * dimIn1_);
@@ -598,6 +591,7 @@ class KernelMaceConvTpBwd : public KernelMaceConvTpBase<KernelMaceConvTpBwd>
     AscendC::TBuf<AscendC::TPosition::VECCALC> aBuf_, tmpBuf_, gxPlanarBuf_;
 };
 
+#ifndef MACE_OPP
 extern "C" __global__ __aicore__ void mace_conv_tp_fused_backward_kernel(GM_ADDR gout, GM_ADDR x, GM_ADDR yt, GM_ADDR w,
                                                                          GM_ADDR gx, GM_ADDR gw, GM_ADDR gyt,
                                                                          GM_ADDR plan, GM_ADDR idx, GM_ADDR tiling)
@@ -607,3 +601,4 @@ extern "C" __global__ __aicore__ void mace_conv_tp_fused_backward_kernel(GM_ADDR
     op.Init(gout, x, yt, w, gx, gw, gyt, plan, idx, (__gm__ MaceConvTpTiling*)tiling);
     op.Process();
 }
+#endif

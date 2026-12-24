@@ -1,0 +1,49 @@
+[
+  {
+    "op": "MaceConvTpFusedForward",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "x", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "yt", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "w", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "plan", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "idx", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "output_desc": [
+      {"name": "out", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "attr": [
+      {"name": "num_edges", "param_type": "required", "type": "int"},
+      {"name": "dim_in1", "param_type": "required", "type": "int"},
+      {"name": "dim_out", "param_type": "required", "type": "int"},
+      {"name": "n_paths", "param_type": "required", "type": "int"},
+      {"name": "yt_len", "param_type": "required", "type": "int"},
+      {"name": "n_idx", "param_type": "required", "type": "int"}
+    ]
+  },
+  {
+    "op": "MaceConvTpFusedBackward",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "grad_out", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "x", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "yt", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "w", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "plan", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "idx", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "output_desc": [
+      {"name": "grad_x", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "grad_w", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "grad_yt", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "attr": [
+      {"name": "num_edges", "param_type": "required", "type": "int"},
+      {"name": "dim_in1", "param_type": "required", "type": "int"},
+      {"name": "dim_out", "param_type": "required", "type": "int"},
+      {"name": "n_paths", "param_type": "required", "type": "int"},
+      {"name": "yt_len", "param_type": "required", "type": "int"},
+      {"name": "n_idx", "param_type": "required", "type": "int"}
+    ]
+  }
+]

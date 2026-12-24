@@ -93,14 +93,21 @@ mace_symcon_fused/
 ├── op_kernel/                     # 前向 / 反向 Ascend C kernel
 ├── reference/reference.py         # NumPy 正确性基准：系数张量、前向、反向
 ├── integration/                   # dispatch 守卫、ctypes torch binding、MACE 适配
-├── msopgen/                       # 算子原型定义
+├── msopgen/                       # 同一 JSON 中的前向、反向原型
+├── opp/                           # 独立 ACLNN 打包入口和安装后数值测试
 └── tests/                         # x86 Python 测试、ACL smoke（tests/acl_smoke）、NPU smoke、benchmark
 ```
+
+## 独立 ACLNN 包
+
+在仓库根目录执行 `bash scripts/package_opp.sh --soc=Ascend910B --framework=aclnn md/mace_symcon_fused`。
+安装后按 `opp/test_aclnn_mace_symcon_fused.cpp` 调用前向和反向，测试会检查多项式输出及 `grad_xt`。
+打包接口使用 `aclTensor` 和执行器，符号名与直接调用的 Host API 相同但 ABI 不同；不要在同一程序混用两个库或头文件。
 
 ## 已知限制
 
 - 只在 Ascend 910B（`Ascend910B1`）、CANN 9.0.0、torch_npu 2.9.0 上验证；未在 910C / 950 上构建。
-- 没有 OPP 打包与 GE 图模式接入，只提供直接调用的 ACLNN Host API 和 ctypes 绑定。
+- ctypes 绑定仍走直接调用路径；独立 ACLNN 包的数值测试不覆盖 GE 图模式。
 - 系数张量按 tile 的 8 行预先展开，元素数为 `nElem`、输出分量数为 `dOut` 时占
   `nElem × dOut × 968 × 8 × 128 × 4` 字节（MACE-OFF24 的 `1o` Contraction 约 119 MB），常驻显存。
 - 行必须按元素排序；排序和布局变换在调用方（`integration/module.py`），不在 kernel 内。

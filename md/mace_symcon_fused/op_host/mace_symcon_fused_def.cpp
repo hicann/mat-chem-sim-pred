@@ -52,6 +52,10 @@ class MaceSymconFusedForward : public OpDef
     {
         AddTensors(*this, true, {{"xt", ge::DT_FLOAT}, {"eoff", ge::DT_INT32}, {"a", ge::DT_FLOAT}});
         AddTensors(*this, false, {{"out", ge::DT_FLOAT}});
+#ifdef MACE_OPP
+        this->SetInferShape(optiling::Infer<false>).SetInferDataType(optiling::Types);
+        this->AICore().SetTiling(optiling::Tile<false>);
+#endif
         AddSizes(*this);
         AddSocVersions(*this);
     }
@@ -66,6 +70,10 @@ class MaceSymconFusedBackward : public OpDef
         AddTensors(*this, true,
                    {{"xt", ge::DT_FLOAT}, {"grad_out", ge::DT_FLOAT}, {"eoff", ge::DT_INT32}, {"a", ge::DT_FLOAT}});
         AddTensors(*this, false, {{"grad_xt", ge::DT_FLOAT}});
+#ifdef MACE_OPP
+        this->SetInferShape(optiling::Infer<true>).SetInferDataType(optiling::Types);
+        this->AICore().SetTiling(optiling::Tile<true>);
+#endif
         AddSizes(*this);
         AddSocVersions(*this);
     }

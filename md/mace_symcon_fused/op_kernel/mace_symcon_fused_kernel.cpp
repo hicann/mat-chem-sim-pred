@@ -237,6 +237,7 @@ class KernelMaceSymconFwd : public KernelMaceSymconBase<KernelMaceSymconFwd>
     AscendC::TBuf<AscendC::TPosition::VECCALC> taBuf_, tmpBuf_;
 };
 
+#ifndef MACE_OPP
 extern "C" __global__ __aicore__ void mace_symcon_fused_forward_kernel(GM_ADDR xt, GM_ADDR eoff, GM_ADDR a, GM_ADDR out,
                                                                        GM_ADDR tiling)
 {
@@ -245,6 +246,7 @@ extern "C" __global__ __aicore__ void mace_symcon_fused_forward_kernel(GM_ADDR x
     op.Init(xt, eoff, a, out, (__gm__ MaceSymconTiling*)tiling);
     op.Process();
 }
+#endif
 
 // ---------------------------------------------------------------------------
 // grad_x[r,c,i] = sum_w g[r,c,w] * d out[w] / d x[i];  for every monomial B = sum_w g[w] * A[w,t]
@@ -400,6 +402,7 @@ class KernelMaceSymconBwd : public KernelMaceSymconBase<KernelMaceSymconBwd>
     AscendC::TBuf<AscendC::TPosition::VECCALC> tmpBuf_;
 };
 
+#ifndef MACE_OPP
 extern "C" __global__ __aicore__ void mace_symcon_fused_backward_kernel(GM_ADDR xt, GM_ADDR g, GM_ADDR eoff, GM_ADDR a,
                                                                         GM_ADDR gxt, GM_ADDR tiling)
 {
@@ -408,3 +411,4 @@ extern "C" __global__ __aicore__ void mace_symcon_fused_backward_kernel(GM_ADDR 
     op.Init(xt, g, eoff, a, gxt, (__gm__ MaceSymconTiling*)tiling);
     op.Process();
 }
+#endif

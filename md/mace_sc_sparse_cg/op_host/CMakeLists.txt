@@ -10,14 +10,23 @@ include_directories(${ASCEND_CANN_PACKAGE_PATH}/aarch64-linux/include
                     ${ASCEND_CANN_PACKAGE_PATH}/include/aclnn
                     ${ASCEND_CANN_PACKAGE_PATH}/aarch64-linux/include/aclnn
                     ${ASCEND_AUTOGEN_PATH})
-get_target_property(mace_intf_options intf_pub INTERFACE_COMPILE_OPTIONS)
-string(REPLACE "-std=c++11" "-std=c++17" mace_intf_options "${mace_intf_options}")
-set_property(TARGET intf_pub PROPERTY INTERFACE_COMPILE_OPTIONS "${mace_intf_options}")
+if(TARGET intf_pub)
+    get_target_property(mace_intf_options intf_pub INTERFACE_COMPILE_OPTIONS)
+    if(mace_intf_options)
+        string(REPLACE "-std=c++11" "-std=c++17" mace_intf_options "${mace_intf_options}")
+        set_property(TARGET intf_pub PROPERTY INTERFACE_COMPILE_OPTIONS "${mace_intf_options}")
+    endif()
+endif()
 
 aux_source_directory(${CMAKE_CURRENT_SOURCE_DIR} ops_srcs)
 set(op_registration_srcs ${ops_srcs})
 list(FILTER op_registration_srcs EXCLUDE REGEX "/mace_sc_sparse_cg\\.cpp$")
 set(custom_opapi_src ${CMAKE_CURRENT_SOURCE_DIR}/mace_sc_sparse_cg.cpp)
+
+if(COMMAND npu_op_code_gen)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/../../common/mace_multistage_host.cmake)
+    return()
+endif()
 
 opbuild(OPS_SRC ${op_registration_srcs}
         OUT_DIR ${ASCEND_AUTOGEN_PATH}

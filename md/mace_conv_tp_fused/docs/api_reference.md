@@ -49,10 +49,10 @@ int32_t aclnnMaceConvTpFusedBackward(
 - **错误条件**（`ACL_ERROR_INVALID_PARAM`）：`stream` 或 `workspace` 为空；`workspaceSize` 小于
   `GetWorkspaceSize` 的返回值；任一指针为空、互相别名或与 workspace 相同；
   `numEdges` 不在 `[1, INT32_MAX]`；`dimIn1` 不在 `[128, 768]`、`dimOut` 不在 `[128, 14336]`、
-  `nPaths` 不在 `[1, 16]`、`ytLen` 不在 `[1, 336]`、`nIdx` 不在 `[8, 10112]` 或不是 8 的倍数。
+  `nPaths` 不在 `[1, 16]`、`ytLen` 不在 `[1, 336]`、`nIdx` 不等于 `4736 + 8 * ytLen + 8 * ceil(ytLen / 8) * 8`。
   tiling 暂存或拷贝失败时返回相应的 ACL 错误码。
 
-六个尺寸必须与 `plan` 的内容一致；kernel 在设备上会再核对一次，不一致时不做计算。
+`plan` 和 `idx` 必须由同一份 `reference.build_plan` 生成。kernel 在初始化工作缓冲区前核对计划表头、块描述和 Gather 偏移的范围，不一致时不写输出；设备上的拒绝不等同于 Host 返回错误码。
 
 ## PyTorch 绑定
 
