@@ -50,6 +50,20 @@ def test_control_performance_known_case():
     assert abs(metrics[0, idx["final_abs_error"]] - 0.0) < 1e-5
 
 
+def test_mae_is_independent_of_sample_interval():
+    pv = np.array([[0, 2, 0, 2], [3, 1, 2, 4]], dtype=np.float32)
+    sp = np.array([[1, 1, 1, 1], [2, 2, 2, 2]], dtype=np.float32)
+    lsl = np.array([-1, 1], dtype=np.float32)
+    usl = np.array([3, 3], dtype=np.float32)
+    mv_variance = np.array([0.5, 0.25], dtype=np.float32)
+    # Both rows have four samples and sum(abs(error)) == 4.
+    for dt in (0.5, 2.0):
+        for evaluate in (control_performance_metrics, control_performance_metrics_cpu_loop):
+            metrics = evaluate(pv, sp, lsl, usl, mv_variance, sample_interval=dt, settle_band=0.2)
+            np.testing.assert_array_equal(metrics[:, METRIC_NAMES.index("mae")], [1.0, 1.0])
+            np.testing.assert_array_equal(metrics[:, METRIC_NAMES.index("iae")], [4 * dt, 4 * dt])
+
+
 def test_control_performance_metric_sanity():
     case = make_control_performance_case(batch=32, n=512)
     metrics = control_performance_metrics(case.pv, case.sp, case.lsl, case.usl, case.mv_variance)

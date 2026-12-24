@@ -26,6 +26,10 @@ public:
         this->Attr("window_size").AttrType(REQUIRED).Int();
         this->Attr("stride").AttrType(REQUIRED).Int();
         this->Attr("max_lag").AttrType(REQUIRED).Int();
+#ifdef PID_OPP
+        this->SetInferShape(optiling::Infer).SetInferDataType(pid_opp::InferTypes<ge::DT_FLOAT, ge::DT_FLOAT>);
+        this->AICore().SetTiling(optiling::Tile);
+#endif
         this->AICore().AddConfig("ascend910b").AddConfig("ascend910_93");
     }
 };

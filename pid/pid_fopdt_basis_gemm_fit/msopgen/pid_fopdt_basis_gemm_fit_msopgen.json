@@ -1,0 +1,20 @@
+[
+  {
+    "op": "PidFopdtBasisGemmFit",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "dot", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "basis_norm", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "y_energy", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "best_sse", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "best_k", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "best_idx", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "attr": [
+      {"name": "batch", "param_type": "required", "type": "int"},
+      {"name": "candidates", "param_type": "required", "type": "int"}
+    ]
+  }
+]

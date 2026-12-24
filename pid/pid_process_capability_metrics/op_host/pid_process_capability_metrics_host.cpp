@@ -37,7 +37,8 @@ extern "C" int32_t aclnnPidProcessCapabilityMetrics(
     ProcessCapabilityTilingData tiling;
     tiling.batch = static_cast<uint32_t>(batch);
     tiling.sample_count = static_cast<uint32_t>(sample_count);
-    tiling.core_num = pid_scalar::ComputeCoreNum(batch);
+    // Adjacent 13-float rows share GM cache lines during scalar SetValue writes.
+    tiling.core_num = pid_scalar::kSingleCore;
     tiling.metric_count = static_cast<uint32_t>(PID_PROCESS_CAPABILITY_METRIC_COUNT);
 
     const auto ret = aclrtMemcpyAsync(

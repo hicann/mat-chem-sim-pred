@@ -24,6 +24,10 @@ public:
         this->Output("pid_params").ParamType(REQUIRED).DataType({DT_FLOAT}).Format({FORMAT_ND});
         this->Output("diagnostics").ParamType(REQUIRED).DataType({DT_FLOAT}).Format({FORMAT_ND});
         this->Attr("batch").AttrType(REQUIRED).Int();
+#ifdef PID_OPP
+        this->SetInferShape(optiling::Infer).SetInferDataType(pid_opp::InferTypes<ge::DT_FLOAT, ge::DT_FLOAT>);
+        this->AICore().SetTiling(optiling::Tile);
+#endif
         this->AICore().AddConfig("ascend910b").AddConfig("ascend910_93");
     }
 };

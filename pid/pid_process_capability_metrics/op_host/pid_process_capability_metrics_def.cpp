@@ -22,6 +22,10 @@ public:
         this->Output("metrics").ParamType(REQUIRED).DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND});
         this->Attr("batch").AttrType(REQUIRED).Int();
         this->Attr("sample_count").AttrType(REQUIRED).Int();
+#ifdef PID_OPP
+        this->SetInferShape(optiling::Infer).SetInferDataType(pid_opp::InferTypes<ge::DT_FLOAT>);
+        this->AICore().SetTiling(optiling::Tile);
+#endif
         this->AICore().AddConfig("ascend910b");
         this->AICore().AddConfig("ascend910_93");
     }

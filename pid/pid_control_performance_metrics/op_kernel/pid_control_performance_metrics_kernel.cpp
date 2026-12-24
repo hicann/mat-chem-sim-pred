@@ -21,7 +21,7 @@ constexpr uint32_t kMetricCount = 20U;
 struct ControlScan {
     RunningMoments moments;
     float out_count = 0.0f;
-    float iae = 0.0f;
+    float abs_error_sum = 0.0f;
     float ise = 0.0f;
     float itae = 0.0f;
     float max_abs_error = 0.0f;
@@ -52,7 +52,7 @@ __aicore__ inline ControlScan ScanMetrics(
 
         const float error = sp_value - pv_value;
         const float abs_error = AbsF(error);
-        stats.iae += abs_error * limits.sample_interval;
+        stats.abs_error_sum += abs_error;
         stats.ise += error * error * limits.sample_interval;
         stats.itae += time_value * abs_error * limits.sample_interval;
         stats.max_abs_error = MaxF(stats.max_abs_error, abs_error);
@@ -90,10 +90,10 @@ __aicore__ inline void StoreMetrics(
     metrics_gm.SetValue(out_base + 5U, spec_width / (2.0f * capability.denom_population));
     metrics_gm.SetValue(out_base + 6U, MinF(capability.ppu, capability.ppl));
     metrics_gm.SetValue(out_base + 7U, harris);
-    metrics_gm.SetValue(out_base + 8U, stats.iae);
+    metrics_gm.SetValue(out_base + 8U, stats.abs_error_sum * limits.sample_interval);
     metrics_gm.SetValue(out_base + 9U, stats.ise);
     metrics_gm.SetValue(out_base + 10U, stats.itae);
-    metrics_gm.SetValue(out_base + 11U, stats.iae / stats.moments.n);
+    metrics_gm.SetValue(out_base + 11U, stats.abs_error_sum / stats.moments.n);
     metrics_gm.SetValue(out_base + 12U, SqrtNewton(stats.ise / MaxF(stats.moments.n * limits.sample_interval, kEpsilon)));
     metrics_gm.SetValue(out_base + 13U, stats.max_abs_error);
     metrics_gm.SetValue(out_base + 14U, stats.out_count / stats.moments.n);
@@ -106,7 +106,11 @@ __aicore__ inline void StoreMetrics(
 
 }  // namespace
 
+#ifdef PID_OPP
+__aicore__ inline void pid_control_performance_metrics_kernel(
+#else
 extern "C" __global__ __aicore__ void pid_control_performance_metrics_kernel(
+#endif
     GM_ADDR pv, GM_ADDR sp, GM_ADDR lsl, GM_ADDR usl, GM_ADDR mv_variance, GM_ADDR metrics, GM_ADDR tiling)
 {
     const __gm__ ControlPerformanceTilingData* tiling_data =

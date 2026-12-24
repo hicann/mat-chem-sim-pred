@@ -165,7 +165,7 @@ class _LoopMetrics(NamedTuple):
     m2: float
     count: float
     out_count: float
-    iae: float
+    abs_error_sum: float
     ise: float
     itae: float
     max_abs_error: float
@@ -179,7 +179,7 @@ def _collect_loop_metrics(pv, sp, lsl, usl, sample_interval, settle_band):
     m2 = 0.0
     count = 0.0
     out_count = 0.0
-    iae = 0.0
+    abs_error_sum = 0.0
     ise = 0.0
     itae = 0.0
     max_abs_error = 0.0
@@ -195,7 +195,7 @@ def _collect_loop_metrics(pv, sp, lsl, usl, sample_interval, settle_band):
         m2 += delta * (value - mean)
         error = target - value
         abs_error = abs(error)
-        iae += abs_error * sample_interval
+        abs_error_sum += abs_error
         ise += error * error * sample_interval
         itae += (i * sample_interval) * abs_error * sample_interval
         max_abs_error = max(max_abs_error, abs_error)
@@ -206,7 +206,7 @@ def _collect_loop_metrics(pv, sp, lsl, usl, sample_interval, settle_band):
         if value < float(lsl) or value > float(usl):
             out_count += 1.0
     return _LoopMetrics(
-        mean, m2, count, out_count, iae, ise, itae,
+        mean, m2, count, out_count, abs_error_sum, ise, itae,
         max_abs_error, max_positive, max_negative, last_unsettled_time,
     )
 
@@ -235,10 +235,10 @@ def _format_loop_metrics(s, pv, sp, lsl, usl, mv_variance, sample_interval):
             width / (2.0 * denom_population),
             min(ppu, ppl),
             harris,
-            s.iae,
+            s.abs_error_sum * sample_interval,
             s.ise,
             s.itae,
-            s.iae / max(s.count, 1.0),
+            s.abs_error_sum / max(s.count, 1.0),
             float(np.sqrt(s.ise / max(s.count * sample_interval, eps))),
             s.max_abs_error,
             s.out_count / max(s.count, 1.0),

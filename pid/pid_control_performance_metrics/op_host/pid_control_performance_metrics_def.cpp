@@ -27,6 +27,10 @@ public:
         this->Attr("sample_count").AttrType(REQUIRED).Int();
         this->Attr("sample_interval").AttrType(OPTIONAL).Float(1.0f);
         this->Attr("settle_band").AttrType(OPTIONAL).Float(0.1f);
+#ifdef PID_OPP
+        this->SetInferShape(optiling::Infer).SetInferDataType(pid_opp::InferTypes<ge::DT_FLOAT>);
+        this->AICore().SetTiling(optiling::Tile);
+#endif
         this->AICore().AddConfig("ascend910b").AddConfig("ascend910_93");
     }
 };

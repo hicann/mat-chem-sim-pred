@@ -31,7 +31,7 @@ ljung_box_q
 
 ## Kernel 策略
 
-Kernel 将每个 `(batch, window)` 映射为一个 task，并按 task 分配到多个 AI Core：
+Kernel 将每个 `(batch, window)` 映射为一个 task。相邻窗口的 `metrics` 和 `autocorr` 都可能共享 GM 缓存行，Host 以单核启动并顺序处理 task，避免多核标量 `SetValue` 写回时相互覆盖。原多核性能数据不代表当前实现。
 
 ```text
 task = b * W + w

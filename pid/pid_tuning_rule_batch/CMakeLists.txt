@@ -117,10 +117,19 @@ target_link_directories(benchmark_pid_tuning_rule_batch PRIVATE
     ${CMAKE_CURRENT_BINARY_DIR}/lib
 )
 
-target_link_libraries(benchmark_pid_tuning_rule_batch
+find_package(Threads REQUIRED)
+target_link_libraries(benchmark_pid_tuning_rule_batch PRIVATE Threads::Threads
     ascendcl
     pid_tuning_rule_batch_host
 )
 
 install(TARGETS pid_tuning_rule_batch_host LIBRARY DESTINATION lib)
 install(FILES op_host/pid_tuning_rule_batch_host.h DESTINATION include)
+
+if(BUILD_TESTS)
+    enable_testing()
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME pid_tuning_rule_batch_reference
+        COMMAND "${Python3_EXECUTABLE}" -m pytest -q -p no:cacheprovider
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pid_tuning_rule_batch.py")
+endif()

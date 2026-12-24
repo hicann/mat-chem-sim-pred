@@ -23,13 +23,14 @@ namespace {
 int RunSmoke(int device_id)
 {
     const int64_t batch = 1;
-    const int64_t candidates = 1;
+    const int64_t candidates = 2;
     const int64_t sample_count = 6;
     const float sample_interval = 1.0f;
     const float settle_band_ratio = 0.05f;
-    const std::vector<float> pv = {0.0f, 2.0f, 5.0f, 9.0f, 11.0f, 10.0f};
+    const std::vector<float> pv = {0.0f, 2.0f, 5.0f, 9.0f, 11.0f, 10.0f,
+                                   2.0f, 3.0f, 6.0f, 8.0f, 9.0f, 9.0f};
     const std::vector<float> sp = {0.0f, 10.0f, 10.0f, 10.0f, 10.0f, 10.0f};
-    std::vector<float> features(static_cast<size_t>(batch * candidates * PID_STEP_RESPONSE_FEATURE_COUNT), 0.0f);
+    std::vector<float> features(static_cast<size_t>(batch * candidates * PID_STEP_RESPONSE_FEATURE_COUNT), -999.0f);
 
     const pid_bench::AclSession acl(device_id);
     const auto stream = acl.stream();
@@ -42,6 +43,7 @@ int RunSmoke(int device_id)
 
     pid_bench::CopyToDevice(d_pv.get(), pv);
     pid_bench::CopyToDevice(d_sp.get(), sp);
+    pid_bench::CopyToDevice(d_features.get(), features);
 
     const int32_t ret = aclnnPidStepResponseFeatures(
         d_pv.get(), d_sp.get(), d_features.get(), batch, candidates, sample_count, sample_interval, settle_band_ratio, workspace.get(),
@@ -50,11 +52,17 @@ int RunSmoke(int device_id)
     CHECK_ACL(aclrtSynchronizeStream(stream));
     pid_bench::CopyFromDevice(features, d_features.get());
 
-    const bool passed = std::fabs(features[0] - 0.0f) < 1.0e-3f && std::fabs(features[1] - 10.0f) < 1.0e-3f &&
-                        std::fabs(features[2] - 0.0f) < 1.0e-3f && std::fabs(features[3] - 11.0f) < 1.0e-3f &&
-                        std::fabs(features[5] - 0.1f) < 1.0e-3f && std::fabs(features[7] - 2.0f) < 1.0e-3f &&
-                        std::fabs(features[8] - 4.0f) < 1.0e-3f && std::fabs(features[9] - 5.0f) < 1.0e-3f &&
-                        std::fabs(features[10] - 15.0f) < 1.0e-3f && std::fabs(features[11] - 91.0f) < 1.0e-3f;
+    // Reference: step_response_features. Only the first candidate reaches 90% of the step.
+    const std::vector<float> expected = {
+        0.0f, 10.0f, 0.0f, 11.0f, 0.0f, 0.1f, 1.0f, 2.0f, 4.0f, 5.0f, 15.0f, 91.0f,
+        2.0f, 9.0f, 1.0f, 9.0f, 2.0f, 0.0f, 1.0f, 4.0f, 4.0f, 6.0f, 17.0f, 75.0f};
+    bool passed = features.size() == expected.size();
+    for (size_t i = 0; passed && i < features.size(); ++i) {
+        if (!std::isfinite(features[i]) || std::fabs(features[i] - expected[i]) >= 1.0e-3f) {
+            std::cerr << "features[" << i << "]=" << features[i] << ", expected " << expected[i] << std::endl;
+            passed = false;
+        }
+    }
 
     std::cout << "PidStepResponseFeatures smoke initial=" << features[0] << " final=" << features[1]
               << " peak=" << features[3] << " overshoot=" << features[5] << " rise_time=" << features[7]

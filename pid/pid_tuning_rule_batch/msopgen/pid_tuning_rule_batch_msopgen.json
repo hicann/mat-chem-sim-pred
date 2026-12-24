@@ -1,0 +1,19 @@
+[
+  {
+    "op": "PidTuningRuleBatch",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "process_gain", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "time_constant", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "dead_time", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "lambda_value", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "pid_params", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "diagnostics", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "attr": [
+      {"name": "batch", "param_type": "required", "type": "int"}
+    ]
+  }
+]

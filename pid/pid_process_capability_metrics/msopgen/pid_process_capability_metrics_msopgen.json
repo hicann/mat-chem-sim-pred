@@ -1,0 +1,18 @@
+[
+  {
+    "op": "PidProcessCapabilityMetrics",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "values", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "lsl", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "usl", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "metrics", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "attr": [
+      {"name": "batch", "param_type": "required", "type": "int"},
+      {"name": "sample_count", "param_type": "required", "type": "int"}
+    ]
+  }
+]

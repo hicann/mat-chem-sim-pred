@@ -121,10 +121,19 @@ target_link_directories(benchmark_pid_control_performance_metrics PRIVATE
     ${CMAKE_CURRENT_BINARY_DIR}/lib
 )
 
-target_link_libraries(benchmark_pid_control_performance_metrics
+find_package(Threads REQUIRED)
+target_link_libraries(benchmark_pid_control_performance_metrics PRIVATE Threads::Threads
     ascendcl
     pid_control_performance_metrics_host
 )
 
 install(TARGETS pid_control_performance_metrics_host LIBRARY DESTINATION lib)
 install(FILES op_host/pid_control_performance_metrics_host.h DESTINATION include)
+
+if(BUILD_TESTS)
+    enable_testing()
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME pid_control_performance_metrics_reference
+        COMMAND "${Python3_EXECUTABLE}" -m pytest -q -p no:cacheprovider
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pid_control_performance_metrics.py")
+endif()

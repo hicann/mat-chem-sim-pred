@@ -109,7 +109,11 @@ __aicore__ inline void StoreFeatures(
 
 }  // namespace
 
+#ifdef PID_OPP
+__aicore__ inline void pid_step_response_features_kernel(
+#else
 extern "C" __global__ __aicore__ void pid_step_response_features_kernel(
+#endif
     GM_ADDR pv_candidates, GM_ADDR sp, GM_ADDR features, GM_ADDR tiling)
 {
     const __gm__ StepResponseFeaturesTilingData* tiling_data =

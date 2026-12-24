@@ -121,10 +121,19 @@ target_link_directories(benchmark_pid_step_response_features PRIVATE
     ${CMAKE_CURRENT_BINARY_DIR}/lib
 )
 
-target_link_libraries(benchmark_pid_step_response_features
+find_package(Threads REQUIRED)
+target_link_libraries(benchmark_pid_step_response_features PRIVATE Threads::Threads
     ascendcl
     pid_step_response_features_host
 )
 
 install(TARGETS pid_step_response_features_host LIBRARY DESTINATION lib)
 install(FILES op_host/pid_step_response_features_host.h DESTINATION include)
+
+if(BUILD_TESTS)
+    enable_testing()
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME pid_step_response_features_reference
+        COMMAND "${Python3_EXECUTABLE}" -m pytest -q -p no:cacheprovider
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pid_step_response_features.py")
+endif()

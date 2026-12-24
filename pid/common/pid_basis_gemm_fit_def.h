@@ -27,6 +27,10 @@ protected:
         this->Output("best_idx").ParamType(REQUIRED).DataType({ge::DT_INT32}).Format({ge::FORMAT_ND});
         this->Attr("batch").AttrType(REQUIRED).Int();
         this->Attr("candidates").AttrType(REQUIRED).Int();
+#ifdef PID_OPP
+        this->SetInferShape(optiling::Infer).SetInferDataType(pid_opp::InferTypes<ge::DT_FLOAT, ge::DT_FLOAT, ge::DT_INT32>);
+        this->AICore().SetTiling(optiling::Tile);
+#endif
         this->AICore().AddConfig("ascend910b");
         this->AICore().AddConfig("ascend910_93");
     }

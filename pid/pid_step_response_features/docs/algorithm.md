@@ -84,7 +84,9 @@ Kernel 将每个 `(batch, candidate)` 映射为一个 task：
 task = batch_index * C + candidate_index
 ```
 
-每个 AI Core 处理连续 task 区间。每个 task 在 kernel 内直接扫描 `pv_candidates` 和 `sp`，融合 peak/trough、rise/settling time、IAE/ISE 等统计，不创建 `[B,C,N]` 中间临时特征数组。
+每个 task 输出 12 个 FP32 特征，相邻行可能共享 GM 缓存行。为避免多核标量 `SetValue` 写回时相互覆盖，Host 以单核启动，顺序处理所有 task。原多核性能数据不代表当前实现。
+
+每个 task 在 kernel 内直接扫描 `pv_candidates` 和 `sp`，融合 peak/trough、rise/settling time、IAE/ISE 等统计，不创建 `[B,C,N]` 中间临时特征数组。
 
 ## 复杂度
 

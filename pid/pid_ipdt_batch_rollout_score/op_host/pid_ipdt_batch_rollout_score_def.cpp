@@ -16,6 +16,10 @@ public:
     explicit PidIpdtBatchRolloutScore(const char* name) : RolloutScoreOpDef(name)
     {
         DefineRolloutScore();
+#ifdef PID_OPP
+        this->SetInferShape(optiling::Infer).SetInferDataType(pid_opp::InferTypes<ge::DT_FLOAT, ge::DT_INT32>);
+        this->AICore().SetTiling(optiling::Tile);
+#endif
     }
 };
 

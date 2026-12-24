@@ -77,7 +77,11 @@ __aicore__ inline void StoreTuningRules(
 
 }  // namespace
 
+#ifdef PID_OPP
+__aicore__ inline void pid_tuning_rule_batch_kernel(
+#else
 extern "C" __global__ __aicore__ void pid_tuning_rule_batch_kernel(
+#endif
     GM_ADDR process_gain, GM_ADDR time_constant, GM_ADDR dead_time, GM_ADDR lambda_value, GM_ADDR pid_params,
     GM_ADDR diagnostics, GM_ADDR tiling)
 {

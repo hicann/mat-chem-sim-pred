@@ -40,7 +40,7 @@ Ppk = min((USL - mean)/(3*std_population), (mean - LSL)/(3*std_population))
 
 - 输入 `values[B, N]` 按回路连续存储。
 - Host 侧将 `batch/sample_count/core_num` 写入 workspace tiling。
-- Kernel 侧按回路切分到 AI Core，每个 AI Core 处理一段 `B`。
+- 每条回路输出 13 个 FP32 值，相邻行可能共享 GM 缓存行。Host 以单核启动，逐回路计算，避免多核标量 `SetValue` 写回时相互覆盖。原多核性能数据不代表当前实现。
 - 每条回路只读取一次窗口数据，融合输出 13 个指标。
 
 ## 适用规模

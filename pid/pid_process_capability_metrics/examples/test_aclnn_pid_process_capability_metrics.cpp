@@ -55,13 +55,16 @@ int RunSmoke(int device_id)
 
     const float mean0 = metrics[0];
     const float out_count0 = metrics[10];
+    const float mean1 = metrics[PID_PROCESS_CAPABILITY_METRIC_COUNT];
     const float min1 = metrics[PID_PROCESS_CAPABILITY_METRIC_COUNT + 11];
     const float max1 = metrics[PID_PROCESS_CAPABILITY_METRIC_COUNT + 12];
     const bool passed = std::fabs(mean0 - 51.0f) < 1.0e-3f && std::fabs(out_count0 - 1.0f) < 1.0e-3f &&
+                        std::fabs(metrics[6] - 2.0f / std::sqrt(42.0f)) < 1.0e-3f &&
+                        std::fabs(mean1 - 49.5f) < 1.0e-3f &&
                         std::fabs(min1 - 48.0f) < 1.0e-3f && std::fabs(max1 - 51.0f) < 1.0e-3f;
 
     std::cout << "PidProcessCapabilityMetrics smoke mean0=" << mean0 << " cpk0=" << metrics[6]
-              << " out_count0=" << out_count0 << " min1=" << min1 << " max1=" << max1 << std::endl;
+              << " out_count0=" << out_count0 << " mean1=" << mean1 << " min1=" << min1 << " max1=" << max1 << std::endl;
     std::cout << (passed ? "PASSED" : "FAILED") << std::endl;
 
     return passed ? 0 : 2;

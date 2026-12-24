@@ -29,6 +29,10 @@ int RunSmoke(int device_id)
     const int64_t max_lag = 2;
     const int64_t window_count =
         aclnnPidWindowedResidualDiagnosticsGetWindowCount(sample_count, window_size, stride);
+    if (window_count != 2) {
+        std::cerr << "FAILED: expected 2 windows, got " << window_count << std::endl;
+        return 2;
+    }
     const std::vector<float> actual = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f};
     const std::vector<float> predicted = {1.0f, 1.0f, 3.0f, 5.0f, 5.0f, 4.0f};
     std::vector<float> metrics(
@@ -57,16 +61,20 @@ int RunSmoke(int device_id)
     pid_bench::CopyFromDevice(metrics, d_metrics.get());
     pid_bench::CopyFromDevice(autocorr, d_autocorr.get());
 
+    // Window 1 residuals [0, -1, 0, 2] have centered energy 19/4.
+    const float rmse1 = metrics[PID_WINDOWED_RESIDUAL_DIAGNOSTICS_METRIC_COUNT + 3];
     const bool passed =
-        window_count == 2 && std::fabs(metrics[0] - 0.0f) < 1.0e-3f &&
+        std::fabs(metrics[0] - 0.0f) < 1.0e-3f &&
         std::fabs(metrics[2] - 0.5f) < 1.0e-3f && std::fabs(metrics[3] - 0.70710678f) < 1.0e-3f &&
         std::fabs(metrics[4] - 1.0f) < 1.0e-3f && std::fabs(metrics[6] - 1.5f) < 1.0e-3f &&
         std::fabs(autocorr[0]) < 1.0e-3f && std::fabs(autocorr[1] + 0.5f) < 1.0e-3f &&
-        std::isfinite(metrics[PID_WINDOWED_RESIDUAL_DIAGNOSTICS_METRIC_COUNT + 3]);
+        std::isfinite(rmse1) && std::fabs(rmse1 - std::sqrt(1.25f)) < 1.0e-3f &&
+        std::fabs(autocorr[2] - 3.0f / 76.0f) < 1.0e-3f && std::fabs(autocorr[3] + 17.0f / 38.0f) < 1.0e-3f;
 
     std::cout << "PidWindowedResidualDiagnostics smoke windows=" << window_count << " w0_mean=" << metrics[0]
               << " w0_mae=" << metrics[2] << " w0_rmse=" << metrics[3] << " w0_dw=" << metrics[6]
-              << " w0_autocorr=[" << autocorr[0] << ", " << autocorr[1] << "]" << std::endl;
+              << " w0_autocorr=[" << autocorr[0] << ", " << autocorr[1] << "] w1_rmse=" << rmse1
+              << " w1_autocorr=[" << autocorr[2] << ", " << autocorr[3] << "]" << std::endl;
     std::cout << (passed ? "PASSED" : "FAILED") << std::endl;
 
     return passed ? 0 : 2;

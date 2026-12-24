@@ -63,10 +63,10 @@ ljung_box_q = N * (N + 2) * sum(autocorr[lag]^2 / (N - lag))
 
 ## NPU 映射
 
-当前第一阶段原型采用每条回路一个逻辑工作单元：
+每条回路是一个逻辑工作单元。相邻回路的 `metrics` 和 `autocorr` 都可能共享 GM 缓存行。为避免多核标量 `SetValue` 写回时相互覆盖，Host 以单核启动，顺序处理所有回路。原多核性能数据不代表当前实现。
 
 ```text
-block -> one or more batch rows
+one block -> all batch rows
 for each row:
     scan actual/predicted once for means and residual energy
     scan once for scalar residual metrics

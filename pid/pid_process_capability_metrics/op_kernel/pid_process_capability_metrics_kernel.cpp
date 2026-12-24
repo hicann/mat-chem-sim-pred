@@ -59,7 +59,11 @@ __aicore__ inline void ComputeMetrics(
 
 }  // namespace
 
+#ifdef PID_OPP
+__aicore__ inline void pid_process_capability_metrics_kernel(
+#else
 extern "C" __global__ __aicore__ void pid_process_capability_metrics_kernel(
+#endif
     GM_ADDR values, GM_ADDR lsl, GM_ADDR usl, GM_ADDR metrics, GM_ADDR tiling)
 {
     const __gm__ ProcessCapabilityTilingData* tiling_data =

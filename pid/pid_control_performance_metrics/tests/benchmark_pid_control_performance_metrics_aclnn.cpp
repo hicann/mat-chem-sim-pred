@@ -67,7 +67,7 @@ PerformanceCase MakeCase(int64_t batch, int64_t sample_count)
 
 void StoreMetrics(
     const PerformanceCase& data, int64_t b, double mean, double var_population, double var_sample, double out_count,
-    double iae, double ise, double itae, double max_abs_error, double max_positive, double max_negative,
+    double abs_error_sum, double ise, double itae, double max_abs_error, double max_positive, double max_negative,
     double last_unsettled_time, std::vector<float>& metrics)
 {
     constexpr double kEps = 1.0e-6;
@@ -97,10 +97,10 @@ void StoreMetrics(
     metrics[out + 5U] = static_cast<float>(width / (2.0 * denom_population));
     metrics[out + 6U] = static_cast<float>(std::min(ppu, ppl));
     metrics[out + 7U] = static_cast<float>(harris);
-    metrics[out + 8U] = static_cast<float>(iae);
+    metrics[out + 8U] = static_cast<float>(abs_error_sum * data.sample_interval);
     metrics[out + 9U] = static_cast<float>(ise);
     metrics[out + 10U] = static_cast<float>(itae);
-    metrics[out + 11U] = static_cast<float>(iae / n);
+    metrics[out + 11U] = static_cast<float>(abs_error_sum / n);
     metrics[out + 12U] = static_cast<float>(std::sqrt(ise / std::max(n * data.sample_interval, kEps)));
     metrics[out + 13U] = static_cast<float>(max_abs_error);
     metrics[out + 14U] = static_cast<float>(out_count / n);
@@ -124,7 +124,7 @@ void ComputeRange(const PerformanceCase& data, int64_t begin, int64_t end, std::
         double m2 = 0.0;
         double count = 0.0;
         double out_count = 0.0;
-        double iae = 0.0;
+        double abs_error_sum = 0.0;
         double ise = 0.0;
         double itae = 0.0;
         double max_abs_error = 0.0;
@@ -142,7 +142,7 @@ void ComputeRange(const PerformanceCase& data, int64_t begin, int64_t end, std::
             const double error = sp - pv;
             const double abs_error = std::fabs(error);
             const double time_value = static_cast<double>(i) * data.sample_interval;
-            iae += abs_error * data.sample_interval;
+            abs_error_sum += abs_error;
             ise += error * error * data.sample_interval;
             itae += time_value * abs_error * data.sample_interval;
             max_abs_error = std::max(max_abs_error, abs_error);
@@ -158,7 +158,7 @@ void ComputeRange(const PerformanceCase& data, int64_t begin, int64_t end, std::
         const double var_population = std::max(0.0, m2 / std::max(count, 1.0));
         const double var_sample = m2 / std::max(count - 1.0, 1.0);
         StoreMetrics(
-            data, b, mean, var_population, var_sample, out_count, iae, ise, itae, max_abs_error, max_positive,
+            data, b, mean, var_population, var_sample, out_count, abs_error_sum, ise, itae, max_abs_error, max_positive,
             max_negative, last_unsettled_time, metrics);
     }
 }

@@ -1,0 +1,30 @@
+[
+  {
+    "op": "PidIpdtBatchRolloutScore",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "b", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "delay", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "y0", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "sp", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "kp", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "ki", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "kd", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "best_result", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "best_idx", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "attr": [
+      {"name": "batch", "param_type": "required", "type": "int"},
+      {"name": "candidates", "param_type": "required", "type": "int"},
+      {"name": "sim_steps", "param_type": "required", "type": "int"},
+      {"name": "candidate_tile", "param_type": "optional", "type": "int", "default_value": "64"},
+      {"name": "sample_interval", "param_type": "optional", "type": "float", "default_value": "1.0"},
+      {"name": "settle_band", "param_type": "optional", "type": "float", "default_value": "0.02"},
+      {"name": "overshoot_weight", "param_type": "optional", "type": "float", "default_value": "50.0"},
+      {"name": "settling_weight", "param_type": "optional", "type": "float", "default_value": "0.02"},
+      {"name": "control_weight", "param_type": "optional", "type": "float", "default_value": "0.001"}
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "op": "PidStepResponseFeatures",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "pv_candidates", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "sp", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "features", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "attr": [
+      {"name": "batch", "param_type": "required", "type": "int"},
+      {"name": "candidates", "param_type": "required", "type": "int"},
+      {"name": "sample_count", "param_type": "required", "type": "int"},
+      {"name": "sample_interval", "param_type": "required", "type": "float"},
+      {"name": "settle_band_ratio", "param_type": "required", "type": "float"}
+    ]
+  }
+]

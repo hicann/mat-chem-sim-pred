@@ -124,7 +124,8 @@ target_link_directories(benchmark_pid_sopdt_basis_gemm_pipeline PRIVATE
     ${CMAKE_CURRENT_BINARY_DIR}/lib
 )
 
-target_link_libraries(benchmark_pid_sopdt_basis_gemm_pipeline
+find_package(Threads REQUIRED)
+target_link_libraries(benchmark_pid_sopdt_basis_gemm_pipeline PRIVATE Threads::Threads
     ascendcl
     opapi
     nnopbase
@@ -147,10 +148,18 @@ target_link_directories(benchmark_pid_sopdt_basis_gemm_fit PRIVATE
     ${CMAKE_CURRENT_BINARY_DIR}/lib
 )
 
-target_link_libraries(benchmark_pid_sopdt_basis_gemm_fit
+target_link_libraries(benchmark_pid_sopdt_basis_gemm_fit PRIVATE Threads::Threads
     ascendcl
     pid_sopdt_basis_gemm_fit_host
 )
 
 install(TARGETS pid_sopdt_basis_gemm_fit_host LIBRARY DESTINATION lib)
 install(FILES op_host/pid_sopdt_basis_gemm_fit_host.h DESTINATION include)
+
+if(BUILD_TESTS)
+    enable_testing()
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME pid_sopdt_basis_gemm_fit_reference
+        COMMAND "${Python3_EXECUTABLE}" -m pytest -q -p no:cacheprovider
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pid_sopdt_basis_gemm_fit.py")
+endif()

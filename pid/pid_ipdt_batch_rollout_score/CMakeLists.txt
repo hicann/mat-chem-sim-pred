@@ -121,10 +121,19 @@ target_link_directories(benchmark_pid_ipdt_batch_rollout_score PRIVATE
     ${CMAKE_CURRENT_BINARY_DIR}/lib
 )
 
-target_link_libraries(benchmark_pid_ipdt_batch_rollout_score
+find_package(Threads REQUIRED)
+target_link_libraries(benchmark_pid_ipdt_batch_rollout_score PRIVATE Threads::Threads
     ascendcl
     pid_ipdt_batch_rollout_score_host
 )
 
 install(TARGETS pid_ipdt_batch_rollout_score_host LIBRARY DESTINATION lib)
 install(FILES op_host/pid_ipdt_batch_rollout_score_host.h DESTINATION include)
+
+if(BUILD_TESTS)
+    enable_testing()
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME pid_ipdt_batch_rollout_score_reference
+        COMMAND "${Python3_EXECUTABLE}" -m pytest -q -p no:cacheprovider
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pid_ipdt_batch_rollout_score.py")
+endif()

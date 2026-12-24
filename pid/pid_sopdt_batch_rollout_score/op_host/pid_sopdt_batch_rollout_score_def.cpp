@@ -18,6 +18,10 @@ public:
         this->Input("a1").ParamType(REQUIRED).DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND});
         this->Input("a2").ParamType(REQUIRED).DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND});
         DefineRolloutScore();
+#ifdef PID_OPP
+        this->SetInferShape(optiling::Infer).SetInferDataType(pid_opp::InferTypes<ge::DT_FLOAT, ge::DT_INT32>);
+        this->AICore().SetTiling(optiling::Tile);
+#endif
     }
 };
 

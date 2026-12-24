@@ -50,7 +50,8 @@ extern "C" int32_t aclnnPidResidualDiagnostics(
     tiling.batch = static_cast<uint32_t>(batch);
     tiling.sample_count = static_cast<uint32_t>(sample_count);
     tiling.max_lag = static_cast<uint32_t>(max_lag);
-    tiling.core_num = pid_scalar::ComputeCoreNum(batch);
+    // Scalar stores to adjacent metrics or autocorr rows can share GM cache lines.
+    tiling.core_num = pid_scalar::kSingleCore;
     tiling.metric_count = static_cast<uint32_t>(PID_RESIDUAL_DIAGNOSTICS_METRIC_COUNT);
 
     const auto ret = aclrtMemcpyAsync(

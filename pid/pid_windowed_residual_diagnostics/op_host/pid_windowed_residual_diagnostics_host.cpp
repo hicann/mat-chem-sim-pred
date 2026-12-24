@@ -66,7 +66,6 @@ extern "C" int32_t aclnnPidWindowedResidualDiagnostics(
 
     const int64_t window_count =
         aclnnPidWindowedResidualDiagnosticsGetWindowCount(sample_count, window_size, stride);
-    const int64_t total_windows = batch * window_count;
 
     WindowedResidualDiagnosticsTilingData tiling;
     tiling.batch = static_cast<uint32_t>(batch);
@@ -75,7 +74,8 @@ extern "C" int32_t aclnnPidWindowedResidualDiagnostics(
     tiling.stride = static_cast<uint32_t>(stride);
     tiling.max_lag = static_cast<uint32_t>(max_lag);
     tiling.window_count = static_cast<uint32_t>(window_count);
-    tiling.core_num = pid_scalar::ComputeCoreNum(total_windows);
+    // Both metrics and autocorr can share GM cache lines across adjacent windows.
+    tiling.core_num = pid_scalar::kSingleCore;
     tiling.metric_count = static_cast<uint32_t>(PID_WINDOWED_RESIDUAL_DIAGNOSTICS_METRIC_COUNT);
 
     const auto ret = aclrtMemcpyAsync(

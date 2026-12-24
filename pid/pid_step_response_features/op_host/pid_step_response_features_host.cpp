@@ -65,7 +65,8 @@ extern "C" int32_t aclnnPidStepResponseFeatures(
     tiling.candidates = static_cast<uint32_t>(candidates);
     tiling.sample_count = static_cast<uint32_t>(sample_count);
     tiling.total_tasks = static_cast<uint32_t>(total_tasks);
-    tiling.core_num = pid_scalar::ComputeCoreNum(total_tasks);
+    // Adjacent 12-float feature rows can share GM cache lines during scalar stores.
+    tiling.core_num = pid_scalar::kSingleCore;
     tiling.feature_count = static_cast<uint32_t>(PID_STEP_RESPONSE_FEATURE_COUNT);
     tiling.sample_interval = sample_interval;
     tiling.settle_band_ratio = settle_band_ratio;

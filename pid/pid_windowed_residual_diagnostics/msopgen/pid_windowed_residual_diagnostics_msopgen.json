@@ -1,0 +1,21 @@
+[
+  {
+    "op": "PidWindowedResidualDiagnostics",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "actual", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "predicted", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "metrics", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "autocorr", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "attr": [
+      {"name": "batch", "param_type": "required", "type": "int"},
+      {"name": "sample_count", "param_type": "required", "type": "int"},
+      {"name": "window_size", "param_type": "required", "type": "int"},
+      {"name": "stride", "param_type": "required", "type": "int"},
+      {"name": "max_lag", "param_type": "required", "type": "int"}
+    ]
+  }
+]

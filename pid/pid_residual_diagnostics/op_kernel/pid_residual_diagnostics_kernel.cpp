@@ -13,7 +13,11 @@
 
 using namespace pid_scalar;
 
+#ifdef PID_OPP
+__aicore__ inline void pid_residual_diagnostics_kernel(
+#else
 extern "C" __global__ __aicore__ void pid_residual_diagnostics_kernel(
+#endif
     GM_ADDR actual, GM_ADDR predicted, GM_ADDR metrics, GM_ADDR autocorr, GM_ADDR tiling)
 {
     const __gm__ ResidualDiagnosticsTilingData* tiling_data =
