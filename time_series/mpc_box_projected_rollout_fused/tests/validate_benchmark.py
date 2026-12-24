@@ -66,7 +66,10 @@ class DirectMpcBoxProjectedRollout:
         if not kernel.is_file():
             kernel = build_dir / "lib" / "libmpc_box_projected_rollout_kernel.so"
         ctypes.CDLL(str(kernel))
-        host = ctypes.CDLL(str(build_dir / "libmpc_box_projected_rollout_host.so"))
+        host_path = build_dir / "libmpc_box_projected_rollout_host.so"
+        if not host_path.is_file():
+            host_path = build_dir / "time_series" / "mpc_box_projected_rollout_fused" / host_path.name
+        host = ctypes.CDLL(str(host_path))
         self.fn = host.aclnnMpcBoxProjectedRollout
         self.fn.restype = ctypes.c_int32
         self.fn.argtypes = [ctypes.c_void_p] * 11 + [

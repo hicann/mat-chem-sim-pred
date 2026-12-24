@@ -9,13 +9,13 @@
 # ----------------------------------------------------------------------------
 
 ascendc_library(mpc_box_projected_rollout_kernel SHARED
-    op_kernel/mpc_box_projected_rollout_kernel.cpp)
+    direct/mpc_box_projected_rollout_kernel.cpp)
 ascendc_include_directories(mpc_box_projected_rollout_kernel PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/op_kernel
     ${CMAKE_CURRENT_SOURCE_DIR}/op_host)
 
 add_library(mpc_box_projected_rollout_host SHARED
-    op_host/mpc_box_projected_rollout_host.cpp)
+    direct/mpc_box_projected_rollout_host.cpp)
 target_include_directories(mpc_box_projected_rollout_host PRIVATE
     ${ASCEND_CANN_PACKAGE_PATH}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/op_host
@@ -25,3 +25,11 @@ target_link_directories(mpc_box_projected_rollout_host PRIVATE
 target_link_libraries(mpc_box_projected_rollout_host
     ascendcl
     mpc_box_projected_rollout_kernel)
+
+if(BUILD_TESTS)
+    enable_testing()
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME mpc_box_projected_rollout_fused_reference
+        COMMAND "${Python3_EXECUTABLE}" -m pytest -q -p no:cacheprovider
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mpc_reference_cpu.py")
+endif()

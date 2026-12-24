@@ -17,6 +17,6 @@ target_link_options(test_mace_symcon_fused PRIVATE
 add_test(NAME mace_symcon_fused_smoke
     COMMAND test_mace_symcon_fused 0)
 set(smoke_library_path
-    "${CMAKE_BINARY_DIR}:${CMAKE_BINARY_DIR}/lib:${ASCEND_CANN_PACKAGE_PATH}/lib64:$ENV{LD_LIBRARY_PATH}")
+    "$<TARGET_FILE_DIR:mace_symcon_fused_host>:${CMAKE_BINARY_DIR}/lib:${ASCEND_CANN_PACKAGE_PATH}/lib64:$ENV{LD_LIBRARY_PATH}")
 set_tests_properties(mace_symcon_fused_smoke PROPERTIES
     ENVIRONMENT "LD_LIBRARY_PATH=${smoke_library_path}")

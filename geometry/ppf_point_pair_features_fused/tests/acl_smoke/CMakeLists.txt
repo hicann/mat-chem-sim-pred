@@ -14,4 +14,4 @@ set_target_properties(test_ppf_point_pair_features_fused PROPERTIES
 add_test(NAME ppf_point_pair_features_smoke
     COMMAND test_ppf_point_pair_features_fused 0)
 set_tests_properties(ppf_point_pair_features_smoke PROPERTIES
-    ENVIRONMENT "LD_LIBRARY_PATH=${CMAKE_BINARY_DIR}:${CMAKE_BINARY_DIR}/lib:${ASCEND_CANN_PACKAGE_PATH}/lib64")
+    ENVIRONMENT "LD_LIBRARY_PATH=$<TARGET_FILE_DIR:ppf_point_pair_features_fused_host>:${CMAKE_BINARY_DIR}/lib:${ASCEND_CANN_PACKAGE_PATH}/lib64:$ENV{LD_LIBRARY_PATH}")

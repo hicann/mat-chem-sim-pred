@@ -14,4 +14,4 @@ set_target_properties(test_dimenet_triplet_angle_fused PROPERTIES
 add_test(NAME dimenet_triplet_angle_smoke
     COMMAND test_dimenet_triplet_angle_fused 0)
 set_tests_properties(dimenet_triplet_angle_smoke PROPERTIES
-    ENVIRONMENT "LD_LIBRARY_PATH=${CMAKE_BINARY_DIR}:${CMAKE_BINARY_DIR}/lib:${ASCEND_CANN_PACKAGE_PATH}/lib64")
+    ENVIRONMENT "LD_LIBRARY_PATH=$<TARGET_FILE_DIR:dimenet_triplet_angle_fused_host>:${CMAKE_BINARY_DIR}/lib:${ASCEND_CANN_PACKAGE_PATH}/lib64:$ENV{LD_LIBRARY_PATH}")

@@ -1,5 +1,5 @@
 # Test report
 
-On Windows after migration: `python -m pytest tests -q`: 5 passed. The skipped modules require PyTorch/NPU where present. `ruff check` and `ruff format --check` are run on this operator directory. Historical device results are described in [benchmark.md](benchmark.md).
+Windows, Python 3.10: `py -3.10 -m pytest -p no:cacheprovider tests -q`: 10 passed. These include CPU reference checks, an analytic two-step projected gradient case and static agreement between the JSON, OpDef, tiling and device entry points. `ruff check --isolated --select E9,F tests` passed. Historical device results are described in [benchmark.md](benchmark.md).
 
-No NPU or formal ACLNN integration test has been run on this migrated repository snapshot. This is a review candidate using an experimental direct-launch C ABI, despite the aclnn-prefixed symbol name. It is not the standard two-stage aclTensor/workspace/executor ACLNN interface. The caller is responsible for valid device allocations, dtype, layout, non-overlap and stream lifetime. MPC does not yet provide an OpDef or msopgen registration.
+These CPU results do not establish CANN build or NPU correctness. The [ACLNN smoke](../examples/test_aclnn_mpc_box_projected_rollout_fused.cpp) checks the exact binary-representable plan `[-0.375, -0.25]` and command `[-0.375]` on device. It was not run in the Windows test environment.

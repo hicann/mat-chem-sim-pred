@@ -11,4 +11,4 @@ target_link_libraries(test_aclnn_csr_signed_cross_mean_pack_fused PRIVATE
 add_test(NAME csr_signed_cross_mean_pack_smoke
     COMMAND test_aclnn_csr_signed_cross_mean_pack_fused 0)
 set_tests_properties(csr_signed_cross_mean_pack_smoke PROPERTIES
-    ENVIRONMENT "LD_LIBRARY_PATH=${CMAKE_BINARY_DIR}:${CMAKE_BINARY_DIR}/lib:$ENV{LD_LIBRARY_PATH}")
+    ENVIRONMENT "LD_LIBRARY_PATH=$<TARGET_FILE_DIR:csr_signed_cross_mean_pack_fused_host>:${CMAKE_BINARY_DIR}/lib:$ENV{LD_LIBRARY_PATH}")

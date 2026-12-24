@@ -151,6 +151,18 @@ def test_host_gate_mirror_rejects_excessive_iters():
     assert not host_params_accepted(4, 10, 2, 1, 10, 0.05, pointers_ok=False)
 
 
+def test_two_step_analytic_costate_and_clipping():
+    """Only the first control reaches the lower bound after one gradient step."""
+    one = np.ones((1, 1, 1), np.float32)
+    controls, command = mpc_box_projected_rollout(
+        np.array([[2]], np.float32), np.zeros((1, 2, 1), np.float32), one, one,
+        np.array([[[0], [1]]], np.float32), one.ravel(), one.ravel(),
+        np.array([-0.375], np.float32), one.ravel(), (1, 0.25),
+    )
+    np.testing.assert_array_equal(controls, [[[-0.375], [-0.25]]])
+    np.testing.assert_array_equal(command, [[-0.375]])
+
+
 def test_validate_benchmark_help_without_npu():
     script = ROOT / "tests" / "validate_benchmark.py"
     proc = subprocess.run(

@@ -97,7 +97,10 @@ build_single() (
             || { echo "[FAIL] $op — ctest inventory failed"; return 1; }
         printf '%s\n' "$test_inventory" | grep -Eq 'Total Tests: [1-9][0-9]*' \
             || { echo "[FAIL] $op — no CTest tests registered"; return 1; }
-        ( cd "$build_dir" && ctest --output-on-failure -j "$JOBS" ) \
+        # Host libraries live in the nested operator tree; Ascend C puts kernels in lib/.
+        ( cd "$build_dir" && \
+            LD_LIBRARY_PATH="$PWD/$op:$PWD/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+            ctest --output-on-failure -j "$JOBS" ) \
             || { echo "[FAIL] $op — ctest failed"; return 1; }
     fi
     echo "[ OK ] $op"

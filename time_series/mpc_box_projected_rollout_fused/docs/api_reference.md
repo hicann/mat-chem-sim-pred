@@ -1,4 +1,12 @@
-# API reference (experimental C ABI)
+# API reference
+
+## Packaged ACLNN (Ascend 910B)
+
+`MpcBoxProjectedRolloutFused` takes nine required ND FP32 tensors in the order below (`x0`, `u_init`, `a`, `b_mat`, `x_ref`, `q_diag`, `r_diag`, `u_min`, `u_max`), then required attributes `num_iters` (int) and `step_size` (float), and two ND FP32 outputs `u_opt`, `u0_cmd`. Shapes and attribute limits are shown below. `B` must be in `1..INT32_MAX`. Dimensions come from the input shapes, not additional attributes. Tiling validates the concrete dimensions and shared batch, horizon, state and control sizes. The caller must supply ordered box bounds.
+
+Use `aclnnMpcBoxProjectedRolloutFusedGetWorkspaceSize` and then `aclnnMpcBoxProjectedRolloutFused` with the returned executor and workspace size. The kernel requests zero user workspace. See the [two-stage smoke test](../examples/test_aclnn_mpc_box_projected_rollout_fused.cpp).
+
+## Experimental direct C ABI
 
 ```cpp
 int32_t aclnnMpcBoxProjectedRollout(

@@ -66,6 +66,9 @@ run_smoke() (
     toolkit="${ASCEND_HOME_PATH:-${ASCEND_TOOLKIT_HOME:-}}"
     op_root="$REPO_ROOT/$op"
     smoke_src="$op_root/examples/test_aclnn_${op##*/}.cpp"
+    if [ -f "$op_root/opp/test_aclnn_${op##*/}.cpp" ]; then
+        smoke_src="$op_root/opp/test_aclnn_${op##*/}.cpp"
+    fi
     [ -n "$toolkit" ] && [ -d "$toolkit/include" ] || die "CANN headers not found"
     [ -f "$smoke_src" ] || die "$op has no ACLNN smoke source at $smoke_src"
     api="$vendor/op_api"
@@ -76,7 +79,7 @@ run_smoke() (
         -I"$toolkit/include" "$api/lib/libcust_opapi.so" -L"$toolkit/lib64" \
         -lnnopbase -lascendcl -ldl -Wl,-rpath,"$api/lib" -o "$target"
     ldd "$target" | grep -F "libcust_opapi.so => $api/lib/libcust_opapi.so ("
-    "$target" "$device"
+    MATCHEM_SMOKE_DEVICE="$device" "$target" "$device"
 )
 
 while IFS=$'\t' read -r op package; do
@@ -90,9 +93,41 @@ while IFS=$'\t' read -r op package; do
     [ "${#env_scripts[@]}" -eq 1 ] || die "$package did not install exactly one vendor environment"
     vendor="${env_scripts[0]%/bin/set_env.bash}"
     [ -f "$vendor/op_api/lib/libcust_opapi.so" ] || die "$package is missing the installed ACLNN library"
-    [ -f "$vendor/op_api/include/aclnn_${op##*/}.h" ] || die "$package is missing the installed ACLNN header"
+    stems=("${op##*/}")
+    if [ -d "$REPO_ROOT/$op/opp/op_kernel" ]; then
+        stems=()
+        for entry in "$REPO_ROOT/$op/opp/op_kernel/"*.cpp; do
+            [ -f "$entry" ] || die "$op has no OPP kernel entry"
+            stems+=("$(basename "$entry" .cpp)")
+        done
+    fi
+    for stem in "${stems[@]}"; do
+        [ -f "$vendor/op_api/include/aclnn_${stem}.h" ] || die "$package is missing aclnn_${stem}.h"
+    done
     kernel_dir="$vendor/op_impl/ai_core/tbe/kernel"
     [ -d "$kernel_dir" ] || die "$package is missing the installed kernel directory"
+    if [ -d "$REPO_ROOT/$op/opp/op_kernel" ]; then
+        for stem in "${stems[@]}"; do
+            [ -n "$(find "$kernel_dir" -type f -path "*/$stem/*.o" -size +0c -print -quit)" ] \
+                || die "$package is missing the $stem device binary"
+        done
+        python3 - "$REPO_ROOT/$op" "$vendor/op_api/lib/libcust_opapi.so" <<'PYTHON'
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+prototype, = (root / 'msopgen').glob('*.json')
+symbols = subprocess.check_output(['nm', '-D', '--defined-only', sys.argv[2]], text=True)
+exports = {line.split()[-1].split('@')[0] for line in symbols.splitlines() if line.strip()}
+for entry in json.loads(prototype.read_text(encoding='utf-8')):
+    for suffix in ('', 'GetWorkspaceSize'):
+        symbol = 'aclnn' + entry['op'] + suffix
+        if symbol not in exports:
+            raise SystemExit(f'Missing ACLNN export: {symbol}')
+PYTHON
+    fi
     [ -n "$(find "$kernel_dir" -type f -name '*.o' -print -quit)" ] || die "$package contains no device binary"
     smoke="not_requested"
     if [ -n "$device" ]; then

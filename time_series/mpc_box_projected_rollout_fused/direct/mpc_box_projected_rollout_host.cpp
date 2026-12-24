@@ -14,6 +14,7 @@
 #include "acl/acl.h"
 #include "mpc_box_projected_rollout_tiling.h"
 
+// Direct launch only: the generated OPP host must not link against aclrtlaunch_*.
 namespace {
 constexpr uint32_t kMaxBlocks = 40U;
 }

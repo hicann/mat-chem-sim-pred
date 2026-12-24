@@ -1,0 +1,25 @@
+[
+  {
+    "op": "MpcBoxProjectedRolloutFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "x0", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "u_init", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "a", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "b_mat", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "x_ref", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "q_diag", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "r_diag", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "u_min", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "u_max", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "u_opt", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "u0_cmd", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "attr": [
+      {"name": "num_iters", "param_type": "required", "type": "int"},
+      {"name": "step_size", "param_type": "required", "type": "float"}
+    ]
+  }
+]

@@ -108,24 +108,55 @@ for op in "${OPS[@]}"; do
     project="$WORK_DIR/$name"
     log "msopgen gen $op -> $project"
     rm -rf "$project"
-    "$MSOPGEN_BIN" gen -i "$json" -f "$FRAMEWORK" -c "$SOC_ARG" -lan cpp -out "$project"
+    # For a multi-entry package generate one scaffold non-interactively. The
+    # explicit opp/ sources below register and build all entry points.
+    gen_args=()
+    if [ -d "$op/opp/op_host" ]; then
+        primary=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))[0]["op"])' "$json")
+        gen_args=(-op "$primary")
+    fi
+    "$MSOPGEN_BIN" gen -i "$json" ${gen_args[@]+"${gen_args[@]}"} -f "$FRAMEWORK" -c "$SOC_ARG" -lan cpp -out "$project"
 
-    # msopgen 生成工程只带骨架；用仓内实现覆盖 op_host/op_kernel。
-    cp -rf "$op/op_host/." "$project/op_host/"
-    cp -rf "$op/op_kernel/." "$project/op_kernel/"
+    # Direct-launch operators can supply separate ACLNN registration and entry points.
+    if [ -d "$op/opp/op_host" ]; then
+        [ -d "$op/opp/op_kernel" ] || die "$op — missing opp/op_kernel"
+        for part in op_host op_kernel; do
+            for src in "$project/$part"/*.cpp "$project/$part"/*_tiling.h; do
+                [ ! -f "$src" ] || rm -f -- "$src"
+            done
+            for src in "$op/$part"/*.h "$op/$part"/*.inc "$op/$part"/*_def.cpp "$op/$part"/*_kernel.cpp; do
+                [ -f "$src" ] || continue
+                file=${src##*/}
+                if [[ "$file" == *.cpp ]]; then
+                    file="${file%.cpp}.h"
+                fi
+                cp "$src" "$project/$part/$file"
+            done
+            cp -r "$op/opp/$part/." "$project/$part/"
+        done
+        for src in "$op"/*.h; do
+            [ ! -f "$src" ] || cp "$src" "$project/"
+        done
+    else
+        cp -rf "$op/op_host/." "$project/op_host/"
+        cp -rf "$op/op_kernel/." "$project/op_kernel/"
+    fi
 
     # Split Host sources already register the operator. Keep only that registration.
-    if [ -f "$op/op_host/${name}_def.cpp" ] && [ ! -f "$op/op_host/${name}.cpp" ]; then
+    if [ ! -d "$op/opp/op_host" ] && [ -f "$op/op_host/${name}_def.cpp" ] && [ ! -f "$op/op_host/${name}.cpp" ]; then
         rm -f -- "$project/op_host/${name}.cpp"
     fi
     # msopgen associates the generated kernel filename with the operator metadata.
-    if [ -f "$op/op_kernel/${name}_kernel.cpp" ] && [ -f "$project/op_kernel/${name}.cpp" ] \
+    if [ ! -d "$op/opp/op_host" ] && [ -f "$op/op_kernel/${name}_kernel.cpp" ] && [ -f "$project/op_kernel/${name}.cpp" ] \
         && [ ! -f "$op/op_kernel/${name}.cpp" ]; then
         mv -f -- "$project/op_kernel/${name}_kernel.cpp" "$project/op_kernel/${name}.cpp"
     fi
 
     # 族共享头：op_host 里的 "../../common/..." 依赖族 common/。
     family="$(dirname "$op")"
+    for src in "$family"/*.h; do
+        [ ! -f "$src" ] || cp "$src" "$WORK_DIR/"
+    done
     if [ -d "$family/common" ]; then
         mkdir -p "$WORK_DIR/common"
         cp -rf "$family/common/." "$WORK_DIR/common/"
