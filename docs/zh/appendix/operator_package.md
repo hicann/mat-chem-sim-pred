@@ -17,8 +17,8 @@
 
 边界与现状：
 
-- 共有 **39 个目录**包含 `msopgen/*.json`（`md/` 8 个、`time_series/` 31 个），其中 **21 个纳入常规构建**（分别为 7 和 14）。这只是原型覆盖数，不代表已成功产包。缺少原型时默认跳过；`--package-require-all` 会使本批次失败。
-- `mace_conv_tp_fused` 和 `mace_symcon_fused` 各有前向和反向两个 JSON。`scripts/package_opp.sh` 每目录只取 `find` 返回的首个 JSON，不保证顺序，也不会自动合并多份原型。验证时需确认实际覆盖的接口。
+- 原型覆盖见[交付基线](operator_standard.md#2-当前基线)。缺少原型时默认跳过；`--package-require-all` 会使本批次失败。
+- 为同一目录中的多个公开入口提供一份数组格式的 JSON。`mace_conv_tp_fused` 和 `mace_symcon_fused` 分别在同一包内提供前向和反向接口。生成工程以首项创建骨架，`opp/` 中的代码注册全部入口。不要将同名的直调接口与安装后的 ACLNN 接口混用。
 - 实机验证记录：`fused_rfft_spectral_filter` 已完成 Ascend910B1 目标打包、隔离安装与 910B3 实机 ACLNN 数值验证（详见 [operator_standard.md](operator_standard.md#6-opp-打包与安装验证)）。
 - 真实打包依赖 ARM + CANN 的 `msopgen` 和生成工程的 `build.sh`；本机没有 CANN 时只能做编排级契约验证（`tests/ut/test_package_contract.py`）。
 - 打包尚未接入 PR 阻断门禁；待各批次目标算子补齐 `msopgen` 原型与 UT 后，再逐步切换为 Compile 产包 + UT 装包消费。
@@ -51,7 +51,7 @@ build_out/opp/
 └── manifest.json
 ```
 
-`manifest.json` 记录 SOC、framework、包数量和算子到包文件名的映射。安装验证要求非空清单，逐包检查 vendor 环境、ACLNN 库与头文件及设备二进制。提供设备号时，还需每个算子有 `examples/test_aclnn_<算子名>.cpp`，脚本将其与安装包内的 `libcust_opapi.so` 链接后运行。结果见包目录的 `verification.tsv` 和按包生成的 `.smoke.log`；`not_requested` 表示未做实机验证。
+`manifest.json` 记录 SOC、framework、包数量和文件名。安装时逐包检查 vendor 环境、ACLNN 库、头文件及设备二进制。指定逻辑设备号后，脚本优先编译 `opp/test_aclnn_<算子名>.cpp`，若不存在则使用 `examples/` 下的同名文件，并链接安装包内的 `libcust_opapi.so`。结果见 `verification.tsv` 和 `.smoke.log`；`not_requested` 表示未做实机验证。
 
 ## 4. 打包流程
 
