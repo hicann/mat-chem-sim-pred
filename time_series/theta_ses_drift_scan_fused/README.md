@@ -5,11 +5,14 @@
 ## Build
 
 ```bash
-bash build.sh --soc=Ascend910B1 time_series/theta_ses_drift_scan_fused
+bash build.sh --build-only --soc=Ascend910B1 time_series/theta_ses_drift_scan_fused
 ```
 
 ## Test
 
 ```bash
 python3 -m pytest -q time_series/theta_ses_drift_scan_fused/tests/test_theta_ses_drift_scan_reference.py
+# From the repository root on an NPU with torch_npu; loads both libraries from build/$op/lib.
+op=time_series/theta_ses_drift_scan_fused
+python3 "$op/tests/validate_benchmark.py" --build-dir "build/$op"
 ```

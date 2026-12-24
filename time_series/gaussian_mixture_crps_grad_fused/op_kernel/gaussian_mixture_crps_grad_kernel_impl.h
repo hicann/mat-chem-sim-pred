@@ -8,6 +8,8 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
+#pragma once
+
 /**
  * 128-Wide Batched-Row Vectorized Closed-Form Gaussian Mixture CRPS & Gradients Kernel.
  *
@@ -16,12 +18,14 @@
  * slashing pipeline barriers by >15x with zero [B, K, K] global-memory materialization.
  */
 
-#include "kernel_operator.h"
+#include "../../common/forecast_tile_io.h"
 #include "../op_host/gaussian_mixture_crps_grad_tiling.h"
 
 using namespace AscendC;
 
 namespace {
+using forecast_tile::LoadRow;
+using forecast_tile::StoreRow;
 
 constexpr uint32_t kTile = 64U;
 constexpr uint32_t kMaxK = 16U;
@@ -64,14 +68,10 @@ public:
         Duplicate(zerosBuf_.Get<float>(), 0.0f, kPairVec);
         pipe_barrier(PIPE_V);
 
-        const uint32_t numTiles = (batchSize_ + kTile - 1U) / kTile;
-        const uint32_t block = GetBlockIdx();
-        const uint32_t blocks = GetBlockNum();
-        for (uint32_t tile = block; tile < numTiles; tile += blocks) {
-            const uint32_t bStart = tile * kTile;
-            const uint32_t rem = batchSize_ - bStart;
-            const uint32_t count = rem < kTile ? rem : kTile;
-            ProcessBatchTile(bStart, count);
+        forecast_tile::BatchTiles tiles(batchSize_, kTile);
+        uint32_t start, count;
+        while (tiles.Next(start, count)) {
+            ProcessBatchTile(start, count);
         }
     }
 
@@ -452,21 +452,6 @@ private:
         pipe_barrier(PIPE_ALL);
     }
 
-    __aicore__ inline void LoadRow(
-        const LocalTensor<float>& dst, const GlobalTensor<float>& src, uint64_t offset, uint32_t elements)
-    {
-        DataCopyExtParams params{1, elements * static_cast<uint32_t>(sizeof(float)), 0, 0, 0};
-        DataCopyPadExtParams<float> pad{false, 0, 0, 0.0f};
-        DataCopyPad(dst, src[offset], params, pad);
-    }
-
-    __aicore__ inline void StoreRow(
-        const GlobalTensor<float>& dst, uint64_t offset, const LocalTensor<float>& src, uint32_t elements)
-    {
-        DataCopyExtParams params{1, elements * static_cast<uint32_t>(sizeof(float)), 0, 0, 0};
-        DataCopyPad(dst[offset], src, params);
-    }
-
     TPipe pipe_;
     TBuf<TPosition::VECCALC> ioBuf_, yBuf_, wSoaBuf_, muSoaBuf_, sigSoaBuf_, gwSoaBuf_, gmuSoaBuf_, gsigSoaBuf_;
     TBuf<TPosition::VECCALC> crpsBuf_, deltaBuf_, sBuf_, zBuf_, pdfBuf_, cdfBuf_, aValBuf_, tBuf_, polyBuf_;
@@ -477,13 +462,3 @@ private:
 };
 
 }  // namespace
-
-extern "C" __global__ __aicore__ void gaussian_mixture_crps_grad_kernel(
-    GM_ADDR yTarget, GM_ADDR weights, GM_ADDR means, GM_ADDR stds,
-    GM_ADDR crpsOut, GM_ADDR gradWeightOut, GM_ADDR gradMeanOut, GM_ADDR gradStdOut,
-    GaussianMixtureCrpsGradTiling tiling)
-{
-    GaussianMixtureCrpsGradKernel kernel;
-    kernel.Init(yTarget, weights, means, stds, crpsOut, gradWeightOut, gradMeanOut, gradStdOut, tiling);
-    kernel.Process();
-}

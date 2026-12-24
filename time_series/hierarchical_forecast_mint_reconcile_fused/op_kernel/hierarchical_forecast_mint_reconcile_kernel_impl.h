@@ -8,6 +8,8 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
+#pragma once
+
 /**
  * 16-Wide Batch-SIMD Hierarchical Time-Series MinT / WLS Optimal Reconciliation &
  * Non-Negative FISTA Projection Kernel.
@@ -17,12 +19,14 @@
  * non-negative projection steps b >= 0, and outputs coherent hierarchy y_rec = S b and WLS loss.
  */
 
-#include "kernel_operator.h"
+#include "../../common/forecast_tile_io.h"
 #include "../op_host/hierarchical_forecast_mint_reconcile_tiling.h"
 
 using namespace AscendC;
 
 namespace {
+using forecast_tile::LoadRow;
+using forecast_tile::StoreRow;
 
 constexpr uint32_t kTile = 16U;
 constexpr uint32_t kMaxN = 24U;
@@ -62,14 +66,10 @@ public:
     {
         LoadRow(sumBuf_.Get<float>(), sumGm_, 0U, nmElems_);
         pipe_barrier(PIPE_ALL);
-        const uint32_t numTiles = (batchSize_ + kTile - 1U) / kTile;
-        const uint32_t block = GetBlockIdx();
-        const uint32_t blocks = GetBlockNum();
-        for (uint32_t tile = block; tile < numTiles; tile += blocks) {
-            const uint32_t bStart = tile * kTile;
-            const uint32_t rem = batchSize_ - bStart;
-            const uint32_t count = rem < kTile ? rem : kTile;
-            ProcessBatchTile(bStart, count);
+        forecast_tile::BatchTiles tiles(batchSize_, kTile);
+        uint32_t start, count;
+        while (tiles.Next(start, count)) {
+            ProcessBatchTile(start, count);
         }
     }
 
@@ -371,21 +371,6 @@ private:
         pipe_barrier(PIPE_ALL);
     }
 
-    __aicore__ inline void LoadRow(
-        const LocalTensor<float>& dst, const GlobalTensor<float>& src, uint64_t offset, uint32_t elements)
-    {
-        DataCopyExtParams params{1, elements * static_cast<uint32_t>(sizeof(float)), 0, 0, 0};
-        DataCopyPadExtParams<float> pad{false, 0, 0, 0.0f};
-        DataCopyPad(dst, src[offset], params, pad);
-    }
-
-    __aicore__ inline void StoreRow(
-        const GlobalTensor<float>& dst, uint64_t offset, const LocalTensor<float>& src, uint32_t elements)
-    {
-        DataCopyExtParams params{1, elements * static_cast<uint32_t>(sizeof(float)), 0, 0, 0};
-        DataCopyPad(dst[offset], src, params);
-    }
-
     TPipe pipe_;
     TBuf<TPosition::VECCALC> sumBuf_, ioBuf_, yHatSoaBuf_, wSoaBuf_, yRecSoaBuf_;
     TBuf<TPosition::VECCALC> hSoaBuf_, gSoaBuf_, bSoaBuf_, zSoaBuf_, bPrevSoaBuf_, gradSoaBuf_;
@@ -396,13 +381,3 @@ private:
 };
 
 }  // namespace
-
-extern "C" __global__ __aicore__ void hierarchical_forecast_mint_reconcile_kernel(
-    GM_ADDR yHat, GM_ADDR wInv, GM_ADDR sumMat,
-    GM_ADDR yRecOut, GM_ADDR bBottomOut, GM_ADDR wlsLossOut,
-    HierarchicalForecastMintReconcileTiling tiling)
-{
-    HierarchicalForecastMintReconcileKernel kernel;
-    kernel.Init(yHat, wInv, sumMat, yRecOut, bBottomOut, wlsLossOut, tiling);
-    kernel.Process();
-}

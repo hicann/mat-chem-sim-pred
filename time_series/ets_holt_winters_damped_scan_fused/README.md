@@ -6,9 +6,9 @@
 
 ```bash
 # From the repository root
-bash build.sh --soc=Ascend910C time_series/ets_holt_winters_damped_scan_fused
-cd time_series/ets_holt_winters_damped_scan_fused
-pytest tests/test_ets_holt_winters_damped_scan_reference.py
-# Legacy benchmark: point BENCH_LIB_DIR to compatible *_kernel.so and *_host.so libraries.
-python3 tests/validate_benchmark.py --build-dir "${BENCH_LIB_DIR:?set BENCH_LIB_DIR}"
+op=time_series/ets_holt_winters_damped_scan_fused
+bash build.sh --build-only --soc=Ascend910C "$op"
+python3 -m pytest -q "$op/tests/test_ets_holt_winters_damped_scan_reference.py"
+# On an NPU with torch_npu; loads the kernel and host from build/$op/lib.
+python3 "$op/tests/validate_benchmark.py" --build-dir "build/$op"
 ```

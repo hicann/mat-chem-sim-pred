@@ -10,7 +10,26 @@
 add_matchem_operator(
     NAME theta_ses_drift_scan_fused
     SKIP_TESTS ON
-    KERNEL ${CMAKE_CURRENT_SOURCE_DIR}/op_kernel/theta_ses_drift_scan_kernel.cpp
-    HOST
-        ${CMAKE_CURRENT_SOURCE_DIR}/op_host/theta_ses_drift_scan_fused_def.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/op_host/theta_ses_drift_scan_host.cpp)
+    KERNEL ${CMAKE_CURRENT_SOURCE_DIR}/op_kernel/theta_ses_drift_scan_kernel_entry.cpp
+    HOST ${CMAKE_CURRENT_SOURCE_DIR}/op_host/theta_ses_drift_scan_fused_def.cpp)
+
+# Direct launch must not load the graph registration library.
+set_target_properties(theta_ses_drift_scan_fused_kernel_lib PROPERTIES
+    OUTPUT_NAME theta_ses_drift_scan_kernel
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+add_library(theta_ses_drift_scan_host SHARED op_host/theta_ses_drift_scan_host.cpp)
+target_include_directories(theta_ses_drift_scan_host PRIVATE ${ASCEND_CANN_PACKAGE_PATH}/include)
+target_link_directories(theta_ses_drift_scan_host PRIVATE ${ASCEND_CANN_PACKAGE_PATH}/lib64)
+target_link_libraries(theta_ses_drift_scan_host PRIVATE
+    theta_ses_drift_scan_fused_kernel_lib ascendcl)
+set_target_properties(theta_ses_drift_scan_host PROPERTIES
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
+    BUILD_RPATH "$ORIGIN")
+
+if(BUILD_TESTS)
+    enable_testing()
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME theta_ses_drift_scan_fused_reference
+        COMMAND "${Python3_EXECUTABLE}" -m pytest -q -p no:cacheprovider
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_theta_ses_drift_scan_reference.py")
+endif()

@@ -8,6 +8,8 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
+#pragma once
+
 /**
  * 64-Wide Channel-SIMD Damped Theta / SES-Drift Sequential Scan & Multi-Horizon Forecast Kernel.
  *
@@ -16,12 +18,14 @@
  * damped-drift Theta forecast horizons without intermediate global-memory roundtrips.
  */
 
-#include "kernel_operator.h"
+#include "../../common/forecast_tile_io.h"
 #include "../op_host/theta_ses_drift_scan_tiling.h"
 
 using namespace AscendC;
 
 namespace {
+using forecast_tile::LoadRow;
+using forecast_tile::StoreRow;
 
 constexpr uint32_t kTile = 64U;
 
@@ -192,21 +196,6 @@ private:
         }
     }
 
-    __aicore__ inline void LoadRow(
-        const LocalTensor<float>& dst, const GlobalTensor<float>& src, uint64_t offset, uint32_t elements)
-    {
-        DataCopyExtParams params{1, elements * static_cast<uint32_t>(sizeof(float)), 0, 0, 0};
-        DataCopyPadExtParams<float> pad{false, 0, 0, 0.0f};
-        DataCopyPad(dst, src[offset], params, pad);
-    }
-
-    __aicore__ inline void StoreRow(
-        const GlobalTensor<float>& dst, uint64_t offset, const LocalTensor<float>& src, uint32_t elements)
-    {
-        DataCopyExtParams params{1, elements * static_cast<uint32_t>(sizeof(float)), 0, 0, 0};
-        DataCopyPad(dst[offset], src, params);
-    }
-
     TPipe pipe_;
     TBuf<TPosition::VECCALC> yBuf_, levelBuf_, alphaBuf_, oneMinusAlphaBuf_, slopeBuf_;
     TBuf<TPosition::VECCALC> fittedBuf_, errBuf_, sumBuf_, compBuf_, tmpBuf_, corrBuf_;
@@ -216,13 +205,3 @@ private:
 };
 
 }  // namespace
-
-extern "C" __global__ __aicore__ void theta_ses_drift_scan_kernel(
-    GM_ADDR ySeq, GM_ADDR lInit, GM_ADDR alpha, GM_ADDR driftSlope,
-    GM_ADDR fittedOut, GM_ADDR forecastOut, GM_ADDR mseOut,
-    ThetaSesDriftScanTiling tiling)
-{
-    ThetaSesDriftScanKernel kernel;
-    kernel.Init(ySeq, lInit, alpha, driftSlope, fittedOut, forecastOut, mseOut, tiling);
-    kernel.Process();
-}

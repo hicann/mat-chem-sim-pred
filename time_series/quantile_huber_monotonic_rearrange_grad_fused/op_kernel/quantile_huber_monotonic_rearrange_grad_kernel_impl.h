@@ -8,6 +8,8 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
+#pragma once
+
 /**
  * 128-Wide Vector Odd-Even Transposition Involution Network for Chernozhukov Monotonic
  * Quantile Rearrangement + Asymmetric Quantile-Huber Loss + Reverse-Involution Gradient Routing.
@@ -18,12 +20,14 @@
  * instructions (Compare + Min/Max forward, Select reverse involution) and zero scalar loops!
  */
 
-#include "kernel_operator.h"
+#include "../../common/forecast_tile_io.h"
 #include "../op_host/quantile_huber_monotonic_rearrange_grad_tiling.h"
 
 using namespace AscendC;
 
 namespace {
+using forecast_tile::LoadRow;
+using forecast_tile::StoreRow;
 
 constexpr uint32_t kTile = 128U;
 constexpr uint32_t kMaxQ = 32U;
@@ -236,23 +240,6 @@ private:
         pipe_barrier(PIPE_V);
     }
 
-    __aicore__ inline void LoadRow(
-        const LocalTensor<float>& dst, const GlobalTensor<float>& src,
-        uint64_t offset, uint32_t elements)
-    {
-        DataCopyExtParams params{1, elements * static_cast<uint32_t>(sizeof(float)), 0, 0, 0};
-        DataCopyPadExtParams<float> pad{false, 0, 0, 0.0f};
-        DataCopyPad(dst, src[offset], params, pad);
-    }
-
-    __aicore__ inline void StoreRow(
-        const GlobalTensor<float>& dst, uint64_t offset,
-        const LocalTensor<float>& src, uint32_t elements)
-    {
-        DataCopyExtParams params{1, elements * static_cast<uint32_t>(sizeof(float)), 0, 0, 0};
-        DataCopyPad(dst[offset], src, params);
-    }
-
     TPipe pipe_;
     TBuf<TPosition::VECCALC> levelsBuf_, valSoaBuf_, gradSoaBuf_, maskBankBuf_;
     TBuf<TPosition::VECCALC> yTileBuf_, lossTileBuf_, minBuf_, maxBuf_;
@@ -268,15 +255,3 @@ private:
 };
 
 }  // namespace
-
-extern "C" __global__ __aicore__ void quantile_huber_monotonic_rearrange_grad_kernel(
-    GM_ADDR rawQuantiles, GM_ADDR targets, GM_ADDR quantileLevels,
-    GM_ADDR rearrangedOut, GM_ADDR gradRawOut, GM_ADDR rowLossOut,
-    QuantileHuberMonotonicRearrangeGradTiling tiling)
-{
-    QuantileHuberMonotonicRearrangeGradKernel kernel;
-    kernel.Init(
-        rawQuantiles, targets, quantileLevels,
-        rearrangedOut, gradRawOut, rowLossOut, tiling);
-    kernel.Process();
-}

@@ -8,17 +8,21 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
+#pragma once
+
 /**
  * 64-Wide Series-Major [T, C] UB Ring-Buffer Damped Additive Holt-Winters ETS(A, Ad, A)
  * State-Space Triple Exponential Smoothing + Multi-Horizon Forecast + Innovation SSE Kernel.
  */
 
-#include "kernel_operator.h"
+#include "../../common/forecast_tile_io.h"
 #include "../op_host/ets_holt_winters_damped_scan_tiling.h"
 
 using namespace AscendC;
 
 namespace {
+using forecast_tile::LoadRow;
+using forecast_tile::StoreRow;
 
 constexpr uint32_t kTile = 64U;
 constexpr uint32_t kMaxSeason = 32U;
@@ -218,23 +222,6 @@ private:
         }
     }
 
-    __aicore__ inline void LoadRow(
-        const LocalTensor<float>& dst, const GlobalTensor<float>& src,
-        uint64_t offset, uint32_t elements)
-    {
-        DataCopyExtParams params{1, elements * static_cast<uint32_t>(sizeof(float)), 0, 0, 0};
-        DataCopyPadExtParams<float> pad{false, 0, 0, 0.0f};
-        DataCopyPad(dst, src[offset], params, pad);
-    }
-
-    __aicore__ inline void StoreRow(
-        const GlobalTensor<float>& dst, uint64_t offset,
-        const LocalTensor<float>& src, uint32_t elements)
-    {
-        DataCopyExtParams params{1, elements * static_cast<uint32_t>(sizeof(float)), 0, 0, 0};
-        DataCopyPad(dst[offset], src, params);
-    }
-
     TPipe pipe_;
     TBuf<TPosition::VECCALC> levelBuf_, trendBuf_, seasonRingBuf_;
     TBuf<TPosition::VECCALC> alphaBuf_, betaBuf_, gammaBuf_, phiBuf_, phiCumBuf_, phiPowBuf_;
@@ -249,17 +236,3 @@ private:
 };
 
 }  // namespace
-
-extern "C" __global__ __aicore__ void ets_holt_winters_damped_scan_kernel(
-    GM_ADDR seriesY, GM_ADDR initLevel, GM_ADDR initTrend, GM_ADDR initSeason,
-    GM_ADDR alphaParam, GM_ADDR betaParam, GM_ADDR gammaParam, GM_ADDR phiParam,
-    GM_ADDR fittedOut, GM_ADDR forecastOut, GM_ADDR sseOut,
-    EtsHoltWintersDampedScanTiling tiling)
-{
-    EtsHoltWintersDampedScanKernel kernel;
-    kernel.Init(
-        seriesY, initLevel, initTrend, initSeason,
-        alphaParam, betaParam, gammaParam, phiParam,
-        fittedOut, forecastOut, sseOut, tiling);
-    kernel.Process();
-}
