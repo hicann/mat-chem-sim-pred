@@ -28,19 +28,17 @@ int32_t aclnnAttentionalAggregationFused(
 
 The caller passes device pointers and explicit dimensions. The required logical
 shapes are graphPtr [G + 1], features [N, C], gates [N], and output [G, C].
-The dimension relations are graphPtr[0] = G + 1, features[0] = gates[0] = N,
-and output = [G, C].
+Offsets must be nondecreasing, with graphPtr[0] = 0 and graphPtr[G] = N.
+Equal adjacent offsets yield an all-zero row. The batch must have at least one node.
 
 ## Errors and Dispatch
 
 The host API returns ACL_ERROR_INVALID_PARAM for null pointers, insufficient
-workspace, non-positive dimensions, graph count above node count, channel count
-above 1024, or dimensions beyond the uint32_t tiling range. The C ABI does not
+workspace, non-positive dimensions, a channel count above 1024, or N or G + 1
+above INT32_MAX. Both the direct and OPP paths allow G > N. The C ABI does not
 carry tensor descriptors, so dtype and logical-shape checks are part of the
-model integration. Conditions that require device input values (graphPtr
-monotonicity, no empty graph, and finite gate values) are also checked before
-dispatch. Unsupported inputs must use the native PyG path rather than invoking
-this operator.
+model integration. Callers must validate the offsets and finite gate values.
+The PyG benchmark may still use its native fallback for empty graphs.
 
 The current kernel uses an aligned device-resident tiling record as workspace;
 GetWorkspaceSize returns its required size.

@@ -16,7 +16,9 @@ namespace GraphAttentionOpDef
 {
 inline void RequiredFloatTensor(ops::OpParamDef& param)
 {
-    param.ParamType(ops::REQUIRED).DataType({ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16}).Format({ge::FORMAT_ND});
+    param.ParamType(ops::REQUIRED)
+        .DataType({ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16})
+        .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
 }
 }  // namespace GraphAttentionOpDef
 

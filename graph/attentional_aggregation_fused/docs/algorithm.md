@@ -46,7 +46,9 @@ pooling stage. Each block writes exactly one non-overlapping [C] output row.
 
 ## Boundary and Fallback
 
-The custom path is selected only when:
+The operator accepts equal adjacent offsets in a nonempty batch. An empty
+segment skips both reductions and writes the zero accumulator without division.
+The PyG benchmark uses a stricter dispatch policy for its custom path:
 
 ~~~
 finite FP32 features and gates

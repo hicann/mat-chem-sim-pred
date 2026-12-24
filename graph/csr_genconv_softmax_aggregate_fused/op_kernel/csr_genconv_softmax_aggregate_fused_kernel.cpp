@@ -153,6 +153,7 @@ class CsrGenConvSoftmaxAggregateFusedKernel
 };
 }  // namespace
 
+#ifndef GRAPH_OPP
 extern "C" __global__ __aicore__ void csr_genconv_softmax_aggregate_fused_kernel(GM_ADDR rowPtr, GM_ADDR sourceIndex,
                                                                                  GM_ADDR features, GM_ADDR output,
                                                                                  GM_ADDR workspace, GM_ADDR tiling)
@@ -163,3 +164,4 @@ extern "C" __global__ __aicore__ void csr_genconv_softmax_aggregate_fused_kernel
             reinterpret_cast<const __gm__ CsrGenConvSoftmaxAggregateFusedTiling*>(tiling));
     op.Process();
 }
+#endif

@@ -1,0 +1,20 @@
+[
+  {
+    "op": "CsrLightgcnK2WeightedSumFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "row_ptr", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "source_index", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "norm", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "features", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "output", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "attr": [
+      {"name": "alpha0", "param_type": "required", "type": "float"},
+      {"name": "alpha1", "param_type": "required", "type": "float"},
+      {"name": "alpha2", "param_type": "required", "type": "float"}
+    ]
+  }
+]

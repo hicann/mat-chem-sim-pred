@@ -20,6 +20,10 @@ class AttentionalAggregationFused : public OpDef
         this->Input("features").ParamType(REQUIRED).DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND});
         this->Input("gates").ParamType(REQUIRED).DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND});
         this->Output("pooled").ParamType(REQUIRED).DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND});
+#ifdef GRAPH_OPP
+        this->SetInferShape(GraphAdapter::InferShape).SetInferDataType(GraphAdapter::InferType);
+        this->AICore().SetTiling(GraphAdapter::Tile);
+#endif
         this->AICore().AddConfig("ascend910b").AddConfig("ascend910_93");
     }
 };

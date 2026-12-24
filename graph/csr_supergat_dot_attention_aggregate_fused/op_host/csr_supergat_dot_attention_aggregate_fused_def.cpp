@@ -16,10 +16,17 @@ class CsrSuperGatDotAttentionAggregateFused : public OpDef
    public:
     explicit CsrSuperGatDotAttentionAggregateFused(const char* name) : OpDef(name)
     {
-        this->Input("row_ptr").ParamType(REQUIRED).DataType({ge::DT_INT32}).Format({ge::FORMAT_ND});
-        this->Input("source_index").ParamType(REQUIRED).DataType({ge::DT_INT32}).Format({ge::FORMAT_ND});
+        this->Input("row_ptr").ParamType(REQUIRED).DataType({ge::DT_INT32, ge::DT_INT32, ge::DT_INT32})
+            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
+        this->Input("source_index").ParamType(REQUIRED).DataType({ge::DT_INT32, ge::DT_INT32, ge::DT_INT32})
+            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
         GraphAttentionOpDef::RequiredFloatTensor(this->Input("projected"));
         GraphAttentionOpDef::RequiredFloatTensor(this->Output("output"));
+        this->Attr("negative_slope").AttrType(REQUIRED).Float();
+#ifdef GRAPH_OPP
+        this->SetInferShape(GraphAdapter::InferShape).SetInferDataType(GraphAdapter::InferType);
+        this->AICore().SetTiling(GraphAdapter::Tile);
+#endif
         this->AICore().AddConfig("ascend910b").AddConfig("ascend910_93");
     }
 };

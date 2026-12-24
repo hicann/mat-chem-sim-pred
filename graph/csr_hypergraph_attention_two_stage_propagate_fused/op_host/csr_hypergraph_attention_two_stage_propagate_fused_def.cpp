@@ -16,16 +16,28 @@ class CsrHypergraphAttentionTwoStagePropagateFused : public OpDef
    public:
     explicit CsrHypergraphAttentionTwoStagePropagateFused(const char* name) : OpDef(name)
     {
-        this->Input("edge_row_ptr").ParamType(REQUIRED).DataType({ge::DT_INT32}).Format({ge::FORMAT_ND});
-        this->Input("node_index").ParamType(REQUIRED).DataType({ge::DT_INT32}).Format({ge::FORMAT_ND});
+        this->Input("edge_row_ptr").ParamType(REQUIRED).DataType({ge::DT_INT32, ge::DT_INT32, ge::DT_INT32})
+            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
+        this->Input("node_index").ParamType(REQUIRED).DataType({ge::DT_INT32, ge::DT_INT32, ge::DT_INT32})
+            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
         GraphAttentionOpDef::RequiredFloatTensor(this->Input("edge_scale"));
-        this->Input("node_row_ptr").ParamType(REQUIRED).DataType({ge::DT_INT32}).Format({ge::FORMAT_ND});
-        this->Input("edge_index").ParamType(REQUIRED).DataType({ge::DT_INT32}).Format({ge::FORMAT_ND});
-        this->Input("incidence_position").ParamType(REQUIRED).DataType({ge::DT_INT32}).Format({ge::FORMAT_ND});
+        this->Input("node_row_ptr").ParamType(REQUIRED).DataType({ge::DT_INT32, ge::DT_INT32, ge::DT_INT32})
+            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
+        this->Input("edge_index").ParamType(REQUIRED).DataType({ge::DT_INT32, ge::DT_INT32, ge::DT_INT32})
+            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
+        this->Input("incidence_position").ParamType(REQUIRED).DataType({ge::DT_INT32, ge::DT_INT32, ge::DT_INT32})
+            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
         GraphAttentionOpDef::RequiredFloatTensor(this->Input("node_scale"));
         GraphAttentionOpDef::RequiredFloatTensor(this->Input("features"));
         GraphAttentionOpDef::RequiredFloatTensor(this->Input("attention_logits"));
         GraphAttentionOpDef::RequiredFloatTensor(this->Output("output"));
+        this->Attr("negative_slope").AttrType(REQUIRED).Float();
+#ifdef GRAPH_OPP
+        this->Attr("max_edge_size").AttrType(REQUIRED).Int();
+        this->Attr("max_node_degree").AttrType(REQUIRED).Int();
+        this->SetInferShape(GraphAdapter::InferShape).SetInferDataType(GraphAdapter::InferType);
+        this->AICore().SetTiling(GraphAdapter::Tile);
+#endif
         this->AICore().AddConfig("ascend910b").AddConfig("ascend910_93");
     }
 };

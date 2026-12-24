@@ -23,6 +23,10 @@ class CsrGatv2DynamicAttentionAggregateFused : public OpDef
         this->Input("attention").ParamType(REQUIRED).DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND});
         this->Output("output").ParamType(REQUIRED).DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND});
         this->Attr("negative_slope").AttrType(REQUIRED).Float();
+#ifdef GRAPH_OPP
+        this->SetInferShape(GraphAdapter::InferShape).SetInferDataType(GraphAdapter::InferType);
+        this->AICore().SetTiling(GraphAdapter::Tile);
+#endif
         this->AICore().AddConfig("ascend910b").AddConfig("ascend910_93");
     }
 };

@@ -130,6 +130,7 @@ class CsrArmaStackPropagateFusedKernel
 };
 }  // namespace
 
+#ifndef GRAPH_OPP
 extern "C" __global__ __aicore__ void csr_arma_stack_propagate_fused_kernel(GM_ADDR rowPtr, GM_ADDR sourceIndex,
                                                                             GM_ADDR edgeWeight, GM_ADDR projected,
                                                                             GM_ADDR root, GM_ADDR bias, GM_ADDR output,
@@ -141,3 +142,4 @@ extern "C" __global__ __aicore__ void csr_arma_stack_propagate_fused_kernel(GM_A
             reinterpret_cast<const __gm__ CsrArmaStackPropagateFusedTiling*>(tiling));
     op.Process();
 }
+#endif

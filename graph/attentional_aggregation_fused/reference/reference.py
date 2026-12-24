@@ -13,6 +13,9 @@ def attentional_aggregation(graph_ptr, features, gates):
     output = np.empty((graph_ptr.size - 1, features.shape[1]), dtype=np.float32)
     for graph in range(graph_ptr.size - 1):
         begin, end = int(graph_ptr[graph]), int(graph_ptr[graph + 1])
+        if begin == end:
+            output[graph] = 0.0
+            continue
         logits = gates[begin:end]
         weights = np.exp(logits - logits.max())
         weights /= weights.sum()

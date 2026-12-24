@@ -38,6 +38,21 @@ def inputs():
     )
 
 
+def test_csr_limits_in_both_directions():
+    for size in (512, 513):
+        ptr = np.array([0, size], np.int32)
+        offsets = np.arange(size + 1, dtype=np.int32)
+        ids = np.arange(size, dtype=np.int32)
+        zeros = np.zeros(size, np.int32)
+        single = np.ones(1, np.float32)
+        scales = np.ones(size, np.float32)
+        logits = np.zeros((size, 1), np.float32)
+        one_edge = (ptr, ids, single, offsets, zeros, ids, scales, scales[:, None, None], logits)
+        one_node = (offsets, zeros, scales, ptr, ids, ids, single, single[:, None, None], logits)
+        assert is_supported(*one_edge) == (size <= 512)
+        assert is_supported(*one_node) == (size <= 512)
+
+
 def test_attention_reused_across_both_propagation_stages():
     actual = reference(*inputs())
     assert actual.shape == (3, 2, 2)

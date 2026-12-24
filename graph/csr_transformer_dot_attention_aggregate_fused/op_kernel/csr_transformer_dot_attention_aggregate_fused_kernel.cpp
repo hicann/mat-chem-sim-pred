@@ -112,6 +112,7 @@ class CsrTransformerDotAttentionAggregateFusedKernel
 };
 }  // namespace
 
+#ifndef GRAPH_OPP
 extern "C" __global__ __aicore__ void csr_transformer_dot_attention_aggregate_fused_kernel(
     GM_ADDR rowPtr, GM_ADDR sourceIndex, GM_ADDR query, GM_ADDR key, GM_ADDR value, GM_ADDR output, GM_ADDR workspace,
     GM_ADDR tiling)
@@ -122,3 +123,4 @@ extern "C" __global__ __aicore__ void csr_transformer_dot_attention_aggregate_fu
             reinterpret_cast<const __gm__ AttentionFusedTiling*>(tiling));
     op.Process();
 }
+#endif

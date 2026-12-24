@@ -30,6 +30,16 @@ def test_two_graph_attention_and_singleton():
     )
 
 
+def test_more_graphs_than_nodes_preserves_empty_rows():
+    features = np.array([[1, -2], [3, 4]], np.float32)
+    gates = np.array([2, -3], np.float32)
+    aggregate = reference().attentional_aggregation
+    pooled = aggregate(np.array([0, 1, 1, 2], np.int32), features, gates)
+    np.testing.assert_array_equal(pooled, [[1, -2], [0, 0], [3, 4]])
+    padded = aggregate(np.array([0, 0, 1, 1, 1, 2, 2], np.int32), features, gates)
+    np.testing.assert_array_equal(padded, [[0, 0], [1, -2], [0, 0], [0, 0], [3, 4], [0, 0]])
+
+
 def test_random_segments_match_independent_stable_softmax():
     generator = np.random.default_rng(20260801)
     graph_ptr = np.array([0, 4, 11, 13], np.int32)

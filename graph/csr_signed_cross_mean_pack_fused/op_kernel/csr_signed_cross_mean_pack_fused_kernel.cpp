@@ -123,6 +123,7 @@ class Kernel
 };
 }  // namespace
 
+#ifndef GRAPH_OPP
 extern "C" __global__ __aicore__ void csr_signed_cross_mean_pack_fused_kernel(
     GM_ADDR positiveRowPtr, GM_ADDR positiveSourceIndex, GM_ADDR negativeRowPtr, GM_ADDR negativeSourceIndex,
     GM_ADDR features, GM_ADDR positiveInverseDegree, GM_ADDR negativeInverseDegree, GM_ADDR output, GM_ADDR workspace,
@@ -134,3 +135,4 @@ extern "C" __global__ __aicore__ void csr_signed_cross_mean_pack_fused_kernel(
             negativeInverseDegree, output, reinterpret_cast<const __gm__ Tiling*>(tiling));
     op.Process();
 }
+#endif

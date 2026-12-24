@@ -1,0 +1,25 @@
+[
+  {
+    "op": "CsrHypergraphAttentionTwoStagePropagateFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "edge_row_ptr", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["int32", "int32", "int32"]},
+      {"name": "node_index", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["int32", "int32", "int32"]},
+      {"name": "edge_scale", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["float32", "float16", "bfloat16"]},
+      {"name": "node_row_ptr", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["int32", "int32", "int32"]},
+      {"name": "edge_index", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["int32", "int32", "int32"]},
+      {"name": "incidence_position", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["int32", "int32", "int32"]},
+      {"name": "node_scale", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["float32", "float16", "bfloat16"]},
+      {"name": "features", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["float32", "float16", "bfloat16"]},
+      {"name": "attention_logits", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["float32", "float16", "bfloat16"]}
+    ],
+    "output_desc": [
+      {"name": "output", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["float32", "float16", "bfloat16"]}
+    ],
+    "attr": [
+      {"name": "negative_slope", "param_type": "required", "type": "float"},
+      {"name": "max_edge_size", "param_type": "required", "type": "int"},
+      {"name": "max_node_degree", "param_type": "required", "type": "int"}
+    ]
+  }
+]

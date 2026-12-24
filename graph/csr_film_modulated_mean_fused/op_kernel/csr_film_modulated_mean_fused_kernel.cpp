@@ -123,6 +123,7 @@ class CsrFilmModulatedMeanFusedKernel
 };
 }  // namespace
 
+#ifndef GRAPH_OPP
 extern "C" __global__ __aicore__ void csr_film_modulated_mean_fused_kernel(GM_ADDR rowPtr, GM_ADDR sourceIndex,
                                                                            GM_ADDR projected, GM_ADDR beta,
                                                                            GM_ADDR gamma, GM_ADDR output,
@@ -134,3 +135,4 @@ extern "C" __global__ __aicore__ void csr_film_modulated_mean_fused_kernel(GM_AD
             reinterpret_cast<const __gm__ CsrFilmModulatedMeanFusedTiling*>(tiling));
     op.Process();
 }
+#endif

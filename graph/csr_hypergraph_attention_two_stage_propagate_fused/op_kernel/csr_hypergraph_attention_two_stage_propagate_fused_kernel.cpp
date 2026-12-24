@@ -270,6 +270,7 @@ class NodeAttentionAggregateKernel
 };
 }  // namespace
 
+#ifndef GRAPH_OPP
 extern "C" __global__ __aicore__ void csr_hypergraph_attention_node_to_edge_kernel_fp32(
     GM_ADDR edgeRowPtr, GM_ADDR nodeIndex, GM_ADDR edgeScale, GM_ADDR features, GM_ADDR attentionLogits,
     GM_ADDR normalizedAttention, GM_ADDR edgeFeatures, GM_ADDR workspace, GM_ADDR tiling)
@@ -335,3 +336,4 @@ extern "C" __global__ __aicore__ void csr_hypergraph_attention_edge_to_node_kern
             reinterpret_cast<const __gm__ CsrHypergraphAttentionTwoStagePropagateFusedTiling*>(tiling));
     op.Process();
 }
+#endif

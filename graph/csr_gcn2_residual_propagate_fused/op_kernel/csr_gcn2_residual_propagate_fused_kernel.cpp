@@ -96,6 +96,7 @@ class CsrGcn2ResidualPropagateFusedKernel
 };
 }  // namespace
 
+#ifndef GRAPH_OPP
 extern "C" __global__ __aicore__ void csr_gcn2_residual_propagate_fused_kernel(GM_ADDR rowPtr, GM_ADDR sourceIndex,
                                                                                GM_ADDR edgeWeight, GM_ADDR current,
                                                                                GM_ADDR initial, GM_ADDR output,
@@ -107,3 +108,4 @@ extern "C" __global__ __aicore__ void csr_gcn2_residual_propagate_fused_kernel(G
             reinterpret_cast<const __gm__ CsrGcn2ResidualPropagateFusedTiling*>(tiling));
     op.Process();
 }
+#endif

@@ -1,0 +1,18 @@
+[
+  {
+    "op": "CsrSignedCrossMeanPackFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "positive_row_ptr", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "positive_source_index", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "negative_row_ptr", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "negative_source_index", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "features", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "positive_inverse_degree", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "negative_inverse_degree", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "output", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ]
+  }
+]

@@ -1,0 +1,66 @@
+/**
+ * Copyright (c) 2026 Huawei Technologies Co., Ltd.
+ * This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+ * CANN Open Software License Agreement Version 2.0 (the "License").
+ * Please refer to the License for details. You may not use this file except in compliance with the License.
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+ * See LICENSE in the root of the software repository for the full text of the License.
+ */
+#include "../../graph_opp_host.h"
+
+namespace optiling
+{
+BEGIN_TILING_DATA_DEF(CsrSignedCrossMeanPackFusedTilingData)
+TILING_DATA_FIELD_DEF(uint32_t, nodes);
+TILING_DATA_FIELD_DEF(uint32_t, positiveEdges);
+TILING_DATA_FIELD_DEF(uint32_t, negativeEdges);
+TILING_DATA_FIELD_DEF(uint32_t, channels);
+TILING_DATA_FIELD_DEF(uint32_t, coreNum);
+TILING_DATA_FIELD_DEF(uint32_t, maxSegmentSize);
+TILING_DATA_FIELD_DEF(uint32_t, reserved0);
+TILING_DATA_FIELD_DEF(uint32_t, reserved1);
+END_TILING_DATA_DEF;
+REGISTER_TILING_DATA_CLASS(CsrSignedCrossMeanPackFused, CsrSignedCrossMeanPackFusedTilingData)
+}  // namespace optiling
+
+namespace
+{
+struct Plan
+{
+    optiling::CsrSignedCrossMeanPackFusedTilingData data;
+    uint32_t blocks = 1;
+    size_t workspace = 0;
+
+    bool Prepare(const GraphOpp::Shapes& s, const gert::RuntimeAttrs*, gert::Shape& out)
+    {
+        const auto n = s.Dim(4, 0);
+        const auto c = s.Dim(4, 1);
+        const auto e = s.Dim(1, 0);
+        const auto d = s.Dim(3, 0);
+        if (n <= 0 || n >= INT32_MAX || c <= 0 || c > 128 || e <= 0 || d <= 0 || c % 16 != 0) return false;
+        if (!s.Matches(0, {n + 1}) ||
+            !s.Matches(1, {e}) ||
+            !s.Matches(2, {n + 1}) ||
+            !s.Matches(3, {d}) ||
+            !s.Matches(4, {n, c}) ||
+            !s.Matches(5, {n}) ||
+            !s.Matches(6, {n})) return false;
+        GraphOpp::SetShape(out, {n, 2 * c});
+        blocks = std::min<int64_t>(40, n);
+        data.set_nodes(n);
+        data.set_positiveEdges(e);
+        data.set_negativeEdges(d);
+        data.set_channels(c / 2);
+        data.set_coreNum(blocks);
+        data.set_maxSegmentSize(1024);
+        data.set_reserved0(0);
+        data.set_reserved1(0);
+        return true;
+    }
+};
+using GraphAdapter = GraphOpp::Adapter<Plan, 7, 4>;
+}  // namespace
+
+#define GRAPH_OPP
+#include "csr_signed_cross_mean_pack_fused_def.h"

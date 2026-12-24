@@ -1,0 +1,17 @@
+[
+  {
+    "op": "CsrGenConvSoftmaxAggregateFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "row_ptr", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "source_index", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "features", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "output", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "attr": [
+      {"name": "temperature", "param_type": "required", "type": "float"}
+    ]
+  }
+]

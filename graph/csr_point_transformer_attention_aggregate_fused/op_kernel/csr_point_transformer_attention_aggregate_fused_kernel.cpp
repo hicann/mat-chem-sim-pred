@@ -172,6 +172,7 @@ class CsrPointTransformerAttentionAggregateFusedKernel
 };
 }  // namespace
 
+#ifndef GRAPH_OPP
 extern "C" __global__ __aicore__ void csr_point_transformer_attention_aggregate_fused_kernel_fp32(
     GM_ADDR rowPtr, GM_ADDR sourceIndex, GM_ADDR alphaSource, GM_ADDR alphaTarget, GM_ADDR value, GM_ADDR delta,
     GM_ADDR output, GM_ADDR workspace, GM_ADDR tiling)
@@ -204,3 +205,4 @@ extern "C" __global__ __aicore__ void csr_point_transformer_attention_aggregate_
             reinterpret_cast<const __gm__ CsrPointTransformerAttentionAggregateFusedTiling*>(tiling));
     op.Process();
 }
+#endif

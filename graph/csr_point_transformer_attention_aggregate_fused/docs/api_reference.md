@@ -18,3 +18,13 @@ use FP32. Limits are `C<=128` and `max_degree<=512`.
 The call is asynchronous. Output/workspace cannot alias an input or each other,
 and each in-flight call needs its own pair. Host validation failure is the
 signal for the integration layer to run the maintained PyG path.
+
+## Packaged ACLNN interface
+
+Rebuild the package and its callers together. Pass the required integer
+`max_segment_size` after `delta` and before `output` in the workspace query.
+Compute it from the largest adjacent difference in the validated CSR row
+offsets. Values outside `[1, 512]` or `E > N * max_segment_size` fail host
+validation. This is a per-row limit, not a limit on the total edge count.
+Shape inference cannot read device offsets: never clamp or underreport the
+maximum. Use the native fallback if any row exceeds 512 entries.

@@ -44,8 +44,8 @@ extern "C" int32_t aclnnAttentionalAggregationFused(void* graphPtr, void* featur
 {
     const uint64_t required = aclnnAttentionalAggregationFusedGetWorkspaceSize(nodes, graphs, channels);
     if (graphPtr == nullptr || features == nullptr || gates == nullptr || output == nullptr || workspace == nullptr ||
-        stream == nullptr || workspaceSize < required || nodes <= 0 || nodes > UINT32_MAX || graphs <= 0 ||
-        graphs > nodes || graphs > UINT32_MAX || channels <= 0 || channels > 1024)
+        stream == nullptr || workspaceSize < required || nodes <= 0 || nodes > INT32_MAX || graphs <= 0 ||
+        graphs >= INT32_MAX || channels <= 0 || channels > 1024)
     {
         return ACL_ERROR_INVALID_PARAM;
     }

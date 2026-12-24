@@ -1,0 +1,20 @@
+[
+  {
+    "op": "CsrPointTransformerAttentionAggregateFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "row_ptr", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["int32", "int32", "int32"]},
+      {"name": "source_index", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["int32", "int32", "int32"]},
+      {"name": "alpha_source", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["float32", "float16", "bfloat16"]},
+      {"name": "alpha_target", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["float32", "float16", "bfloat16"]},
+      {"name": "value", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["float32", "float16", "bfloat16"]},
+      {"name": "delta", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["float32", "float16", "bfloat16"]}
+    ],
+    "output_desc": [
+      {"name": "output", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["float32", "float16", "bfloat16"]}
+    ],
+    "attr": [
+      {"name": "max_segment_size", "param_type": "required", "type": "int"}
+    ]
+  }
+]

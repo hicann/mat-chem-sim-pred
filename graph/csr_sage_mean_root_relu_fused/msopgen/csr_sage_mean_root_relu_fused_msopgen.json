@@ -1,0 +1,15 @@
+[
+  {
+    "op": "CsrSageMeanRootReluFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "row_ptr", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "column_index", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "neighbor_features", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "root_features", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "activated", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ]
+  }
+]

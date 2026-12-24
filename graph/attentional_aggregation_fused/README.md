@@ -26,10 +26,10 @@ gates      float32 [N]
 pooled     float32 [G, C]
 ~~~
 
-graph_ptr must be strictly increasing from 0 to N; each graph must contain at
-least one node. The custom FP32 path supports finite values, G >= 4, and
-1 <= C <= 1024. Callers use the native PyG implementation for unsupported
-shapes or non-finite gates.
+The operator accepts nondecreasing graph_ptr offsets from 0 to N, with N > 0
+and G > 0. Equal adjacent offsets produce a zero row, even when G > N.
+The PyG benchmark uses a narrower dispatch policy: finite FP32 values,
+nonempty graphs, G >= 4, and 1 <= C <= 1024. Other cases use native PyG.
 
 See docs/algorithm.md and docs/api_reference.md for the full semantic and API
 contract.

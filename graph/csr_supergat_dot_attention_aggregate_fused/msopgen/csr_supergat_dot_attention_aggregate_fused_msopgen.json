@@ -1,0 +1,17 @@
+[
+  {
+    "op": "CsrSuperGatDotAttentionAggregateFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "row_ptr", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["int32", "int32", "int32"]},
+      {"name": "source_index", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["int32", "int32", "int32"]},
+      {"name": "projected", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["float32", "float16", "bfloat16"]}
+    ],
+    "output_desc": [
+      {"name": "output", "param_type": "required", "format": ["ND", "ND", "ND"], "type": ["float32", "float16", "bfloat16"]}
+    ],
+    "attr": [
+      {"name": "negative_slope", "param_type": "required", "type": "float"}
+    ]
+  }
+]

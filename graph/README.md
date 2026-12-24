@@ -49,4 +49,12 @@ cmake -S . -B build -DMATCHEM_OP=graph/csr_sage_mean_root_relu_fused
 cmake --build build -j
 ```
 
+### OPP 与直接启动接口
+
+常规构建的算子在 `msopgen/` 定义原型，在 `opp/` 提供打包专用的推理、tiling、设备入口和 ACLNN 数值示例。用仓库打包脚本组装工程；不要将 `opp/` 直接加入原算子的 CMake 目标。安装包的 ACLNN 接口使用 `aclTensor` 和 `aclOpExecutor`，与原始设备指针启动接口同名但签名不同，不能在同一个程序中混用。可在仓库根目录运行 `python -m pytest graph/test_msopgen_contract.py -q` 检查原型与入口。
+
+OPP 接口从 ND 张量形状推导尺寸。调用前仍需按各算子的 API 文档验证 CSR 偏移、索引、行长度上限以及浮点值条件；不能只依赖形状推理。SuperGAT、Point Transformer 和 Hypergraph 的浮点张量必须使用同一种精度。Hypergraph 和 SuperGAT 必须传 `negative_slope`。
+
+ChebNet、TAGCN、LightGCN、Hypergraph 的打包入口在单个 block 内顺序执行相互依赖的阶段，避免跨核读取尚未完成的中间结果。原多次启动实现的性能数据不适用于这些 OPP 入口。各算子的 `opp/test_aclnn_<目录名>.cpp` 使用固定 FP32 输入，按绝对误差 `1e-5` 逐元素比较；它不代表其他精度或全规模性能验证。
+
 逐算子说明与状态见 [docs/zh/op_list.md](../docs/zh/op_list.md)。

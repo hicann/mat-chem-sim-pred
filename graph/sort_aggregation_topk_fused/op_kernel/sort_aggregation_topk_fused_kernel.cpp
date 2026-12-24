@@ -138,6 +138,7 @@ class SortAggregationTopkFusedKernel
 };
 }  // namespace
 
+#ifndef GRAPH_OPP
 extern "C" __global__ __aicore__ void sort_aggregation_topk_fused_kernel(GM_ADDR graphPtr, GM_ADDR features,
                                                                          GM_ADDR output, GM_ADDR workspace,
                                                                          GM_ADDR tiling)
@@ -147,3 +148,4 @@ extern "C" __global__ __aicore__ void sort_aggregation_topk_fused_kernel(GM_ADDR
     op.Init(graphPtr, features, output, reinterpret_cast<const __gm__ SortKernelTiling*>(tiling));
     op.Process();
 }
+#endif

@@ -17,3 +17,13 @@ and same dtype. Softmax and message accumulation use FP32. Limits: `H<=4`,
 `C<=32`, both segment maxima `<=512`, and slope in `[0,1]`.
 The adapter validates the two CSR endpoint sets and mapping range. Unsupported
 inputs run PyG. Output/workspace cannot alias any input or each other.
+
+## Packaged ACLNN interface
+
+Rebuild the package and its callers together. The workspace query takes
+`negative_slope`, `max_edge_size`, `max_node_degree` before the output tensor.
+Compute the required integer maxima from adjacent differences in the validated
+`edge_row_ptr` and `node_row_ptr`, respectively. Both must be in `[1, 512]`.
+Host inference also rejects `E > M * max_edge_size` or `E > N * max_node_degree`.
+These are necessary shape checks, not a scan of the device offsets. Do not
+clamp or underreport maxima; route oversized rows to the native fallback.

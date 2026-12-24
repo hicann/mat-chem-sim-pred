@@ -1,0 +1,14 @@
+[
+  {
+    "op": "AttentionalAggregationFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "graph_ptr", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "features", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "gates", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "pooled", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ]
+  }
+]

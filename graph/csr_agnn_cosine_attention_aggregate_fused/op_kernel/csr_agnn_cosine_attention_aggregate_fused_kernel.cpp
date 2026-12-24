@@ -146,6 +146,7 @@ class CsrAgnnCosineAttentionAggregateFusedKernel
 };
 }  // namespace
 
+#ifndef GRAPH_OPP
 extern "C" __global__ __aicore__ void csr_agnn_cosine_attention_aggregate_fused_kernel(
     GM_ADDR rowPtr, GM_ADDR sourceIndex, GM_ADDR features, GM_ADDR normalized, GM_ADDR output, GM_ADDR workspace,
     GM_ADDR tiling)
@@ -156,3 +157,4 @@ extern "C" __global__ __aicore__ void csr_agnn_cosine_attention_aggregate_fused_
             reinterpret_cast<const __gm__ CsrAgnnCosineAttentionAggregateFusedTiling*>(tiling));
     op.Process();
 }
+#endif

@@ -138,6 +138,7 @@ class CsrLightgcnK2WeightedSumFusedKernel
 };
 }  // namespace
 
+#ifndef GRAPH_OPP
 extern "C" __global__ __aicore__ void csr_lightgcn_k2_weighted_sum_stage1_kernel(GM_ADDR rowPtr, GM_ADDR sourceIndex,
                                                                                  GM_ADDR norm, GM_ADDR features,
                                                                                  GM_ADDR output, GM_ADDR temporary,
@@ -160,3 +161,4 @@ extern "C" __global__ __aicore__ void csr_lightgcn_k2_weighted_sum_stage2_kernel
             reinterpret_cast<const __gm__ CsrLightgcnK2WeightedSumFusedTiling*>(tiling));
     op.Stage2();
 }
+#endif

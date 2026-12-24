@@ -24,6 +24,10 @@ class CsrLightgcnK2WeightedSumFused : public OpDef
         this->Attr("alpha0").AttrType(REQUIRED).Float();
         this->Attr("alpha1").AttrType(REQUIRED).Float();
         this->Attr("alpha2").AttrType(REQUIRED).Float();
+#ifdef GRAPH_OPP
+        this->SetInferShape(GraphAdapter::InferShape).SetInferDataType(GraphAdapter::InferType);
+        this->AICore().SetTiling(GraphAdapter::Tile);
+#endif
         this->AICore().AddConfig("ascend910b").AddConfig("ascend910_93");
     }
 };

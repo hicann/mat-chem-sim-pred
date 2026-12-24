@@ -31,6 +31,15 @@ def inputs():
     return Inputs(row_ptr, source, alpha_source, alpha_target, value, delta)
 
 
+def test_csr_limit_applies_per_row_not_to_total_edges():
+    features = np.ones((2, 1), np.float32)
+    indices = np.zeros(513, np.int32)
+    delta = np.zeros((513, 1), np.float32)
+    args = (indices, features, features, features, delta)
+    assert is_supported(np.array([0, 512, 513], np.int32), *args)
+    assert not is_supported(np.array([0, 513, 513], np.int32), *args)
+
+
 def test_channelwise_softmax_and_value_delta_message():
     actual = reference(*inputs())
     assert actual.shape == (2, 3)

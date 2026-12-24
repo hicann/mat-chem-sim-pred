@@ -92,6 +92,7 @@ class CsrSageMeanRootReluFusedKernel
 };
 }  // namespace
 
+#ifndef GRAPH_OPP
 extern "C" __global__ __aicore__ void csr_sage_mean_root_relu_fused_kernel(GM_ADDR rowPtr, GM_ADDR columnIndex,
                                                                            GM_ADDR neighborFeatures,
                                                                            GM_ADDR rootFeatures, GM_ADDR output,
@@ -103,3 +104,4 @@ extern "C" __global__ __aicore__ void csr_sage_mean_root_relu_fused_kernel(GM_AD
             reinterpret_cast<const __gm__ CsrSageMeanRootReluTiling*>(tiling));
     op.Process();
 }
+#endif

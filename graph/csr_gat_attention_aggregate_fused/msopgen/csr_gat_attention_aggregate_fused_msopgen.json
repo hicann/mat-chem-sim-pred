@@ -1,0 +1,19 @@
+[
+  {
+    "op": "CsrGatAttentionAggregateFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "row_ptr", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "source_index", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "projected", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "attention_source", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "attention_target", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "output", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "attr": [
+      {"name": "negative_slope", "param_type": "required", "type": "float"}
+    ]
+  }
+]

@@ -16,14 +16,26 @@ class CsrPointTransformerAttentionAggregateFused : public OpDef
    public:
     explicit CsrPointTransformerAttentionAggregateFused(const char* name) : OpDef(name)
     {
-        this->Input("row_ptr").ParamType(REQUIRED).DataType({ge::DT_INT32}).Format({ge::FORMAT_ND});
-        this->Input("source_index").ParamType(REQUIRED).DataType({ge::DT_INT32}).Format({ge::FORMAT_ND});
+        this->Input("row_ptr").ParamType(REQUIRED).DataType({ge::DT_INT32, ge::DT_INT32, ge::DT_INT32})
+            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
+        this->Input("source_index").ParamType(REQUIRED).DataType({ge::DT_INT32, ge::DT_INT32, ge::DT_INT32})
+            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
         const std::initializer_list<ge::DataType> floatingTypes{ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_BF16};
-        this->Input("alpha_source").ParamType(REQUIRED).DataType(floatingTypes).Format({ge::FORMAT_ND});
-        this->Input("alpha_target").ParamType(REQUIRED).DataType(floatingTypes).Format({ge::FORMAT_ND});
-        this->Input("value").ParamType(REQUIRED).DataType(floatingTypes).Format({ge::FORMAT_ND});
-        this->Input("delta").ParamType(REQUIRED).DataType(floatingTypes).Format({ge::FORMAT_ND});
-        this->Output("output").ParamType(REQUIRED).DataType(floatingTypes).Format({ge::FORMAT_ND});
+        this->Input("alpha_source").ParamType(REQUIRED).DataType(floatingTypes)
+            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
+        this->Input("alpha_target").ParamType(REQUIRED).DataType(floatingTypes)
+            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
+        this->Input("value").ParamType(REQUIRED).DataType(floatingTypes)
+            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
+        this->Input("delta").ParamType(REQUIRED).DataType(floatingTypes)
+            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
+        this->Output("output").ParamType(REQUIRED).DataType(floatingTypes)
+            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
+#ifdef GRAPH_OPP
+        this->Attr("max_segment_size").AttrType(REQUIRED).Int();
+        this->SetInferShape(GraphAdapter::InferShape).SetInferDataType(GraphAdapter::InferType);
+        this->AICore().SetTiling(GraphAdapter::Tile);
+#endif
         this->AICore().AddConfig("ascend910b").AddConfig("ascend910_93");
     }
 };
