@@ -1,0 +1,15 @@
+[
+  {
+    "op": "DimeNetTripletAngleFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "position", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "idx_i", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "idx_j", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "idx_k", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "output_desc": [
+      {"name": "angle", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ]
+  }
+]

@@ -48,7 +48,10 @@ class DimeNetTripletAngleFusedKernel
             if (!ValidNode(atomI) || !ValidNode(atomJ) || !ValidNode(atomK))
             {
                 Duplicate(output, 0.0F, 8U);
+                // CWE-362 fix: finish the vector clear and DMA before reusing this output buffer.
+                pipe_barrier(PIPE_ALL);
                 DataCopyPad(angleGm_[index], output, copy);
+                pipe_barrier(PIPE_ALL);
                 continue;
             }
             float i[3], j[3], k[3];
@@ -90,6 +93,7 @@ class DimeNetTripletAngleFusedKernel
 };
 }  // namespace
 
+#ifndef GEOMETRY_OPP
 extern "C" __global__ __aicore__ void dimenet_triplet_angle_fused_kernel(GM_ADDR position, GM_ADDR idxI, GM_ADDR idxJ,
                                                                          GM_ADDR idxK, GM_ADDR angle, uint32_t nodes,
                                                                          uint32_t triplets)
@@ -98,3 +102,4 @@ extern "C" __global__ __aicore__ void dimenet_triplet_angle_fused_kernel(GM_ADDR
     op.Init(position, idxI, idxJ, idxK, angle, nodes, triplets);
     op.Process();
 }
+#endif

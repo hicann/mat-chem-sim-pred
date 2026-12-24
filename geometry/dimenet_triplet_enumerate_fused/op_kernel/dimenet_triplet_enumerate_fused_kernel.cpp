@@ -28,11 +28,11 @@ class DimeNetTripletEnumerateFusedKernel
 
     __aicore__ inline void Init(GM_ADDR rowPtr, GM_ADDR sourceIndex, GM_ADDR idxI, GM_ADDR idxJ, GM_ADDR idxK,
                                 GM_ADDR idxKj, GM_ADDR idxJi, GM_ADDR counts,
-                                const __gm__ DimeNetTripletEnumerateFusedTiling* tiling)
+                                uint32_t nodes, uint32_t edges, uint32_t capacity)
     {
-        nodes_ = tiling->nodes;
-        edges_ = tiling->edges;
-        capacity_ = tiling->capacity;
+        nodes_ = nodes;
+        edges_ = edges;
+        capacity_ = capacity;
         rowPtrGm_.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(rowPtr), nodes_ + 1U);
         sourceIndexGm_.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(sourceIndex), edges_);
         idxIGm_.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(idxI), capacity_);
@@ -126,6 +126,7 @@ class DimeNetTripletEnumerateFusedKernel
 };
 }  // namespace
 
+#ifndef GEOMETRY_OPP
 extern "C" __global__ __aicore__ void dimenet_triplet_enumerate_fused_kernel(GM_ADDR rowPtr, GM_ADDR sourceIndex,
                                                                              GM_ADDR idxI, GM_ADDR idxJ, GM_ADDR idxK,
                                                                              GM_ADDR idxKj, GM_ADDR idxJi,
@@ -134,7 +135,9 @@ extern "C" __global__ __aicore__ void dimenet_triplet_enumerate_fused_kernel(GM_
 {
     (void)workspace;
     DimeNetTripletEnumerateFusedKernel op;
+    const auto* params = reinterpret_cast<const __gm__ DimeNetTripletEnumerateFusedTiling*>(tiling);
     op.Init(rowPtr, sourceIndex, idxI, idxJ, idxK, idxKj, idxJi, counts,
-            reinterpret_cast<const __gm__ DimeNetTripletEnumerateFusedTiling*>(tiling));
+            params->nodes, params->edges, params->capacity);
     op.Process();
 }
+#endif

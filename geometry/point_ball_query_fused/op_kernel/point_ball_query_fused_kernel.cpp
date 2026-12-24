@@ -8,7 +8,9 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
+#ifndef GEOMETRY_OPP
 #include "../point_ball_query_tiling.h"
+#endif
 #include "kernel_operator.h"
 
 using namespace AscendC;
@@ -22,14 +24,15 @@ class PointBallQueryFusedKernel
     __aicore__ inline PointBallQueryFusedKernel() = default;
 
     __aicore__ inline void Init(GM_ADDR points, GM_ADDR queries, GM_ADDR indices, GM_ADDR counts,
-                                const __gm__ BallQueryTiling* tiling)
+                                uint32_t batch, uint32_t pointCount, uint32_t queryCount, uint32_t sampleCount,
+                                uint32_t totalQueries, float radiusSquared)
     {
-        batch_ = tiling->batch;
-        pointCount_ = tiling->pointCount;
-        queryCount_ = tiling->queryCount;
-        sampleCount_ = tiling->sampleCount;
-        totalQueries_ = tiling->totalQueries;
-        radiusSquared_ = tiling->radiusSquared;
+        batch_ = batch;
+        pointCount_ = pointCount;
+        queryCount_ = queryCount;
+        sampleCount_ = sampleCount;
+        totalQueries_ = totalQueries;
+        radiusSquared_ = radiusSquared;
         indexStride_ = (sampleCount_ + 7U) / 8U * 8U;
         pointsGm_.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(points),
                                   static_cast<uint64_t>(batch_) * pointCount_ * 3U);
@@ -49,9 +52,10 @@ class PointBallQueryFusedKernel
         DataCopyExtParams scalarCp{1U, static_cast<uint32_t>(sizeof(int32_t)), 0U, 0U, 0U};
         const uint32_t core = GetBlockIdx();
         const uint32_t cores = GetBlockNum();
-        for (uint32_t query = core; query < totalQueries_; query += cores)
+        // CWE-190 fix: a final core stride can exceed UINT32_MAX.
+        for (uint64_t query = core; query < totalQueries_; query += cores)
         {
-            const uint32_t batch = query / queryCount_;
+            const uint64_t batch = query / queryCount_;
             const uint64_t queryOffset = static_cast<uint64_t>(query) * 3U;
             const float qx = queriesGm_.GetValue(queryOffset);
             const float qy = queriesGm_.GetValue(queryOffset + 1U);
@@ -101,11 +105,15 @@ class PointBallQueryFusedKernel
 
 }  // namespace
 
+#ifndef GEOMETRY_OPP
 extern "C" __global__ __aicore__ void point_ball_query_fused_kernel(GM_ADDR points, GM_ADDR queries, GM_ADDR indices,
                                                                     GM_ADDR counts, GM_ADDR workspace, GM_ADDR tiling)
 {
     (void)workspace;
     PointBallQueryFusedKernel op;
-    op.Init(points, queries, indices, counts, reinterpret_cast<const __gm__ BallQueryTiling*>(tiling));
+    const auto* params = reinterpret_cast<const __gm__ BallQueryTiling*>(tiling);
+    op.Init(points, queries, indices, counts, params->batch, params->pointCount, params->queryCount,
+            params->sampleCount, params->totalQueries, params->radiusSquared);
     op.Process();
 }
+#endif

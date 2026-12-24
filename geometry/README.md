@@ -47,3 +47,30 @@ cmake --build build -j
 ```
 
 逐算子说明与状态见 [docs/zh/op_list.md](../docs/zh/op_list.md)。
+
+### OPP 打包与直接调用
+
+5 个常规算子的 `msopgen/` 定义张量和属性顺序；`opp/op_host/` 负责输出推断、尺寸校验和 tiling，
+`opp/op_kernel/` 从 tiling 恢复参数，调用原有 kernel 实现。DimeNet 的生成文件和设备入口使用
+`dime_net_` 前缀，源码目录仍为 `dimenet_`。暂缓的 GemNet 不在此路径中。
+
+```bash
+python -m pytest geometry/common/test_geometry_opp.py -q
+bash build.sh geometry/farthest_point_sampling_fused --package --framework=aclnn --package-require-all --soc=Ascend910B1
+```
+
+第一条命令只核对协议和参数传递顺序，不代替 CANN 编译或设备数值测试。安装包使用生成的 ACLNN
+张量接口，以安装后的头文件为准；常规 CMake 构建中的 `*_host.h` 是裸指针直接调用接口，
+两者即使符号同名也不能混用。直接调用用来存储 tiling 的工作区不计入 OPP 的用户工作区。
+
+安装后加载 CANN 与对应厂商的 `set_env.bash`，将 `VENDOR` 指向包含 `op_api/` 的厂商目录。
+在仓库根目录逐个验证，示例使用逻辑设备 0。整数逐元素精确匹配；角度和点对特征要求全部有限且绝对误差不超过 `1e-6`。
+
+```bash
+name=farthest_point_sampling_fused
+g++ -std=c++17 "geometry/$name/opp/test_aclnn_$name.cpp" \
+    -I"$VENDOR/op_api/include" -I"$ASCEND_HOME_PATH/include" \
+    -L"$VENDOR/op_api/lib" -L"$ASCEND_HOME_PATH/lib64" \
+    -lcust_opapi -lnnopbase -lascendcl -o "/tmp/test_aclnn_$name"
+LD_LIBRARY_PATH="$VENDOR/op_api/lib:$LD_LIBRARY_PATH" "/tmp/test_aclnn_$name"
+```

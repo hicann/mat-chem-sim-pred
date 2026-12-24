@@ -1,0 +1,21 @@
+[
+  {
+    "op": "DimeNetTripletEnumerateFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "row_ptr", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "source_index", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "output_desc": [
+      {"name": "idx_i", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "idx_j", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "idx_k", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "idx_kj", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "idx_ji", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "counts", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "attr": [
+      {"name": "capacity", "param_type": "required", "type": "int"}
+    ]
+  }
+]

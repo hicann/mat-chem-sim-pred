@@ -25,6 +25,10 @@ class DimeNetTripletEnumerateFused : public OpDef
         this->Output("idx_ji").ParamType(REQUIRED).DataType({ge::DT_INT32}).Format({ge::FORMAT_ND});
         this->Output("counts").ParamType(REQUIRED).DataType({ge::DT_INT32}).Format({ge::FORMAT_ND});
         this->Attr("capacity").AttrType(REQUIRED).Int();
+#ifdef GEOMETRY_OPP
+        this->SetInferShape(optiling::Infer).SetInferDataType(geometry_opp::InferTypes<ge::DT_INT32, 6>);
+        this->AICore().SetTiling(optiling::Tile);
+#endif
         this->AICore().AddConfig("ascend910b").AddConfig("ascend910_93");
     }
 };

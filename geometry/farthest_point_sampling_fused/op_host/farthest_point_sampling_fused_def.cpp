@@ -21,6 +21,10 @@ class FarthestPointSamplingFused : public OpDef
         this->Input("points").ParamType(REQUIRED).DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND});
         this->Output("sample_indices").ParamType(REQUIRED).DataType({ge::DT_INT32}).Format({ge::FORMAT_ND});
         this->Attr("sample_count").AttrType(REQUIRED).Int();
+#ifdef GEOMETRY_OPP
+        this->SetInferShape(optiling::Infer).SetInferDataType(geometry_opp::InferTypes<ge::DT_INT32, 1>);
+        this->AICore().SetTiling(optiling::Tile);
+#endif
         this->AICore().AddConfig("ascend910b").AddConfig("ascend910_93");
     }
 };

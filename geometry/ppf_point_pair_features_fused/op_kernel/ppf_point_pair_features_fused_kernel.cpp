@@ -76,6 +76,8 @@ class PpfPointPairFeaturesFusedKernel
         const float c2y = niz * njx - nix * njz;
         const float c2z = nix * njy - niy * njx;
         Duplicate(rootInput, 0.0F, 8U);
+        // CWE-362 fix: finish the vector clear before scalar writes to the same lanes.
+        pipe_barrier(PIPE_ALL);
         rootInput.SetValue(0U, px * px + py * py + pz * pz);
         rootInput.SetValue(1U, c0x * c0x + c0y * c0y + c0z * c0z);
         rootInput.SetValue(2U, c1x * c1x + c1y * c1y + c1z * c1z);
@@ -93,7 +95,9 @@ class PpfPointPairFeaturesFusedKernel
             static_cast<uint32_t>(target) >= nodes_)
         {
             Duplicate(edgeOutput, 0.0F, 8U);
+            pipe_barrier(PIPE_ALL);
             DataCopyPad(outputGm_[static_cast<uint64_t>(edge) * 4U], edgeOutput, outputCopy);
+            pipe_barrier(PIPE_ALL);
             return;
         }
         const uint64_t sourceBase = static_cast<uint64_t>(source) * 3U;
@@ -144,6 +148,7 @@ class PpfPointPairFeaturesFusedKernel
 };
 }  // namespace
 
+#ifndef GEOMETRY_OPP
 extern "C" __global__ __aicore__ void ppf_point_pair_features_fused_kernel(GM_ADDR position, GM_ADDR normal,
                                                                            GM_ADDR sourceIndex, GM_ADDR targetIndex,
                                                                            GM_ADDR output, uint32_t nodes,
@@ -153,3 +158,4 @@ extern "C" __global__ __aicore__ void ppf_point_pair_features_fused_kernel(GM_AD
     op.Init(position, normal, sourceIndex, targetIndex, output, nodes, edges);
     op.Process();
 }
+#endif

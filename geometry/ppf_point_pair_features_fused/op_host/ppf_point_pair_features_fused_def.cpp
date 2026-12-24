@@ -21,6 +21,10 @@ class PpfPointPairFeaturesFused : public OpDef
         this->Input("source_index").ParamType(REQUIRED).DataType({ge::DT_INT32}).Format({ge::FORMAT_ND});
         this->Input("target_index").ParamType(REQUIRED).DataType({ge::DT_INT32}).Format({ge::FORMAT_ND});
         this->Output("features").ParamType(REQUIRED).DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND});
+#ifdef GEOMETRY_OPP
+        this->SetInferShape(optiling::Infer).SetInferDataType(geometry_opp::InferTypes<ge::DT_FLOAT, 1>);
+        this->AICore().SetTiling(optiling::Tile);
+#endif
         this->AICore().AddConfig("ascend910b");
     }
 };

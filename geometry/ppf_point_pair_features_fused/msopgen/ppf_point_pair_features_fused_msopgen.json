@@ -1,0 +1,15 @@
+[
+  {
+    "op": "PpfPointPairFeaturesFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "position", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "normal", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "source_index", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "target_index", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "output_desc": [
+      {"name": "features", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ]
+  }
+]

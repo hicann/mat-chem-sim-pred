@@ -1,0 +1,15 @@
+[
+  {
+    "op": "FarthestPointSamplingFused",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "points", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "sample_indices", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "attr": [
+      {"name": "sample_count", "param_type": "required", "type": "int"}
+    ]
+  }
+]

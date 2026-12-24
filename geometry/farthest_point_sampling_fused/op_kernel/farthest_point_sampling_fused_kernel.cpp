@@ -28,11 +28,12 @@ class FarthestPointSamplingFusedKernel
    public:
     __aicore__ inline FarthestPointSamplingFusedKernel() = default;
 
-    __aicore__ inline void Init(GM_ADDR points, GM_ADDR sampleIndices, const __gm__ FarthestPointTiling* tiling)
+    __aicore__ inline void Init(GM_ADDR points, GM_ADDR sampleIndices, uint32_t batch,
+                                uint32_t pointCount, uint32_t sampleCount)
     {
-        batch_ = tiling->batch;
-        pointCount_ = tiling->pointCount;
-        sampleCount_ = tiling->sampleCount;
+        batch_ = batch;
+        pointCount_ = pointCount;
+        sampleCount_ = sampleCount;
         vectorPoints_ = (pointCount_ + 63U) & ~63U;
         pointValues_ = pointCount_ * 3U;
         pointValuesStride_ = (pointValues_ + 7U) / 8U * 8U;
@@ -41,6 +42,8 @@ class FarthestPointSamplingFusedKernel
         sampleIndicesGm_.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(sampleIndices),
                                          static_cast<uint64_t>(batch_) * sampleCount_);
         pipe_.InitBuffer(pointsBuf_, pointValuesStride_ * sizeof(float));
+        const uint32_t sampleStride = (sampleCount_ + 7U) / 8U * 8U;
+        pipe_.InitBuffer(indicesBuf_, sampleStride * sizeof(int32_t));
         const uint32_t vectorBytes = vectorPoints_ * sizeof(float);
         pipe_.InitBuffer(xBuf_, vectorBytes);
         pipe_.InitBuffer(yBuf_, vectorBytes);
@@ -50,6 +53,8 @@ class FarthestPointSamplingFusedKernel
         pipe_.InitBuffer(minimumDistanceBuf_, vectorBytes);
         scalarToVectorEvent_ = pipe_.AllocEventID<HardEvent::S_V>();
         vectorToScalarEvent_ = pipe_.AllocEventID<HardEvent::V_S>();
+        indicesReady_ = pipe_.AllocEventID<HardEvent::S_MTE3>();
+        indicesConsumed_ = pipe_.AllocEventID<HardEvent::MTE3_S>();
     }
 
     __aicore__ inline void LoadCoordinates(uint64_t batch)
@@ -120,11 +125,11 @@ class FarthestPointSamplingFusedKernel
     __aicore__ inline void ProcessBatch(uint64_t batch)
     {
         LoadCoordinates(batch);
+        LocalTensor<int32_t> indices = indicesBuf_.Get<int32_t>();
         uint32_t selected = 0U;
         for (uint32_t sample = 0U; sample < sampleCount_; ++sample)
         {
-            sampleIndicesGm_.SetValue(static_cast<uint64_t>(batch) * sampleCount_ + sample,
-                                      static_cast<int32_t>(selected));
+            indices.SetValue(sample, static_cast<int32_t>(selected));
             if (sample + 1U == sampleCount_)
             {
                 break;
@@ -132,6 +137,15 @@ class FarthestPointSamplingFusedKernel
             UpdateMinimumDistance(selected);
             selected = FindFarthest();
         }
+        // CWE-362 fix: scalar GM writeback may overwrite another core's adjacent batch.
+        // DMA writes just this row, without extending its length to the UB stride.
+        const DataCopyExtParams copy{1U, static_cast<uint32_t>(sampleCount_ * sizeof(int32_t)), 0U, 0U, 0U};
+        SetFlag<HardEvent::S_MTE3>(indicesReady_);
+        WaitFlag<HardEvent::S_MTE3>(indicesReady_);
+        DataCopyPad(sampleIndicesGm_[batch * sampleCount_], indices, copy);
+        // The next batch on this core reuses the same UB index buffer.
+        SetFlag<HardEvent::MTE3_S>(indicesConsumed_);
+        WaitFlag<HardEvent::MTE3_S>(indicesConsumed_);
     }
 
     __aicore__ inline void Process()
@@ -145,11 +159,14 @@ class FarthestPointSamplingFusedKernel
         }
         pipe_.ReleaseEventID<HardEvent::S_V>(scalarToVectorEvent_);
         pipe_.ReleaseEventID<HardEvent::V_S>(vectorToScalarEvent_);
+        pipe_.ReleaseEventID<HardEvent::S_MTE3>(indicesReady_);
+        pipe_.ReleaseEventID<HardEvent::MTE3_S>(indicesConsumed_);
     }
 
    private:
     TPipe pipe_;
     TBuf<TPosition::VECCALC> pointsBuf_;
+    TBuf<TPosition::VECCALC> indicesBuf_;
     TBuf<TPosition::VECCALC> xBuf_;
     TBuf<TPosition::VECCALC> yBuf_;
     TBuf<TPosition::VECCALC> zBuf_;
@@ -166,16 +183,20 @@ class FarthestPointSamplingFusedKernel
     uint32_t pointValuesStride_ = 0U;
     TEventID scalarToVectorEvent_ = 0;
     TEventID vectorToScalarEvent_ = 0;
+    TEventID indicesReady_ = 0;
+    TEventID indicesConsumed_ = 0;
 };
 
 }  // namespace
 
+#ifndef GEOMETRY_OPP
 extern "C" __global__ __aicore__ void farthest_point_sampling_fused_kernel(GM_ADDR points, GM_ADDR sampleIndices,
                                                                            GM_ADDR workspace, GM_ADDR tiling)
 {
     (void)workspace;
     const __gm__ FarthestPointTiling* params = reinterpret_cast<const __gm__ FarthestPointTiling*>(tiling);
     FarthestPointSamplingFusedKernel op;
-    op.Init(points, sampleIndices, params);
+    op.Init(points, sampleIndices, params->batch, params->pointCount, params->sampleCount);
     op.Process();
 }
+#endif
