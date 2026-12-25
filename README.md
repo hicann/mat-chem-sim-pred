@@ -16,6 +16,8 @@ mat-chem-sim-pred 是基于 [CANN](https://www.hiascend.com/software/cann) 的�
 
 [算子清单](docs/zh/op_list.md) · [安装说明](docs/zh/install/quick_install.md) · [快速开始](#快速开始) · [贡献指南](CONTRIBUTING.md)
 
+新增或恢复算子前，请先核对[新增算子准入](CONTRIBUTING.md#新增算子准入)。常规构建、产包、安装和设备数值验证须分别报告。
+
 ## 最新动态
 
 - [2026/12] [时序预测](time_series/README.md) 新增 9 个算子，覆盖 Holt-Winters 与 Theta 预测、Gated DeltaNet、Kairos 动态分片、Moirai 2.0 位置编码、分层预测校正和概率预测损失梯度。

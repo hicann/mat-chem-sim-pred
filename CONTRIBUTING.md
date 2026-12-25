@@ -14,6 +14,22 @@ See LICENSE in the root of the software repository for the full text of the Lice
 
 ---
 
+## 新增算子准入
+
+新增或从暂缓清单恢复的正式 Ascend C 算子，合入常规构建前须让评审者能复现下列结果。
+已有 PR 也请在描述或评论中补齐证据。纯文档、Python 项目和 PyPTO 后端不套用 Ascend C 的打包步骤。
+
+| 检查项 | 评审时确认 |
+|---|---|
+| 业务与接口 | 说明工业场景、公式、输入输出、支持的芯片和限制。实现、原型、文档和独立基准一致。 |
+| 构建与测试 | 从仓根能选择该目录，实际编译算子目标，CTest 有用例且执行成功；参考测试包含有效断言。 |
+| 安装与调用 | 严格打包产生 `.run`，在新目录安装，链接安装版 ACLNN 库，设备输出与独立基准对照通过。 |
+| 证据与合规 | 提供同一提交的环境、命令、结果、误差与未测范围；完成 CLA、版权、来源和社区门禁检查。 |
+
+**暂缺设备时可以发起评审，但不能把未验证标成通过。** 可请具备环境的评审者补测，注明验证提交和结果。
+证据不齐时暂不启用常规构建；探索性实现放在 `experimental/`。不得扩大 `BASELINE` 或用空测试绕过检查。
+这是人工验收要求，不代表社区 CI 已自动执行 OPP 打包或设备测试。见[算子标准](docs/zh/appendix/operator_standard.md)。
+
 ## 1 仓库定位与已有算子
 
 本仓库收录面向工业研发和生产的算子。新增算子请按计算任务选择目录，并说明使用场景、接口、独立正确性基准和精度阈值。仓库许可证见 [LICENSE](LICENSE)，源文件版权头要求见第 7 节。
@@ -105,15 +121,28 @@ python -m compileall -q <changed-python-path>
 python -m pytest <op>/tests/test_<op>.py -q
 ```
 
-有 CANN 环境时追加编译和 smoke 测试：
+正式 Ascend C 算子按以下步骤验证。先加载 CANN 环境，准备 GTest、测试依赖和可用设备。
+在仓根执行，将示例换成自己的算子、目标 SOC 和逻辑设备号。只在可信环境运行已审阅的代码和安装包。
 
 ```bash
-# 在仓库根目录执行；将路径换成待验证的算子
-bash build.sh md/mace_scatter_mul_add --soc=Ascend910B1 -j2
-# 按算子 README 运行 smoke；需要安装生成头和库时参见算子包说明
+set -e
+op=md/mace_scatter_mul_add
+soc=Ascend910B1
+device=0
+work=$(mktemp -d)
+export MATCHEM_REQUIRE_CANN=1
+bash build.sh --list
+python3 -m pytest tests/ut -q
+bash build.sh "$op" --soc="$soc" --test --ut=required -j2
+(cd "$op" && python3 -m pytest tests -q)
+bash build.sh --package --package-require-all --framework=tf --soc="$soc" --package-out="$work/pkg" "$op"
+bash scripts/verify_opp_package.sh "$work/pkg" "$work/install" "$device"
+cat "$work/pkg/verification.tsv"
 ```
 
-无法运行的测试项必须在 PR 说明中写明原因。
+核对清单含目标目录，`install` 和 `smoke` 两列均为 `passed`。`not_requested` 表示未执行设备示例。
+`--list` 仅列出目录；仅配置成功、仅生成测试程序、零用例或 `SKIP` 都不能作为通过证据。
+多算子 PR 按目录分别记录；公共代码变更覆盖受影响的调用方。无法执行的项目注明原因与补测安排。
 
 ### 2.5 提交与推送
 
@@ -160,6 +189,12 @@ git log --pretty=fuller
 <op>/
 ├── CMakeLists.txt
 ├── README.md
+├── msopgen/                    # 常规 Ascend C 算子：一份 JSON 数组描述公开入口
+│   └── <op>_msopgen.json
+├── opp/                        # 直调与安装接口不同时按需提供
+│   ├── op_host/
+│   ├── op_kernel/
+│   └── test_aclnn_<op>.cpp
 ├── docs/
 │   ├── algorithm.md
 │   ├── api_reference.md
@@ -222,7 +257,9 @@ pid/
 |--------|------|
 | `op_kernel/` | Ascend C device-side kernel，包含 `__aicore__` kernel 入口 |
 | `op_host/` | Host launch API、参数检查、workspace 管理、tiling、kernel launcher |
-| `CMakeLists.txt` | 独立构建入口，不依赖不可见的本地脚本 |
+| `CMakeLists.txt` | 接入仓根构建和 CTest，不依赖本地绝对路径；不要求脱离仓根单独配置 |
+| `msopgen/*.json` | 常规 Ascend C 必需；名称、顺序、属性、类型、格式和可选性须与注册及调用一致 |
+| `opp/` | 按需提供安装版适配。复用真实计算实现，不以占位内核代替公开接口 |
 | `examples/` | 最小 ACL/ACLNN smoke 示例：构造输入 → 调用算子 → 取回结果 → 校验 |
 | `tests/` | Python correctness 测试、C++ smoke/UT；benchmark 材料按第 5.6 节的贡献阶段提供 |
 | `common/` | 可选，仅放跨算子公共参考实现或公共底座 |
@@ -331,6 +368,10 @@ python -m compileall -q <parent>/common
 
 1. `aclInit` → 2. `aclrtSetDevice` → 3. 创建 stream → 4. 分配 Device memory → 5. H2D → 6. 调用 Host API → 7. stream synchronize → 8. D2H → 9. 与 CPU 预期对比 → 10. 释放资源
 
+源码直调通过不能替代安装后验证。安装版示例优先使用 `opp/test_aclnn_<算子名>.cpp`，否则使用
+`examples/` 中的同名文件。核对动态库来自本次隔离安装目录；调用或同步失败、非预期 NaN/Inf、
+数值超差或索引不一致时返回非零。前反向等多个公开入口需分别验证，不能只检查首元素或文件是否存在。
+
 ### 5.6 性能测试
 
 性能材料按贡献阶段提供，不设全仓统一的加速比门槛：
@@ -395,36 +436,9 @@ python -m compileall -q <parent>/common
 
 ### 6.3 PR 描述模板
 
-```markdown
-## 类型
-- [x] 新功能
-- [x] 文档内容更新
-
-## 描述
-说明算子功能、应用领域、目录、接口、算法逻辑。
-
-## 变更范围
-列出新增/修改的目录结构。
-
-## API
-列出公开 Host API（如 `aclnn<OpName>`）。
-
-## 算法逻辑
-核心公式和输入输出 shape。
-
-## 如何测试
-列出 Python 测试、CMake 构建、ACL smoke、benchmark 命令和结果。
-
-## 性能结果
-先说明属于新增功能、性能优化还是正式性能发布，再按第 5.6 节列出适用的环境、规模、计时口径、实测结果与未测项目。使用 CPU baseline 时注明线程数。
-
-## Checklist
-- [x] 我的代码遵循这个项目的代码风格
-- [x] 我已经自己测试过我的代码
-- [x] 我已经更新了相应的文档
-- [x] 我已经根据需要更新了对应的变更日志/测试记录
-- [x] 我已经在标题中正确使用了类型标签
-```
+沿用[社区统一 PR 模板](.gitcode/PULL_REQUEST_TEMPLATE.md)。在“描述”中说明算法、公开 API、输入输出约束及兼容性。
+在“如何测试”中按算子列出验证提交、环境、命令、独立基准、结果及第 5.6 节所需的性能材料。
+联合验证须列出依赖 PR，不能将联合结果写成当前分支独立通过。已有 PR 可在评论中补充验证证据。
 
 ---
 
@@ -447,6 +461,9 @@ python -m compileall -q <parent>/common
 ### 7.2 SCA 检查
 
 提交 PR 后 CI 流水线自动执行 SCA 扫描，确认 `unconfirmedFileNum` 为 0。如果引入了第三方代码或参考资料，必须在 PR 说明中注明来源和许可证。
+
+遇到相似片段告警，核对来源、命中范围和许可证，附上基线差异及历史提交。疑似误报按社区流程提交审核；
+不能通过删版权头、改变格式或关闭检查来替代合规确认。扫描任务执行成功不等于合规通过。
 
 ### 7.3 禁止提交的文件
 
@@ -531,6 +548,14 @@ if (n_atoms <= 0 || n_atoms > 65535) {
 
 ---
 
+### 8.5 设备侧自查
+
+- 核对 Host 和 Kernel 的 Tiling 字段顺序、类型、对齐和大小。检查工作区容量、系统保留区和异步复用时机。
+- 按真实生产者和消费者核对 Scalar、Vector、MTE2、MTE3 同步；覆盖跨核相邻写回、非对齐尾块和单缓冲连续复用。
+- 检查源码和打包工程两种目录的头文件、入口与链接路径。声明依赖生成步骤的文件及其来源。
+- 复用公共校验和数据搬运逻辑。自审建议：每行不超过 120 字符，函数有效行数不超过 50，圈复杂度不超过 20。
+  这些是自查参考值，实际阻断规则以社区配置为准。
+
 ## 9 Commit 规范
 
 ### 9.1 消息格式
@@ -573,6 +598,9 @@ if (n_atoms <= 0 || n_atoms > 65535) {
 - [ ] PR 主题单一，没有混入探索性目录或无关改动
 - [ ] 目录结构符合仓库习惯（参见第 3 节）
 - [ ] `op_host/` 和 `op_kernel/` 均已提供
+- [ ] 正式 Ascend C 原型与接口一致，未扩大豁免；算子清单、族入口及首页已同步
+- [ ] 常规构建实际编译目标，CTest 有真实断言；已提供严格打包、隔离安装及设备验证回执
+- [ ] 已注明测试提交、依赖 PR、各阶段跳过或未测原因，并在启用前补齐验证
 - [ ] 已提供独立正确性基准，并在 README 说明来源、位置与验证命令（不限定 `reference/`）
 - [ ] 已提供 Python correctness 测试
 - [ ] 已提供 ACL smoke 示例

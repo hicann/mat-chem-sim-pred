@@ -36,6 +36,10 @@ bash build.sh --package --package-require-all --soc=Ascend910B1 \
 bash scripts/verify_opp_package.sh build_out/opp build_out/opp_install 0
 ```
 
+新增或恢复正式 Ascend C 算子时，按[贡献指南](../../../CONTRIBUTING.md#新增算子准入)逐目录提交证据。
+核对 `manifest.json` 包含目标目录，`verification.tsv` 中的 `install` 和 `smoke` 均为 `passed`。
+设备示例需校验计算结果，不能只检查程序退出码。未指定设备时只能确认安装，不代表数值验证通过。
+
 一组算子（分片）：
 
 ```bash

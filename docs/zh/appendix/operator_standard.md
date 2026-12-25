@@ -1,6 +1,6 @@
 # 算子标准化与治理
 
-新算子按以下标准交付，存量算子按族分批补齐缺失项。
+新算子按以下标准交付，存量算子按族分批补齐缺失项。新增或恢复常规 Ascend C 算子，另见[准入与证据要求](../../../CONTRIBUTING.md#新增算子准入)。
 
 ## 1. 正规算子的六条硬标准
 
@@ -12,7 +12,7 @@
 | S2 | Ascend C 有 `op_host/`、`op_kernel/`，PyPTO 有可执行的构建命令 | 在仓根 `bash build.sh <族>/<算子>` |
 | S3 | 有 `tests/`，且测试有真实断言 | UT stage / 人工评审 |
 | S4 | 有独立正确性基准：reference、共享实现、golden 或测试内解析预期值，不限定目录 | 测试实际断言 + 人工评审 |
-| S5 | Ascend C 能打成 custom opp `.run`，PyPTO 产生 wheel 或 sdist | `build.sh --package` 并核对产物清单 |
+| S5 | Ascend C 严格产包、隔离安装并验证设备输出；PyPTO 产生 wheel 或 sdist | Ascend C 核对[安装及设备回执](operator_package.md)；PyPTO 核对构建产物 |
 | S6 | 声明支持的 SOC | `MATCHEM_SOCS` + 包内 kernel |
 
 目录规则的存量例外由 `tests/ut/test_repo_layout.py` 的 `BASELINE` 记录；例外只能缩小，不能新增。

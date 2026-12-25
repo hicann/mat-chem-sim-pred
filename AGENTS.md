@@ -34,6 +34,8 @@
 - 以 `template/` 中的 `operator_example.md`、`algorithm.md`、`test_architecture.md` 为模板。
 - 算子族、暂缓算子、Python 算子与共享目录登记在 `cmake/variables.cmake`；新增算子无需修改 `build.sh` 或顶层 `CMakeLists.txt`。
 - 新增常规构建的 Ascend C 算子需提供 `msopgen/*.json`，同步[算子清单](docs/zh/op_list.md)、根 README 能力矩阵和族入口。多阶段实现按目录计一次，不能以扩充测试豁免名单替代交付件。
+- 新增或恢复算子按[准入要求](CONTRIBUTING.md#新增算子准入)逐目录验证。核对实际构建、CTest 用例、独立基准和安装版数值结果。
+  `SKIP`、`not_requested` 或仅生成 `.run` 不能证明设备验证通过。未测项附原因和补测计划，不能提前启用。
 - 每个算子族在其 `README.md` 声明服务阶段（研发 / 生产）与“不在本族范围”的内容；新方向先说明对应工业任务，再决定是否建族。
 - 算法、reference、Host API 和 kernel 实现必须语义一致；不得为了通过测试而让 reference 反向拟合当前错误实现。
 - `README.md` 至少说明功能、应用场景、输入输出、构建与测试命令、适用阶段的性能摘要或未测说明。
@@ -46,6 +48,7 @@
 
 - 仓库 `.clang-format` 定义推荐排版。`clang-format`、`ruff-format`、`codespell` 作为独立的只读风格建议运行，不阻断 PR；五个存量算子的 clang-format 豁免路径仍以 `.pre-commit-config.yaml` 为准。
 - 保持 Host 与 kernel 职责清晰：Host 负责参数、shape/dtype、workspace 和 tiling 校验；kernel 只处理已验证的设备端计算。
+- 自查打包和源码两种目录下的头文件、Tiling 布局、流水线同步、尾块、跨核写回和工作区复用。超限输入须拒绝或按文档回退。
 - 所有尺寸、字节数和索引乘法使用 `int64_t` 或 `size_t` 提升后计算，避免 32 位溢出。
 - 检查所有 `malloc`、`new (std::nothrow)`、`aclrtMalloc` 及 ACL/CANN 调用的返回值；失败路径必须释放已取得的资源并返回明确错误。
 - 对外部尺寸、空指针、shape/dtype、范围、workspace 和设备缓冲区边界进行校验，禁止依赖未验证的隐式前提。
