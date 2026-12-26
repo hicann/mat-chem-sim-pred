@@ -13,7 +13,7 @@
 - `scripts/verify_opp_package.sh`：检查清单与包文件，计算并记录 `.run` 的 SHA-256（不与外部可信摘要比对），执行隔离安装，并在提供逻辑设备号时运行 ACLNN smoke 验证；
 - `build.sh --package`：按 filelist/算子列表/分片选择算子后打包；
 - `.gitcode/workflows/opp_package.yml`：手动 ARM 打包与安装验证流水线，上传 OBS；
-- `cmake/variables.cmake` 的 `MATCHEM_SOCS`：910B / 910C / 950 的目标清单。
+- `cmake/variables.cmake` 的 `MATCHEM_SOCS`：910B / 910C / 910_93 / 950 的目标清单。
 
 边界与现状：
 
@@ -26,6 +26,8 @@
 ## 3. 使用方式
 
 在仓根执行。命令行默认 `--framework=tf`，以下显式指定与手动流水线一致的 `aclnn`。建议每批使用独立输出目录；验证所用安装目录必须不存在。
+
+当 CANN 的 aclnn 模板只生成 install 树而没有 `.run` 目标时，`scripts/package_opp.sh` 会用同一份 JSON 在临时目录生成 CANN tf 打包骨架，仅复用其安装脚本和 CPack 配置；实际 Host/kernel/API 实现与 manifest framework 仍来自 aclnn。该适配先构建 `op_kernel_pack`，再执行 install 和 package，不把 tf 用作算子实现，也不把生成代码纳入仓库。
 
 ```bash
 bash build.sh --package --package-require-all --soc=Ascend910B1 \
@@ -63,7 +65,8 @@ build_out/opp/
 msopgen gen -i <选中的单份原型.json> -f <framework> -c ai_core-<soc> -lan cpp -out <project>
   → 覆盖 <project>/op_host、<project>/op_kernel 为仓内实现
   → 复制族 common/ 到 project 的 ../common（供 ../../common 头文件使用）
-  → cd <project> && bash build.sh
+  → framework=aclnn 时组合临时 CANN 打包骨架，并先构建 op_kernel_pack
+  → 执行 install 和 package（其他 framework 按生成工程 build.sh 执行）
   → 收集 <project>/build_out/custom_opp_*.run
 ```
 
@@ -95,6 +98,7 @@ UT/PreSmoke 验证安装包时，先加载安装目录中的 `set_env.bash`，�
 |---|---|---|
 | 910b | Ascend910B1 | pr |
 | 910c | Ascend910C | master |
+| 910_93 | Ascend910_9392 | master |
 | 950 | Ascend950PR_9579 | master |
 
 每个 SOC 单独打包、单独上传：

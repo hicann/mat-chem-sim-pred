@@ -21,10 +21,10 @@ def test_packager_script_exists():
     assert script.stat().st_mode & 0o111, "scripts/package_opp.sh must be executable"
 
 
-def test_soc_list_declares_910b_910c_950():
+def test_soc_list_declares_targets():
     text = (ROOT / "cmake" / "variables.cmake").read_text()
     assert "MATCHEM_SOCS" in text
-    for soc in ("Ascend910B1", "Ascend910C", "Ascend950PR_9579"):
+    for soc in ("Ascend910B1", "Ascend910C", "Ascend910_9392", "Ascend950PR_9579"):
         assert soc in text, f"MATCHEM_SOCS missing {soc}"
 
 
@@ -43,3 +43,20 @@ def test_msopgen_ops_have_sources():
         op = js.parent.parent
         assert (op / "op_host").is_dir(), f"{op} missing op_host/"
         assert (op / "op_kernel").is_dir(), f"{op} missing op_kernel/"
+
+
+def test_aclnn_packaging_builds_kernels_before_install():
+    text = (ROOT / "scripts" / "package_opp.sh").read_text()
+    steps = (
+        '( cd "$project" && cmake -S . -B build_out )',
+        'cmake --build "$project/build_out" --target op_kernel_pack',
+        'cmake --build "$project/build_out" --target install',
+        'cmake --build "$project/build_out" --target package',
+    )
+    positions = [text.index(step) for step in steps]
+    assert positions == sorted(positions), (
+        "aclnn kernel/install/package order is incorrect"
+    )
+    assert '( cd "$project" && bash build.sh )' in text, (
+        "non-aclnn build path must be preserved"
+    )

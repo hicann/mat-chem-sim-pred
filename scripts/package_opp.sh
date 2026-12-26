@@ -26,6 +26,30 @@ OPS=()
 die() { echo "ERROR: $*" >&2; exit 1; }
 log() { echo "[package] $*"; }
 
+prepare_aclnn_package() {
+    local project="$1" json="$2" scaffold="$3"
+    # The aclnn template builds install trees but has no .run target. Generate
+    # the matching CANN tf scaffold only for its packaging scripts and CPack
+    # block; the aclnn sources and manifest remain the actual deliverable.
+    "$MSOPGEN_BIN" gen -i "$json" ${gen_args[@]+"${gen_args[@]}"} -f tf -c "$SOC_ARG" -lan cpp -out "$scaffold"
+    [ -f "$scaffold/CMakeLists.txt" ] || die "failed to generate CANN packaging scaffold for $project"
+    mkdir -p "$project/scripts" "$project/cmake/util/makeself"
+    cp -rf "$scaffold/scripts/." "$project/scripts/"
+    cp "$scaffold/cmake/makeself.cmake" "$project/cmake/makeself.cmake"
+    cp "$scaffold/cmake/util/gen_version_info.sh" "$project/cmake/util/gen_version_info.sh"
+    cp -rf "$scaffold/cmake/util/makeself/." "$project/cmake/util/makeself/"
+    if ! grep -q 'CPACK_EXTERNAL_PACKAGE_SCRIPT' "$project/CMakeLists.txt"; then
+        sed -n '/^# modify vendor_name in install.sh and upgrade.sh/,$p' "$scaffold/CMakeLists.txt" \
+            >> "$project/CMakeLists.txt"
+    fi
+    if ! grep -q 'CPACK_EXTERNAL_PACKAGE_SCRIPT' "$project/CMakeLists.txt"; then
+        die "CANN packaging scaffold has no CPack block for $project"
+    fi
+    printf '\nif(NOT DEFINED vendor_name)\n    set(vendor_name customize CACHE STRING "")\nendif()\n' \
+        >> "$project/cmake/config.cmake"
+    rm -rf "$scaffold"
+}
+
 usage() {
     cat <<'EOF'
 Package selected operators as CANN custom opp packages.
@@ -162,8 +186,19 @@ for op in "${OPS[@]}"; do
         cp -rf "$family/common/." "$WORK_DIR/common/"
     fi
 
+    if [ "$FRAMEWORK" = "aclnn" ]; then
+        prepare_aclnn_package "$project" "$json" "$WORK_DIR/${name}_tf_packaging"
+    fi
+
     log "build $name (SOC=$SOC)"
-    ( cd "$project" && bash build.sh )
+    if [ "$FRAMEWORK" = "aclnn" ]; then
+        ( cd "$project" && cmake -S . -B build_out )
+        cmake --build "$project/build_out" --target op_kernel_pack
+        cmake --build "$project/build_out" --target install
+        cmake --build "$project/build_out" --target package
+    else
+        ( cd "$project" && bash build.sh )
+    fi
 
     run_file="$(find "$project/build_out" -maxdepth 2 -name '*.run' -print 2>/dev/null | head -1 || true)"
     [ -n "$run_file" ] || die "$op — build finished but no custom_opp_*.run under build_out/"

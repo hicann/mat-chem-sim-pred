@@ -101,6 +101,7 @@ set(MATCHEM_BACKENDS
 set(MATCHEM_SOCS
     "910b|Ascend910B1|pr"
     "910c|Ascend910C|master"
+    "910_93|Ascend910_9392|master"
     "950|Ascend950PR_9579|master"
 )
 
