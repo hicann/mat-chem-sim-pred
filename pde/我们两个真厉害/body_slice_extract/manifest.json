@@ -1,0 +1,59 @@
+{
+  "team": "我们两个真厉害",
+  "family": "pde",
+  "operator": "BodySliceExtract",
+  "dir": "body_slice_extract",
+  "contest": "第二届石油和化工行业人工智能创新大赛-算子赛道",
+  "contest_problem_ID": 3033,
+  "contest_problem_name": "bodysliceextract",
+  "contest_problem_tags": [
+    "搬运",
+    "向量"
+  ],
+  "submission_ID": 1588420,
+  "submitted_at": "2026-11-27T15:28:54.524Z",
+  "judge_status": "Pass",
+  "judge_testcases": 15,
+  "counted_in_final_score": true,
+  "kernel_sha256_original": "02fdd5e6f1c911b5db8eaa75f8c40100ceef47395f26feb9a8b656ce70ee41c5",
+  "kernel_bytes_original": 103522,
+  "kernel_sha256_committed_body": "02fdd5e6f1c911b5db8eaa75f8c40100ceef47395f26feb9a8b656ce70ee41c5",
+  "kernel_bytes_committed_body": 103522,
+  "deviations_from_original": null,
+  "kernel_lines": 2030,
+  "kernel_entry_points": 1,
+  "uses_cube_unit": false,
+  "header_lines_prepended": 13,
+  "strip_tail_start_line": 14,
+  "verified_on_ascend_device": false,
+  "contest_template_files": {
+    "CMakeLists.txt": {
+      "sha256": "82fc9f2009a8478a4a3fca5f44b566dfb1208af543dbf073b280cdb8b7b47cce",
+      "bytes": 496
+    },
+    "README.md": {
+      "sha256": "4ff924a6d89e10ba9eba8a381daae2b3c3d2aa40f4bc8ebb79fc6741013eac5e",
+      "bytes": 900
+    },
+    "main.asc": {
+      "sha256": "432ecec13ff89d0dd04091814076b418a51fac2386dcde41ebb531df0ba13221",
+      "bytes": 6230
+    },
+    "reference.py": {
+      "sha256": "313d0f2026dcd083d2bdf333fe9262e2f6929b4ad9566e18850a293c93b8e700",
+      "bytes": 8566
+    },
+    "requirements.txt": {
+      "sha256": "a83a2a4ed7ab2e022b9b8a83cfa2b8cf52cc243006c597e8b96f90a8365590ac",
+      "bytes": 12
+    },
+    "run.sh": {
+      "sha256": "be67ddb78378de65045ae893030b628fade3d6d467582f3f1396c09283c5c289",
+      "bytes": 893
+    },
+    "sample.py": {
+      "sha256": "664104839cbeec542cd0f2d702392b7d2672437454a18fa1d01eb3d889899387",
+      "bytes": 3595
+    }
+  }
+}

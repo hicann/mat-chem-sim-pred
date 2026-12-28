@@ -1,0 +1,58 @@
+{
+  "team": "我们两个真厉害",
+  "family": "time_series",
+  "operator": "BucketPackMask",
+  "dir": "bucket_pack_mask",
+  "contest": "第二届石油和化工行业人工智能创新大赛-算子赛道",
+  "contest_problem_ID": 3029,
+  "contest_problem_name": "bucketpackmask",
+  "contest_problem_tags": [
+    "向量"
+  ],
+  "submission_ID": 1528053,
+  "submitted_at": "2026-11-24T22:16:11.573Z",
+  "judge_status": "Pass",
+  "judge_testcases": 15,
+  "counted_in_final_score": true,
+  "kernel_sha256_original": "492c8c4ac72a960fa77d2e9eb5ca1c6ee57ea824b734297de7daf43584cd489f",
+  "kernel_bytes_original": 61018,
+  "kernel_sha256_committed_body": "492c8c4ac72a960fa77d2e9eb5ca1c6ee57ea824b734297de7daf43584cd489f",
+  "kernel_bytes_committed_body": 61018,
+  "deviations_from_original": null,
+  "kernel_lines": 1396,
+  "kernel_entry_points": 6,
+  "uses_cube_unit": false,
+  "header_lines_prepended": 13,
+  "strip_tail_start_line": 14,
+  "verified_on_ascend_device": false,
+  "contest_template_files": {
+    "CMakeLists.txt": {
+      "sha256": "82fc9f2009a8478a4a3fca5f44b566dfb1208af543dbf073b280cdb8b7b47cce",
+      "bytes": 496
+    },
+    "README.md": {
+      "sha256": "4ff924a6d89e10ba9eba8a381daae2b3c3d2aa40f4bc8ebb79fc6741013eac5e",
+      "bytes": 900
+    },
+    "main.asc": {
+      "sha256": "d15eedb949e1d96ed90fe8606fbe4bd1272c4b626779d41f5cac79f64c8ea852",
+      "bytes": 6463
+    },
+    "reference.py": {
+      "sha256": "20d2142632ae8b66c1d66aee5a96ea2e7a3d548a4ee18d078e4de7a49526cba2",
+      "bytes": 8005
+    },
+    "requirements.txt": {
+      "sha256": "a83a2a4ed7ab2e022b9b8a83cfa2b8cf52cc243006c597e8b96f90a8365590ac",
+      "bytes": 12
+    },
+    "run.sh": {
+      "sha256": "be67ddb78378de65045ae893030b628fade3d6d467582f3f1396c09283c5c289",
+      "bytes": 893
+    },
+    "sample.py": {
+      "sha256": "3e996b595e7eca50efbc9fb1914a3d985e0fddc24f7af05a61922b6700de2776",
+      "bytes": 3888
+    }
+  }
+}

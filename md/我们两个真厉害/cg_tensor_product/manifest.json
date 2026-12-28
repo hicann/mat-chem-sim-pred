@@ -1,0 +1,58 @@
+{
+  "team": "我们两个真厉害",
+  "family": "md",
+  "operator": "CGTensorProduct",
+  "dir": "cg_tensor_product",
+  "contest": "第二届石油和化工行业人工智能创新大赛-算子赛道",
+  "contest_problem_ID": 3024,
+  "contest_problem_name": "cgtensorproduct",
+  "contest_problem_tags": [
+    "融合"
+  ],
+  "submission_ID": 1727368,
+  "submitted_at": "2026-12-03T10:34:33.268Z",
+  "judge_status": "Pass",
+  "judge_testcases": 15,
+  "counted_in_final_score": true,
+  "kernel_sha256_original": "12fa252cc2de57ca5ec99dea8d714a6095393cf2534e768257d50d95aab1c077",
+  "kernel_bytes_original": 233730,
+  "kernel_sha256_committed_body": "12fa252cc2de57ca5ec99dea8d714a6095393cf2534e768257d50d95aab1c077",
+  "kernel_bytes_committed_body": 233730,
+  "deviations_from_original": null,
+  "kernel_lines": 5371,
+  "kernel_entry_points": 13,
+  "uses_cube_unit": false,
+  "header_lines_prepended": 13,
+  "strip_tail_start_line": 14,
+  "verified_on_ascend_device": false,
+  "contest_template_files": {
+    "CMakeLists.txt": {
+      "sha256": "82fc9f2009a8478a4a3fca5f44b566dfb1208af543dbf073b280cdb8b7b47cce",
+      "bytes": 496
+    },
+    "README.md": {
+      "sha256": "4ff924a6d89e10ba9eba8a381daae2b3c3d2aa40f4bc8ebb79fc6741013eac5e",
+      "bytes": 900
+    },
+    "main.asc": {
+      "sha256": "c37aa121f403e7b57e9e05c8f03b32930ea296708ac999a09dcd39100aa4dfaa",
+      "bytes": 6193
+    },
+    "reference.py": {
+      "sha256": "152c1b0f4f4488a0bb797ded6275134bb57829954f57b751e7567edd404a8cad",
+      "bytes": 8637
+    },
+    "requirements.txt": {
+      "sha256": "a83a2a4ed7ab2e022b9b8a83cfa2b8cf52cc243006c597e8b96f90a8365590ac",
+      "bytes": 12
+    },
+    "run.sh": {
+      "sha256": "be67ddb78378de65045ae893030b628fade3d6d467582f3f1396c09283c5c289",
+      "bytes": 893
+    },
+    "sample.py": {
+      "sha256": "45b62cddf98e7f8ba9b0f77f764db077874f2a4f742a0431312972042a096830",
+      "bytes": 3723
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "team": "我们两个真厉害",
+  "family": "time_series",
+  "operator": "SlidingWindowGather",
+  "dir": "sliding_window_gather",
+  "contest": "第二届石油和化工行业人工智能创新大赛-算子赛道",
+  "contest_problem_ID": 3032,
+  "contest_problem_name": "slidingwindowgather",
+  "contest_problem_tags": [
+    "向量",
+    "索引"
+  ],
+  "submission_ID": 1528742,
+  "submitted_at": "2026-11-25T00:28:53.050Z",
+  "judge_status": "Pass",
+  "judge_testcases": 15,
+  "counted_in_final_score": true,
+  "kernel_sha256_original": "32fbb745b326ce90575b1f31ab2220741dbb7e7c345858670c0056a227f7b7d3",
+  "kernel_bytes_original": 73197,
+  "kernel_sha256_committed_body": "32fbb745b326ce90575b1f31ab2220741dbb7e7c345858670c0056a227f7b7d3",
+  "kernel_bytes_committed_body": 73197,
+  "deviations_from_original": null,
+  "kernel_lines": 1569,
+  "kernel_entry_points": 15,
+  "uses_cube_unit": false,
+  "header_lines_prepended": 13,
+  "strip_tail_start_line": 14,
+  "verified_on_ascend_device": false,
+  "contest_template_files": {
+    "CMakeLists.txt": {
+      "sha256": "82fc9f2009a8478a4a3fca5f44b566dfb1208af543dbf073b280cdb8b7b47cce",
+      "bytes": 496
+    },
+    "README.md": {
+      "sha256": "4ff924a6d89e10ba9eba8a381daae2b3c3d2aa40f4bc8ebb79fc6741013eac5e",
+      "bytes": 900
+    },
+    "main.asc": {
+      "sha256": "7fd554464bce3984924403ae7acb01ef5ffe508d0f92def4e072a4c2080cd07e",
+      "bytes": 5991
+    },
+    "reference.py": {
+      "sha256": "de2fe8ee7e3e8c81dd86a59eb6fca8a5a5cb7115aa997e33fb2437a24851fa78",
+      "bytes": 5924
+    },
+    "requirements.txt": {
+      "sha256": "a83a2a4ed7ab2e022b9b8a83cfa2b8cf52cc243006c597e8b96f90a8365590ac",
+      "bytes": 12
+    },
+    "run.sh": {
+      "sha256": "be67ddb78378de65045ae893030b628fade3d6d467582f3f1396c09283c5c289",
+      "bytes": 893
+    },
+    "sample.py": {
+      "sha256": "8492520f6b2f3e0bf1b33b193ac22061f2c1435d1d05fc93fa75fc7baa738c63",
+      "bytes": 3566
+    }
+  }
+}

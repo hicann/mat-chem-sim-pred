@@ -1,0 +1,60 @@
+{
+  "team": "我们两个真厉害",
+  "family": "pde",
+  "operator": "SgemmFp16Cube",
+  "dir": "sgemm_fp16_cube",
+  "contest": "第二届石油和化工行业人工智能创新大赛-算子赛道",
+  "contest_problem_ID": 3035,
+  "contest_problem_name": "sgemmfp16cube",
+  "contest_problem_tags": [
+    "量化",
+    "矩阵",
+    "Cube"
+  ],
+  "submission_ID": 1733860,
+  "submitted_at": "2026-12-03T15:35:49.054Z",
+  "judge_status": "Pass",
+  "judge_testcases": 15,
+  "counted_in_final_score": true,
+  "kernel_sha256_original": "2eb802743b422655d717ca3b3951c1bf1fca2604670b97fcdd628de126f077c7",
+  "kernel_bytes_original": 242764,
+  "kernel_sha256_committed_body": "2eb802743b422655d717ca3b3951c1bf1fca2604670b97fcdd628de126f077c7",
+  "kernel_bytes_committed_body": 242764,
+  "deviations_from_original": null,
+  "kernel_lines": 4903,
+  "kernel_entry_points": 8,
+  "uses_cube_unit": true,
+  "header_lines_prepended": 13,
+  "strip_tail_start_line": 14,
+  "verified_on_ascend_device": false,
+  "contest_template_files": {
+    "CMakeLists.txt": {
+      "sha256": "82fc9f2009a8478a4a3fca5f44b566dfb1208af543dbf073b280cdb8b7b47cce",
+      "bytes": 496
+    },
+    "README.md": {
+      "sha256": "4ff924a6d89e10ba9eba8a381daae2b3c3d2aa40f4bc8ebb79fc6741013eac5e",
+      "bytes": 900
+    },
+    "main.asc": {
+      "sha256": "3903eb2ac48f112e1e5dc890d3e1835b9d298f36dbd9b7f676527e6806217f84",
+      "bytes": 6389
+    },
+    "reference.py": {
+      "sha256": "a5c4a82016fa771a16f29021011873a4298670466b668794ddc523cc1de03ad2",
+      "bytes": 10590
+    },
+    "requirements.txt": {
+      "sha256": "a83a2a4ed7ab2e022b9b8a83cfa2b8cf52cc243006c597e8b96f90a8365590ac",
+      "bytes": 12
+    },
+    "run.sh": {
+      "sha256": "be67ddb78378de65045ae893030b628fade3d6d467582f3f1396c09283c5c289",
+      "bytes": 893
+    },
+    "sample.py": {
+      "sha256": "920f02bd4ea3db18e56513b43a9b95094f2f21ee6d9624b576241ac1e11901c5",
+      "bytes": 3662
+    }
+  }
+}

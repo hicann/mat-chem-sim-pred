@@ -1,0 +1,58 @@
+{
+  "team": "我们两个真厉害",
+  "family": "md",
+  "operator": "SphericalHarmonicsYlm",
+  "dir": "spherical_harmonics_ylm",
+  "contest": "第二届石油和化工行业人工智能创新大赛-算子赛道",
+  "contest_problem_ID": 3021,
+  "contest_problem_name": "sphericalharmonicsylm",
+  "contest_problem_tags": [
+    "向量"
+  ],
+  "submission_ID": 1696426,
+  "submitted_at": "2026-12-02T06:03:08.990Z",
+  "judge_status": "Pass",
+  "judge_testcases": 15,
+  "counted_in_final_score": true,
+  "kernel_sha256_original": "33d9730a3c52d145ed457b10d23e3477ea862421811fe0d2c72060a8dbb5d0f2",
+  "kernel_bytes_original": 127876,
+  "kernel_sha256_committed_body": "33d9730a3c52d145ed457b10d23e3477ea862421811fe0d2c72060a8dbb5d0f2",
+  "kernel_bytes_committed_body": 127876,
+  "deviations_from_original": null,
+  "kernel_lines": 3026,
+  "kernel_entry_points": 13,
+  "uses_cube_unit": false,
+  "header_lines_prepended": 13,
+  "strip_tail_start_line": 14,
+  "verified_on_ascend_device": false,
+  "contest_template_files": {
+    "CMakeLists.txt": {
+      "sha256": "82fc9f2009a8478a4a3fca5f44b566dfb1208af543dbf073b280cdb8b7b47cce",
+      "bytes": 496
+    },
+    "README.md": {
+      "sha256": "4ff924a6d89e10ba9eba8a381daae2b3c3d2aa40f4bc8ebb79fc6741013eac5e",
+      "bytes": 900
+    },
+    "main.asc": {
+      "sha256": "c2e22ea4e13ccc99040ac62fff35e9cf7c74a3be157fd25619567498f943ba0c",
+      "bytes": 5743
+    },
+    "reference.py": {
+      "sha256": "0e86706c26e4e3bad349ce15330f03ab0d1b54ab87134a18f3949377db2fab5c",
+      "bytes": 8296
+    },
+    "requirements.txt": {
+      "sha256": "a83a2a4ed7ab2e022b9b8a83cfa2b8cf52cc243006c597e8b96f90a8365590ac",
+      "bytes": 12
+    },
+    "run.sh": {
+      "sha256": "be67ddb78378de65045ae893030b628fade3d6d467582f3f1396c09283c5c289",
+      "bytes": 893
+    },
+    "sample.py": {
+      "sha256": "07f76eefe70b271f5cab4688733088f7896059f3a11b3d5c887f24d1b1e684c2",
+      "bytes": 3128
+    }
+  }
+}

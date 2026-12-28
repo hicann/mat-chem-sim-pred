@@ -1,0 +1,59 @@
+{
+  "team": "我们两个真厉害",
+  "family": "time_series",
+  "operator": "RevINNorm",
+  "dir": "revin_norm",
+  "contest": "第二届石油和化工行业人工智能创新大赛-算子赛道",
+  "contest_problem_ID": 3028,
+  "contest_problem_name": "revinnorm",
+  "contest_problem_tags": [
+    "归一化",
+    "向量"
+  ],
+  "submission_ID": 1632991,
+  "submitted_at": "2026-11-29T10:23:11.746Z",
+  "judge_status": "Pass",
+  "judge_testcases": 15,
+  "counted_in_final_score": true,
+  "kernel_sha256_original": "fca7ca5afbc5e0a59ac1f98f32423472748479a0f291c8b2fbf1ee269302ff66",
+  "kernel_bytes_original": 302264,
+  "kernel_sha256_committed_body": "fca7ca5afbc5e0a59ac1f98f32423472748479a0f291c8b2fbf1ee269302ff66",
+  "kernel_bytes_committed_body": 302264,
+  "deviations_from_original": null,
+  "kernel_lines": 6425,
+  "kernel_entry_points": 21,
+  "uses_cube_unit": false,
+  "header_lines_prepended": 13,
+  "strip_tail_start_line": 14,
+  "verified_on_ascend_device": false,
+  "contest_template_files": {
+    "CMakeLists.txt": {
+      "sha256": "82fc9f2009a8478a4a3fca5f44b566dfb1208af543dbf073b280cdb8b7b47cce",
+      "bytes": 496
+    },
+    "README.md": {
+      "sha256": "4ff924a6d89e10ba9eba8a381daae2b3c3d2aa40f4bc8ebb79fc6741013eac5e",
+      "bytes": 900
+    },
+    "main.asc": {
+      "sha256": "d86b5d7d794d938b1e0c7b986183b5c20950c9dab044d1355592888daea5b2c8",
+      "bytes": 6383
+    },
+    "reference.py": {
+      "sha256": "9fc8d7775ee4e950ef30fe35520a884649b1dc801414298acde3bf225177a00b",
+      "bytes": 6800
+    },
+    "requirements.txt": {
+      "sha256": "a83a2a4ed7ab2e022b9b8a83cfa2b8cf52cc243006c597e8b96f90a8365590ac",
+      "bytes": 12
+    },
+    "run.sh": {
+      "sha256": "be67ddb78378de65045ae893030b628fade3d6d467582f3f1396c09283c5c289",
+      "bytes": 893
+    },
+    "sample.py": {
+      "sha256": "6ee279ed6913d409e8bbad58944ec7d64f4fcc2ce75d1ec522c1eae9c2ebdc0c",
+      "bytes": 3669
+    }
+  }
+}
