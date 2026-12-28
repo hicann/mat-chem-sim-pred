@@ -73,8 +73,9 @@ def simulate_candidate(plant, gains, sim_steps, sample_interval, weights):
     """Run a single controller while keeping each plant's arithmetic order."""
     kp, ki, kd = gains
     a1, a2, b = plant.first_pole, plant.second_pole, plant.gain
-    delay_len = min(max(0, plant.delay) + 1, 128)
-    u_hist = [0.0] * delay_len
+    delay = min(max(0, plant.delay), 31)
+    u_hist = [0.0] * delay
+    head = 0
     y = plant.initial_output
     y_prev = y
     sp = plant.setpoint
@@ -91,10 +92,12 @@ def simulate_candidate(plant, gains, sim_steps, sample_interval, weights):
         derivative = (error - prev_error) / max(sample_interval, 1.0e-6)
         u = kp * error + ki * integral + kd * derivative
         u = min(max(u, -10.0), 10.0)
-        delayed_u = u_hist[0]
-        if delay_len > 1:
-            u_hist[:-1] = u_hist[1:]
-        u_hist[-1] = u
+        if delay == 0:
+            delayed_u = u
+        else:
+            delayed_u = u_hist[head]
+            u_hist[head] = u
+            head = (head + 1) % delay
         if a2 is not None:
             y, y_prev = a1 * y + a2 * y_prev + b * delayed_u, y
         elif a1 is None:

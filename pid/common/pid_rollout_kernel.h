@@ -161,7 +161,7 @@ private:
         if (delay >= static_cast<int32_t>(kMaxDelayBuffer)) {
             delay = static_cast<int32_t>(kMaxDelayBuffer - 1U);
         }
-        plant.delay_len = static_cast<uint32_t>(delay + 1);
+        plant.delay_len = static_cast<uint32_t>(delay);
         plant.initial_y = y0_gm.GetValue(loop);
         plant.target = sp_gm.GetValue(loop);
         return plant;
@@ -255,11 +255,17 @@ private:
 
     __aicore__ inline void UpdateOutput(const PlantParameters& plant, uint32_t& head, uint32_t cnt)
     {
-        // delayed control = ring[head]; then ring[head] = control
-        LocalTensor<float> slot = ring[head * kLane];
-        Muls(dtmp, slot, plant.b, cnt);   // plant.b * delayed_control
-        Adds(slot, control, 0.0f, cnt);   // store current control into ring slot
-        head = (head + 1U) % plant.delay_len;
+        if (plant.delay_len == 0U) {
+            Muls(dtmp, control, plant.b, cnt);
+        } else {
+            LocalTensor<float> slot = ring[head * kLane];
+            Muls(dtmp, slot, plant.b, cnt);
+            Adds(slot, control, 0.0f, cnt);
+            ++head;
+            if (head == plant.delay_len) {
+                head = 0U;
+            }
+        }
         if constexpr (model == PlantModel::Integrating) {
             Add(y, y, dtmp, cnt);
         } else if constexpr (model == PlantModel::FirstOrder) {
