@@ -34,14 +34,31 @@ __aicore__ inline float MinF(float lhs, float rhs)
 
 __aicore__ inline float SqrtNewton(float value)
 {
-    if (value <= 0.0f) {
+    if (value <= 0.0f)
+    {
         return 0.0f;
     }
-    float x = value > 1.0f ? value : 1.0f;
-    for (int i = 0; i < 8; ++i) {
-        x = 0.5f * (x + value / x);
+    float normalized = value;
+    float scale = 1.0f;
+    // Powers of four preserve the root scale. Binary32 needs at most 75
+    // upward or 64 downward steps, including subnormals. Bounded loops also
+    // retain the existing NaN/+infinity behavior without an endless loop.
+    for (int i = 0; i < 75 && normalized < 1.0f; ++i)
+    {
+        normalized *= 4.0f;
+        scale *= 0.5f;
     }
-    return x;
+    for (int i = 0; i < 64 && normalized > 4.0f; ++i)
+    {
+        normalized *= 0.25f;
+        scale *= 2.0f;
+    }
+    float x = normalized > 1.0f ? normalized : 1.0f;
+    for (int i = 0; i < 8; ++i)
+    {
+        x = 0.5f * (x + normalized / x);
+    }
+    return x * scale;
 }
 
 template <typename T>
