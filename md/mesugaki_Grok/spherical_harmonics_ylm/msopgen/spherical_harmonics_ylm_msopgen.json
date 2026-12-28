@@ -1,0 +1,15 @@
+[
+  {
+    "op": "SphericalHarmonicsYlm",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "direction", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "ylm", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "attr": [
+      {"name": "lmax", "param_type": "optional", "type": "int", "default_value": 3}
+    ]
+  }
+]

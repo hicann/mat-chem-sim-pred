@@ -1,0 +1,20 @@
+[
+  {
+    "op": "EdgeIndexCoalesce",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "src", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "dst", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "attr", "param_type": "optional", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "out_src", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "out_dst", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "out_attr", "param_type": "optional", "format": ["ND"], "type": ["float"]},
+      {"name": "inverse", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "attr": [
+      {"name": "num_nodes", "param_type": "required", "type": "int"}
+    ]
+  }
+]

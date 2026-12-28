@@ -1,0 +1,19 @@
+[
+  {
+    "op": "RevInNorm",
+    "input_desc": [
+      {"name": "x", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "gamma", "param_type": "optional", "format": ["ND"], "type": ["float"]},
+      {"name": "beta", "param_type": "optional", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "y", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "mean", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "std", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "attr": [
+      {"name": "eps", "param_type": "optional", "type": "float", "default_value": 1e-5},
+      {"name": "affine", "param_type": "optional", "type": "bool", "default_value": false}
+    ]
+  }
+]

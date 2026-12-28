@@ -1,0 +1,19 @@
+[
+  {
+    "op": "BucketPackMask",
+    "input_desc": [
+      {"name": "seqs", "param_type": "required", "format": ["ND"], "type": ["float", "float16"]},
+      {"name": "offsets", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "output_desc": [
+      {"name": "packed", "param_type": "required", "format": ["ND"], "type": ["float", "float16"]},
+      {"name": "mask", "param_type": "required", "format": ["ND"], "type": ["int8"]},
+      {"name": "inverse", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "caps", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "attr": [
+      {"name": "boundaries", "param_type": "required", "type": "list_int"},
+      {"name": "pad_value", "param_type": "optional", "type": "float", "default_value": 0.0}
+    ]
+  }
+]
