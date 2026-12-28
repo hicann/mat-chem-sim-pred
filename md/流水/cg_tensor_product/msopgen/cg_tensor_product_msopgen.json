@@ -1,0 +1,20 @@
+[
+  {
+    "op": "CgTensorProduct",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "a", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "b", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "w", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "path", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "output_desc": [
+      {"name": "out", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "attr": [
+      {"name": "l_1", "param_type": "required", "type": "int"},
+      {"name": "l_2", "param_type": "required", "type": "int"},
+      {"name": "out_width", "param_type": "required", "type": "int"}
+    ]
+  }
+]
