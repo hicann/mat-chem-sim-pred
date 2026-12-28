@@ -126,16 +126,16 @@ bool validate_parameters(const DpdParams& params) {
         return false;
     }
 
-    if (params.dt <= 0.0f || params.dt > 0.1f) {
+    if (!(params.dt > 0.0f && params.dt <= 0.1f)) {
         return false;
     }
 
-    if (params.rc <= 0.0f) {
+    if (!std::isfinite(params.rc) || params.rc <= 0.0f) {
         return false;
     }
 
     for (int i = 0; i < 3; ++i) {
-        if (params.box_size[i] <= 0.0f) {
+        if (!std::isfinite(params.box_size[i]) || params.box_size[i] <= 0.0f) {
             return false;
         }
     }
@@ -152,7 +152,7 @@ bool validate_particle_data(const ParticleData& data, const DpdParams& params) {
     for (int i = 0; i < params.num_particles; ++i) {
         for (int j = 0; j < 3; ++j) {
             float pos = data.positions[i*3 + j];
-            if (pos < 0.0f || pos > params.box_size[j]) {
+            if (!(pos >= 0.0f && pos <= params.box_size[j])) {
                 return false;
             }
         }

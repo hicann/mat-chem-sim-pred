@@ -433,12 +433,12 @@ public:
 private:
     // 验证参数
     bool validate_parameters(const DpdParams& params) {
-        if (params.dt <= 0.0f) {
+        if (!std::isfinite(params.dt) || params.dt <= 0.0f) {
             last_error_ = "时间步长必须大于0";
             return false;
         }
 
-        if (params.rc <= 0.0f) {
+        if (!std::isfinite(params.rc) || params.rc <= 0.0f) {
             last_error_ = "截断半径必须大于0";
             return false;
         }
@@ -449,15 +449,20 @@ private:
         }
 
         for (int i = 0; i < 3; ++i) {
-            if (params.box_size[i] <= 0.0f) {
+            if (!std::isfinite(params.box_size[i]) || params.box_size[i] <= 0.0f) {
                 last_error_ = "盒子尺寸必须大于0";
                 return false;
             }
         }
 
         // 检查涨落-耗散关系
-        float expected_sigma = sqrt(2.0f * params.gamma * params.kBT);
-        if (fabs(params.sigma - expected_sigma) > 1e-3) {
+        if (!std::isfinite(params.gamma) || !std::isfinite(params.kBT) || !std::isfinite(params.sigma) ||
+            params.gamma < 0.0f || params.kBT < 0.0f || params.sigma < 0.0f) {
+            last_error_ = "涨落-耗散关系不满足: σ² = 2γkBT";
+            return false;
+        }
+        float expected_sigma = std::sqrt(2.0f * params.gamma * params.kBT);
+        if (!std::isfinite(expected_sigma) || !(std::fabs(params.sigma - expected_sigma) <= 1e-3f)) {
             last_error_ = "涨落-耗散关系不满足: σ² = 2γkBT";
             return false;
         }
