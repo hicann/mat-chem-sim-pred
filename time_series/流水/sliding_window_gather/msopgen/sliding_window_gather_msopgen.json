@@ -1,0 +1,18 @@
+[
+  {
+    "op": "SlidingWindowGather",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "x", "param_type": "required", "format": ["ND", "ND"], "type": ["float", "float16"]}
+    ],
+    "output_desc": [
+      {"name": "out", "param_type": "required", "format": ["ND", "ND"], "type": ["float", "float16"]},
+      {"name": "index", "param_type": "required", "format": ["ND", "ND"], "type": ["int32", "int32"]}
+    ],
+    "attr": [
+      {"name": "win", "param_type": "required", "type": "int"},
+      {"name": "stride", "param_type": "required", "type": "int"},
+      {"name": "dilation", "param_type": "required", "type": "int"}
+    ]
+  }
+]

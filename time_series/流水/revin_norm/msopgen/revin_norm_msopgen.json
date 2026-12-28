@@ -1,0 +1,20 @@
+[
+  {
+    "op": "RevinNorm",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "x", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "gamma", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "beta", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "y", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "mean", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "std_out", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "attr": [
+      {"name": "eps", "param_type": "required", "type": "float"},
+      {"name": "affine", "param_type": "required", "type": "bool"}
+    ]
+  }
+]
