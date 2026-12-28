@@ -4,14 +4,14 @@
 
 ## 构建与测试入口
 
-[仓库配置](../cmake/variables.cmake)只将[算子清单](#本仓库现有基础)中的 7 个 MACE 目录纳入常规构建。从仓库根目录运行 CPU 参考测试或构建单个算子：
+[仓库配置](../cmake/variables.cmake)将[算子清单](#本仓库现有基础)中的 11 个目录纳入常规构建，包括 7 个 MACE 和 4 个 MatterGen/GemNet 算子。从仓库根目录运行 CPU 参考测试或构建单个算子：
 
 ```bash
 python -m pytest -q md/mace_scatter_mul_add/tests/test_mace_scatter_mul_add.py  # CPU 参考
 bash build.sh md/mace_scatter_mul_add  # Linux + CANN
 ```
 
-真机测试范围和历史数据见 [5 条 MACE Torch 路径](benchmark.md)、[Conv TP](mace_conv_tp_fused/docs/benchmark.md) 和 [Symcon](mace_symcon_fused/docs/benchmark.md)。下文比较的是模型方法，不是仓库的整模型测试结果。
+真机测试范围和历史数据见 [5 条 MACE Torch 路径](benchmark.md)、[MatterGen/GemNet 基本测量](mattergen_benchmark.md)、[Conv TP](mace_conv_tp_fused/docs/benchmark.md) 和 [Symcon](mace_symcon_fused/docs/benchmark.md)。下文比较的是模型方法，不是仓库的整模型测试结果。
 
 ## 领域简介
 
@@ -209,7 +209,7 @@ Grimme D3 / D4 色散校正作为 ML 势的物理先验修正：
 
 ## 本仓库现有基础
 
-`md/` 目录当前登记 14 个 Ascend C 算子目录，其中 7 个纳入常规构建、7 个暂缓构建。`common/` 仅包含跨算子复用实现，不是公开算子目录。PBC 的 mask/emit/expand、SMA backward 的 edge/sender、SCG 的 gen-A/sparse-mm/tail2 和 SC backward 的 Prepare/A/B 均为目录内多阶段实现，不单独登记为公开算子。
+`md/` 目录当前登记 18 个 Ascend C 算子目录，其中 11 个纳入常规构建、7 个暂缓构建。`common/` 仅包含跨算子复用实现，不是公开算子目录。PBC 的 mask/emit/expand、SMA backward 的 edge/sender、SCG 的 gen-A/sparse-mm/tail2、SC backward 的 Prepare/A/B，以及 MatterGen 的 prep/write、zero/copy/gather-copy 均为目录内多阶段实现，不单独登记为公开算子。
 
 | 算子 | 功能 | 常规构建 |
 |------|------|----------|
@@ -220,6 +220,10 @@ Grimme D3 / D4 色散校正作为 ML 势的物理先验修正：
 | [MACE SC Sparse CG](mace_sc_sparse_cg/README.md) | 稀疏 CG 前向，内部 gen-A → sparse-mm → tail2 | 纳入 |
 | [MACE SC Backward](mace_sc_bwd/README.md) | 对称收缩反传，内部 Prepare → A → B | 纳入 |
 | [MACE Symcon Fused](mace_symcon_fused/README.md) | MACE 乘积基对称收缩前向 / 反向融合 | 纳入 |
+| [MatterGen Reorder Symmetric Edges](mattergen_reorder_symmetric_edges/README.md) | GemNet 对称边重排与边属性展开，内部 prep → write | 纳入 |
+| [MatterGen Sorted CSR Triplet Enumerate](mattergen_sorted_csr_triplet_enumerate/README.md) | 已排序 CSR 三元组构造，内部 prep → write | 纳入 |
+| [MatterGen Ragged Dense Scatter](mattergen_ragged_dense_scatter/README.md) | ragged 到 dense 零初始化与位拷贝，内部 zero → copy | 纳入 |
+| [MatterGen Gather Ragged Dense](mattergen_gather_ragged_dense/README.md) | gather 与 ragged-dense 位拷贝融合，内部 zero → gather-copy | 纳入 |
 | [Lennard-Jones](lennard_jones/README.md) | LJ 12-6 力场融合计算 | 暂缓 |
 | [GAFF2](gaff2/README.md) | GAFF2 力场（键/角/二面角/LJ/库仑） | 暂缓 |
 | [PME](pme/README.md) | Ewald 求和 + PME 加速长程静电 | 暂缓 |

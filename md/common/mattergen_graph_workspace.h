@@ -91,44 +91,6 @@ inline bool MakeReorderWorkspace(uint64_t numEdges, uint64_t numImages, ReorderW
     return true;
 }
 
-struct TripletsWorkspace
-{
-    uint64_t degreeOffset = 0;
-    uint64_t startOffset = 0;
-    uint64_t targetOffset = 0;
-    uint64_t csrOffset = 0;
-    uint64_t fillOffset = 0;
-    uint64_t outputOffsetOffset = 0;
-    uint64_t intermediateSize = 0;
-};
-
-inline bool MakeTripletsWorkspace(uint64_t numEdges, uint64_t numAtoms, TripletsWorkspace& layout)
-{
-    WorkspaceBuilder builder;
-    uint64_t bytes = 0;
-    uint64_t starts = 0;
-    if (!TensorBytes(numAtoms, sizeof(int64_t), bytes) || !builder.Reserve(bytes, layout.degreeOffset) ||
-        !CheckedAdd(numAtoms, 1U, starts) || !TensorBytes(starts, sizeof(int64_t), bytes) ||
-        !builder.Reserve(bytes, layout.startOffset))
-    {
-        return false;
-    }
-    if (!TensorBytes(numEdges, sizeof(int64_t), bytes) || !builder.Reserve(bytes, layout.targetOffset) ||
-        !builder.Reserve(bytes, layout.csrOffset) || !TensorBytes(numAtoms, sizeof(int64_t), bytes) ||
-        !builder.Reserve(bytes, layout.fillOffset))
-    {
-        return false;
-    }
-    uint64_t offsets = 0;
-    if (!CheckedAdd(numEdges, 1U, offsets) || !TensorBytes(offsets, sizeof(int64_t), bytes) ||
-        !builder.Reserve(bytes, layout.outputOffsetOffset))
-    {
-        return false;
-    }
-    layout.intermediateSize = builder.Size();
-    return true;
-}
-
 struct SortedCsrTripletEnumerateWorkspace
 {
     uint64_t outputOffsetOffset = 0;

@@ -60,3 +60,31 @@ def test_aclnn_packaging_builds_kernels_before_install():
     assert '( cd "$project" && bash build.sh )' in text, (
         "non-aclnn build path must be preserved"
     )
+
+
+def test_mattergen_aclnn_registration_and_kernel_install():
+    operators = (
+        "mattergen_reorder_symmetric_edges",
+        "mattergen_sorted_csr_triplet_enumerate",
+        "mattergen_ragged_dense_scatter",
+        "mattergen_gather_ragged_dense",
+    )
+    for name in operators:
+        op = ROOT / "md" / name
+        host = (op / "op_host" / "CMakeLists.txt").read_text()
+        kernel = (op / "op_kernel" / "CMakeLists.txt").read_text()
+        assert "ACLNN_WITH_BINARY" in host, f"{name}: missing aclnn binary registration"
+        assert "ascend_kernels" in host, f"{name}: missing generated kernel resources"
+        assert "add_dependencies(cust_opapi ascend_kernels)" in host, (
+            f"{name}: missing resource dependency"
+        )
+        assert "if(COMMAND add_kernels_compile)" in kernel, (
+            f"{name}: missing tf fallback"
+        )
+        assert "elseif(COMMAND add_kernel_compile)" in kernel, (
+            f"{name}: missing aclnn entries"
+        )
+        assert (
+            "DESTINATION packages/vendors/${vendor_name}/op_impl/ai_core/tbe/kernel"
+            in kernel
+        ), f"{name}: missing custom OPP kernel install rule"

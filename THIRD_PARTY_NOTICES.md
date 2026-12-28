@@ -16,7 +16,7 @@ Licensed under the CANN Open Software License Agreement Version 2.0.
 
 ## PyTorch 与 torch-npu
 
-`op_extension/` 以源码形式引用 PyTorch/torch-npu 的头文件和公开集成接口。PyTorch、torch-npu 及其传递依赖由用户从正式渠道安装，本目录不分发其源码、wheel 或动态库。具体版本约束和已验证组合由后续各算子模块的 README 与测试报告提供。
+`op_extension/` 以源码形式引用 PyTorch/torch-npu 的头文件和公开集成接口。PyTorch、torch-npu 及其传递依赖由用户从正式渠道安装，本目录不分发其源码、wheel 或动态库。具体版本约束和已验证组合见各算子 README 与 `docs/test_report.md`。
 
 ## CANN / Ascend C
 

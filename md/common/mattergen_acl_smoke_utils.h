@@ -106,6 +106,15 @@ bool Upload(DeviceBuffer& buffer, const std::vector<T>& values, size_t paddedEle
            aclrtMemcpy(buffer.ptr, bytes, padded.data(), bytes, ACL_MEMCPY_HOST_TO_DEVICE) == ACL_SUCCESS;
 }
 
+template <typename T>
+bool Download(std::vector<T>& values, const DeviceBuffer& source)
+{
+    if (values.empty()) return true;
+    if (source.ptr == nullptr) return false;
+    const size_t bytes = values.size() * sizeof(T);
+    return aclrtMemcpy(values.data(), bytes, source.ptr, bytes, ACL_MEMCPY_DEVICE_TO_HOST) == ACL_SUCCESS;
+}
+
 inline aclTensor* CreateTensor(const std::vector<int64_t>& shape, aclDataType dtype, void* data)
 {
     std::vector<int64_t> strides(shape.size(), 1);

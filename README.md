@@ -22,6 +22,7 @@ mat-chem-sim-pred 是基于 [CANN](https://www.hiascend.com/software/cann) 的�
 
 - [2026/12] [时序预测](time_series/README.md) 新增 9 个算子，覆盖 Holt-Winters 与 Theta 预测、Gated DeltaNet、Kairos 动态分片、Moirai 2.0 位置编码、分层预测校正和概率预测损失梯度。
 - [2026/12] [分子模拟](md/README.md) 新增 7 个 MACE 算子，用于周期性近邻搜索、等变张量积、消息聚合和对称收缩。[性能报告](md/benchmark.md)记录了各算子的输入规模和计时范围。
+- [2026/12] [分子模拟](md/README.md) 新增 4 个 MatterGen/GemNet 算子，覆盖对称边重排、保序三元组构造和 ragged-dense 位拷贝。[基本测量](md/mattergen_benchmark.md)记录了合成输入、计时口径和实测结果。
 - [2026/12] 新增 [MatRCA](experimental/matrca/README.md)，提供材料性能根因分析的 PyTorch 参考实现。
 - [2026/12] 六个算子族迁至仓库根目录，支持通过[手动流水线](docs/zh/appendix/operator_package.md)打包、安装和验证自定义算子。
 
@@ -37,13 +38,13 @@ mat-chem-sim-pred 是基于 [CANN](https://www.hiascend.com/software/cann) 的�
 
 | 能力族 | 目录 | 阶段 | 算子目录数 | 常规构建 | 服务场景 |
 |---|---|---|---:|---:|---|
-| 分子与材料模拟（AI4MD） | [`md/`](md/README.md) | 研发 | 14 | 7 | MACE 近邻、张量积、消息聚合与对称收缩；经典力场、约束、积分、DPD 和 DeepMD 逐元素计算暂缓构建 |
+| 分子与材料模拟（AI4MD） | [`md/`](md/README.md) | 研发 | 18 | 11 | MACE 近邻、张量积、消息聚合与对称收缩；MatterGen/GemNet 图构造和 ragged-dense 位拷贝；经典力场、约束、积分、DPD 和 DeepMD 逐元素计算暂缓构建 |
 | 连续介质仿真（AI4PDE） | [`pde/`](pde/README.md) | 研发 | 3 | 0 | PINN / FNO / DeepONet 推理；结构、流体、传热仿真代理的基础 |
 | 图学习（graph） | [`graph/`](graph/README.md) | 研发 | 20 | 18 | CSR 图传播、图注意力、图池化；可复用于分子图、社交图、CAD 装配图 |
 | 点云与分子几何（geometry） | [`geometry/`](geometry/README.md) | 研发 | 6 | 5 | 点云邻域/采样、点对特征、DimeNet/GemNet 多体几何；可复用于 CAD / 扫描表征 |
 | PID 整定全流程（PIDModelFit） | [`pid/`](pid/README.md) | 生产 | 12 | 12 | 模型辨识 → 诊断 → 整定 → 仿真选优 → 评估 |
 | 生产时序预测（TimeSeriesForecast） | [`time_series/`](time_series/README.md) | 生产 | 34 | 16 | 时序扫描、统计预测、概率损失梯度、分层预测校正、卡尔曼滤波、CUSUM 报警与 MPC 滚动优化 |
-| **合计** | | | **89** | **58** | **31 个暂缓构建**，见 [构建配置](cmake/variables.cmake) 中的 `MATCHEM_SKIP_OPERATORS` |
+| **合计** | | | **93** | **62** | **31 个暂缓构建**，见 [构建配置](cmake/variables.cmake) 中的 `MATCHEM_SKIP_OPERATORS` |
 
 三个 Python 参考项目单独统计：[DAO](experimental/dao/) 用于材料性质预测，[SmallData](experimental/small_data/README.md) 提供高斯过程回归和贝叶斯优化，[MatRCA](experimental/matrca/README.md) 用于分析材料性能偏差的原因。
 
@@ -53,7 +54,7 @@ mat-chem-sim-pred 是基于 [CANN](https://www.hiascend.com/software/cann) 的�
 mat-chem-sim-pred/
 ├── cmake/                  # 构建配置与算子族单一配置源（variables.cmake）
 ├── common/                 # 跨算子公共层（inc / src / tests 与 Python 公共模块）
-├── md/                     # 分子与材料模拟，含 MACE 公共实现和性能报告
+├── md/                     # 分子与材料模拟，含 MACE/MatterGen 公共实现和性能报告
 ├── pde/                    # 连续介质仿真与 pde_common
 ├── graph/                  # 图学习
 ├── geometry/               # 点云与分子几何

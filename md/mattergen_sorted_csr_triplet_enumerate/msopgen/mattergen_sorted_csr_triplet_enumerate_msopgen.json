@@ -1,0 +1,18 @@
+[
+  {
+    "op": "MattergenSortedCsrTripletEnumerate",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "sorted_value", "param_type": "required", "format": ["ND"], "type": ["int64"]},
+      {"name": "rowptr", "param_type": "required", "format": ["ND"], "type": ["int64"]},
+      {"name": "query", "param_type": "required", "format": ["ND"], "type": ["int64"]}
+    ],
+    "output_desc": [
+      {"name": "id3_ba", "param_type": "required", "format": ["ND"], "type": ["int64"]},
+      {"name": "id3_ca", "param_type": "required", "format": ["ND"], "type": ["int64"]},
+      {"name": "id3_ragged_idx", "param_type": "required", "format": ["ND"], "type": ["int64"]},
+      {"name": "num_triplets", "param_type": "required", "format": ["ND"], "type": ["int64"]}
+    ],
+    "attr": [{"name": "triplet_capacity", "param_type": "required", "type": "int"}]
+  }
+]

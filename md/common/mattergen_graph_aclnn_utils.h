@@ -11,6 +11,7 @@
 #define MATTERGEN_GRAPH_ACLNN_UTILS_H_
 
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <vector>
 
@@ -20,15 +21,19 @@
 namespace mattergen_graph
 {
 
-inline std::vector<int64_t> Dims(const aclTensor* tensor)
+namespace detail
+{
+
+template <typename ShapeGetter>
+inline std::vector<int64_t> ReadDims(const aclTensor* tensor, ShapeGetter getShape)
 {
     if (tensor == nullptr)
     {
         return {};
     }
     int64_t* rawDims = nullptr;
-    uint64_t count = 0;
-    const aclnnStatus status = aclGetStorageShape(tensor, &rawDims, &count);
+    uint64_t count = 0U;
+    const aclnnStatus status = getShape(tensor, &rawDims, &count);
     const std::unique_ptr<int64_t[]> dims(rawDims);
     if (status != ACL_SUCCESS || dims == nullptr)
     {
@@ -42,6 +47,46 @@ inline std::vector<int64_t> Dims(const aclTensor* tensor)
     {
         return {};
     }
+}
+
+}  // namespace detail
+
+inline std::vector<int64_t> Dims(const aclTensor* tensor) { return detail::ReadDims(tensor, aclGetStorageShape); }
+
+inline std::vector<int64_t> ViewDims(const aclTensor* tensor) { return detail::ReadDims(tensor, aclGetViewShape); }
+
+inline bool IsContiguousViewNd(const aclTensor* tensor)
+{
+    if (tensor == nullptr)
+    {
+        return false;
+    }
+    aclFormat format = ACL_FORMAT_ND;
+    if (aclGetFormat(tensor, &format) != ACL_SUCCESS || format != ACL_FORMAT_ND)
+    {
+        return false;
+    }
+    const auto dims = ViewDims(tensor);
+    int64_t* rawStrides = nullptr;
+    uint64_t strideCount = 0U;
+    const aclnnStatus status = aclGetViewStrides(tensor, &rawStrides, &strideCount);
+    const std::unique_ptr<int64_t[]> strides(rawStrides);
+    if (status != ACL_SUCCESS || strides == nullptr || strideCount != dims.size())
+    {
+        return false;
+    }
+    int64_t expected = 1;
+    for (size_t reverse = dims.size(); reverse > 0U; --reverse)
+    {
+        const size_t i = reverse - 1U;
+        if (dims[i] < 0 || strides[i] != expected ||
+            (dims[i] != 0 && expected > std::numeric_limits<int64_t>::max() / dims[i]))
+        {
+            return false;
+        }
+        expected *= dims[i];
+    }
+    return true;
 }
 
 inline bool IsType(const aclTensor* tensor, aclDataType expected)

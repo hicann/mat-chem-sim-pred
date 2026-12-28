@@ -1,0 +1,24 @@
+[
+  {
+    "op": "MattergenReorderSymmetricEdges",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "edge_index", "param_type": "required", "format": ["ND"], "type": ["int64"]},
+      {"name": "cell_offsets", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "neighbors", "param_type": "required", "format": ["ND"], "type": ["int64"]},
+      {"name": "edge_dist", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "edge_vector", "param_type": "required", "format": ["ND"], "type": ["float32"]}
+    ],
+    "output_desc": [
+      {"name": "edge_index_out", "param_type": "required", "format": ["ND"], "type": ["int64"]},
+      {"name": "cell_offsets_out", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "neighbors_new", "param_type": "required", "format": ["ND"], "type": ["int64"]},
+      {"name": "edge_dist_out", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "edge_vector_out", "param_type": "required", "format": ["ND"], "type": ["float32"]},
+      {"name": "num_edges_out", "param_type": "required", "format": ["ND"], "type": ["int64"]}
+    ],
+    "attr": [
+      {"name": "edge_capacity", "param_type": "required", "type": "int"}
+    ]
+  }
+]

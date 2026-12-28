@@ -1,6 +1,6 @@
 # 算子清单
 
-仓库当前登记 **89 个 Ascend C 算子目录**，其中 **58 个纳入常规构建**，**31 个暂缓构建**。
+仓库当前登记 **93 个 Ascend C 算子目录**，其中 **62 个纳入常规构建**，**31 个暂缓构建**。
 构建范围以 [cmake/variables.cmake](../../cmake/variables.cmake) 的 `MATCHEM_OP_CATEGORIES` 和
 `MATCHEM_SKIP_OPERATORS` 为准，可用 `bash build.sh --list` 核对。
 
@@ -14,13 +14,13 @@
 
 | 算子族 | 目录数 | 纳入常规构建 | 暂缓构建 |
 | --- | ---: | ---: | ---: |
-| 分子动力学（`md`） | 14 | 7 | 7 |
+| 分子动力学（`md`） | 18 | 11 | 7 |
 | 偏微分方程（`pde`） | 3 | 0 | 3 |
 | 图学习（`graph`） | 20 | 18 | 2 |
 | 几何计算（`geometry`） | 6 | 5 | 1 |
 | PID 整定（`pid`） | 12 | 12 | 0 |
 | 时序预测（`time_series`） | 34 | 16 | 18 |
-| **合计** | **89** | **58** | **31** |
+| **合计** | **93** | **62** | **31** |
 
 ## 分子动力学（md）
 
@@ -37,6 +37,10 @@
 | [`mace_sc_sparse_cg`](../../md/mace_sc_sparse_cg/README.md) | 稀疏 CG 前向（内部 gen-A/sparse-mm/tail2 多阶段） | 纳入 |
 | [`mace_sc_bwd`](../../md/mace_sc_bwd/README.md) | 对称收缩反传（内部 Prepare/A/B 多阶段） | 纳入 |
 | [`mace_symcon_fused`](../../md/mace_symcon_fused/README.md) | MACE 乘积基对称收缩（correlation 3）前向 / 反向融合 | 纳入 |
+| [`mattergen_reorder_symmetric_edges`](../../md/mattergen_reorder_symmetric_edges/README.md) | MatterGen/GemNet 对称边重排与边属性展开（内部 prep/write） | 纳入 |
+| [`mattergen_sorted_csr_triplet_enumerate`](../../md/mattergen_sorted_csr_triplet_enumerate/README.md) | 已排序 CSR 三元组构造（内部 prep/write） | 纳入 |
+| [`mattergen_ragged_dense_scatter`](../../md/mattergen_ragged_dense_scatter/README.md) | ragged 到 dense 零初始化与位拷贝（内部 zero/copy） | 纳入 |
+| [`mattergen_gather_ragged_dense`](../../md/mattergen_gather_ragged_dense/README.md) | gather 与 ragged-dense 位拷贝融合（内部 zero/gather-copy） | 纳入 |
 | [`pme`](../../md/pme/README.md) | PME 静电求和 | 暂缓 |
 | [`shake`](../../md/shake/README.md) | SHAKE 约束算法 | 暂缓 |
 | [`velocity_verlet`](../../md/velocity_verlet/README.md) | Velocity Verlet 积分器 | 暂缓 |
