@@ -14,14 +14,16 @@ project(fno LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-if(NOT DEFINED ENV{ASCEND_CANN_PACKAGE_PATH})
-    if(NOT DEFINED ENV{ASCEND_TOOLKIT_HOME})
-        set(ASCEND_CANN_PACKAGE_PATH "/usr/local/Ascend/ascend-toolkit/latest")
+if(NOT ASCEND_CANN_PACKAGE_PATH)
+    if(NOT "$ENV{ASCEND_CANN_PACKAGE_PATH}" STREQUAL "")
+        set(ASCEND_CANN_PACKAGE_PATH "$ENV{ASCEND_CANN_PACKAGE_PATH}")
+    elseif(NOT "$ENV{ASCEND_HOME_PATH}" STREQUAL "")
+        set(ASCEND_CANN_PACKAGE_PATH "$ENV{ASCEND_HOME_PATH}")
+    elseif(NOT "$ENV{ASCEND_TOOLKIT_HOME}" STREQUAL "")
+        set(ASCEND_CANN_PACKAGE_PATH "$ENV{ASCEND_TOOLKIT_HOME}")
     else()
-        set(ASCEND_CANN_PACKAGE_PATH $ENV{ASCEND_TOOLKIT_HOME})
+        set(ASCEND_CANN_PACKAGE_PATH "/usr/local/Ascend/ascend-toolkit/latest")
     endif()
-else()
-    set(ASCEND_CANN_PACKAGE_PATH $ENV{ASCEND_CANN_PACKAGE_PATH})
 endif()
 
 set(SOC_VERSION "Ascend910B1" CACHE STRING "SOC version")
@@ -34,13 +36,27 @@ set(ASCEND_PYTHON_EXECUTABLE ${Python3_EXECUTABLE})
 
 if(EXISTS "${ASCEND_CANN_PACKAGE_PATH}/tikcpp/ascendc_kernel_cmake")
     set(ASCENDC_CMAKE_PATH "${ASCEND_CANN_PACKAGE_PATH}/tikcpp/ascendc_kernel_cmake")
+elseif(EXISTS "${ASCEND_CANN_PACKAGE_PATH}/compiler/tikcpp/ascendc_kernel_cmake/ascendc.cmake")
+    set(ASCENDC_CMAKE_PATH "${ASCEND_CANN_PACKAGE_PATH}/compiler/tikcpp/ascendc_kernel_cmake")
+elseif(EXISTS "${ASCEND_CANN_PACKAGE_PATH}/tools/tikcpp/ascendc_kernel_cmake/ascendc.cmake")
+    set(ASCENDC_CMAKE_PATH "${ASCEND_CANN_PACKAGE_PATH}/tools/tikcpp/ascendc_kernel_cmake")
+elseif(EXISTS "${ASCEND_CANN_PACKAGE_PATH}/aarch64-linux/tikcpp/ascendc_kernel_cmake")
+    set(ASCENDC_CMAKE_PATH "${ASCEND_CANN_PACKAGE_PATH}/aarch64-linux/tikcpp/ascendc_kernel_cmake")
+elseif(EXISTS "${ASCEND_CANN_PACKAGE_PATH}/x86_64-linux/tikcpp/ascendc_kernel_cmake")
+    set(ASCENDC_CMAKE_PATH "${ASCEND_CANN_PACKAGE_PATH}/x86_64-linux/tikcpp/ascendc_kernel_cmake")
 else()
-    file(GLOB_RECURSE ASCENDC_CMAKE_FILES "${ASCEND_CANN_PACKAGE_PATH}/../*/tikcpp/ascendc_kernel_cmake/ascendc.cmake")
+    file(GLOB_RECURSE ASCENDC_CMAKE_FILES
+        "${ASCEND_CANN_PACKAGE_PATH}/../*/tikcpp/ascendc_kernel_cmake/ascendc.cmake"
+        "${ASCEND_CANN_PACKAGE_PATH}/../*/*-linux/tikcpp/ascendc_kernel_cmake/ascendc.cmake"
+    )
     if(ASCENDC_CMAKE_FILES)
         list(GET ASCENDC_CMAKE_FILES 0 FIRST_CMAKE)
         get_filename_component(ASCENDC_CMAKE_PATH "${FIRST_CMAKE}" DIRECTORY)
     else()
-        message(FATAL_ERROR "Cannot find ascendc_kernel_cmake directory.")
+        message(FATAL_ERROR "Cannot find ascendc_kernel_cmake directory. "
+            "SDK root: '${ASCEND_CANN_PACKAGE_PATH}'. "
+            "Checked tikcpp, compiler/tikcpp, tools/tikcpp and architecture layouts. "
+            "Set ASCEND_CANN_PACKAGE_PATH to a complete CANN Toolkit installation.")
     endif()
 endif()
 
@@ -63,22 +79,23 @@ set(HOST_SOURCES
     op_host/fno_host.cpp
 )
 
-add_library(fno_host SHARED ${HOST_SOURCES})
+add_library(fno_aclnn_host SHARED ${HOST_SOURCES})
+set_target_properties(fno_aclnn_host PROPERTIES OUTPUT_NAME fno_host)
 
-target_include_directories(fno_host PRIVATE
+target_include_directories(fno_aclnn_host PRIVATE
     ${ASCEND_CANN_PACKAGE_PATH}/include
 )
 
-target_link_directories(fno_host PRIVATE
+target_link_directories(fno_aclnn_host PRIVATE
     ${ASCEND_CANN_PACKAGE_PATH}/lib64
 )
 
-target_link_libraries(fno_host
+target_link_libraries(fno_aclnn_host
     ascendcl
     fno
 )
 
-install(TARGETS fno_host LIBRARY DESTINATION lib)
+install(TARGETS fno_aclnn_host LIBRARY DESTINATION lib)
 install(FILES
     op_kernel/fno_kernel.h
     ../pde_common/pde_math.h

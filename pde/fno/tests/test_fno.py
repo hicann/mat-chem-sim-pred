@@ -9,9 +9,22 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------
 
-import numpy as np
+import importlib.util
+from pathlib import Path
 
-from fno_reference import accumulate_spectral_modes, dft_1d, idft_1d
+import numpy as np
+import pytest
+
+
+_benchmark_spec = importlib.util.spec_from_file_location(
+    "_fno_cpu_benchmark", Path(__file__).with_name("benchmark_fno.py")
+)
+_benchmark = importlib.util.module_from_spec(_benchmark_spec)
+_benchmark_spec.loader.exec_module(_benchmark)
+
+FNO_PI = _benchmark.FNO_PI
+dft_1d = _benchmark.dft_1d
+idft_1d = _benchmark.idft_1d
 
 
 def fno_numpy(
@@ -25,34 +38,18 @@ def fno_numpy(
     grid_dim,
     modes,
 ):
-    batch_size = inputs.shape[0]
-    grid = inputs.shape[1]
-    _in_ch = inputs.shape[2]
-    hidden_ch = lift_weight.shape[0]
-    _out_ch = project_weight.shape[0]
+    return _benchmark.fno_numpy(
+        inputs,
+        lift_weight,
+        lift_bias,
+        spectral_weight_real,
+        spectral_weight_imag,
+        project_weight,
+        project_bias,
+        inputs.shape[1],
+        modes,
+    )
 
-    h = inputs @ lift_weight.T + lift_bias
-
-    for b in range(batch_size):
-        for c_out in range(hidden_ch):
-            h_fft_re = np.zeros(grid)
-            h_fft_im = np.zeros(grid)
-            for c_in in range(hidden_ch):
-                re, im = dft_1d(h[b, :, c_in])
-                m = min(modes, grid // 2 + 1)
-                accumulate_spectral_modes(
-                    h_fft_re,
-                    h_fft_im,
-                    re,
-                    im,
-                    spectral_weight_real[c_out, c_in],
-                    spectral_weight_imag[c_out, c_in],
-                    m,
-                )
-            h[b, :, c_out] = idft_1d(h_fft_re, h_fft_im)
-
-    output = h @ project_weight.T + project_bias
-    return output
 
 
 class TestFNO:
@@ -109,3 +106,101 @@ class TestFNO:
             inputs, lift_w, lift_b, spec_re, spec_im, proj_w, proj_b, grid, modes
         )
         assert np.allclose(result, 0, atol=1e-6)
+
+
+# CPU FNO reference consistency regression cases.
+
+
+def _fno_cpu_entry(entry):
+    if entry == "reference":
+        return fno_numpy
+    import benchmark_fno
+
+    return benchmark_fno.fno_numpy
+
+
+def _constant_fno_output(entry, values, matrix, lift=None, project=None, biases=None):
+    values = np.asarray(values, dtype=np.float32)
+    matrix = np.asarray(matrix, dtype=np.float32)
+    hidden = matrix.shape[0]
+    if lift is None:
+        lift = np.eye(hidden, dtype=np.float32)
+    if project is None:
+        project = np.eye(hidden, dtype=np.float32)
+    if biases is None:
+        biases = (
+            np.zeros(hidden, dtype=np.float32),
+            np.zeros(project.shape[0], dtype=np.float32),
+        )
+    inputs = np.broadcast_to(values, (2, 4, values.size)).copy()
+    original = inputs.copy()
+    real = matrix[:, :, None]
+    result = _fno_cpu_entry(entry)(
+        inputs, lift, biases[0], real, np.zeros_like(real), project, biases[1], 4, 1
+    )
+    np.testing.assert_array_equal(inputs, original)
+    return result
+
+
+def _assert_constant_fno_output(actual, values):
+    expected = np.broadcast_to(
+        np.asarray(values, dtype=np.float32), (2, 4, len(values))
+    )
+    assert actual.dtype == np.float32
+    assert actual.shape == expected.shape
+    np.testing.assert_allclose(actual, expected, rtol=1.0e-6, atol=1.0e-6)
+
+
+@pytest.mark.parametrize("entry", ["reference", "benchmark"])
+def test_fno_cpu_identity_without_channel_mixing(entry):
+    actual = _constant_fno_output(entry, [1.0, 2.0, -1.0], np.eye(3, dtype=np.float32))
+    _assert_constant_fno_output(actual, [1.0, 2.0, -1.0])
+
+
+@pytest.mark.parametrize("entry", ["reference", "benchmark"])
+def test_fno_cpu_dc_channel_swap(entry):
+    actual = _constant_fno_output(entry, [1.0, 2.0], [[0.0, 1.0], [1.0, 0.0]])
+    _assert_constant_fno_output(actual, [2.0, 1.0])
+
+
+@pytest.mark.parametrize("entry", ["reference", "benchmark"])
+def test_fno_cpu_nonsymmetric_channel_matrix(entry):
+    matrix = [[1.0, 2.0, 0.0], [-1.0, 0.0, 3.0], [2.0, -1.0, 1.0]]
+    actual = _constant_fno_output(entry, [1.0, 2.0, -1.0], matrix)
+    _assert_constant_fno_output(actual, [5.0, -4.0, -1.0])
+
+
+@pytest.mark.parametrize("entry", ["reference", "benchmark"])
+def test_fno_cpu_lift_and_projection_around_spectral_mixing(entry):
+    lift = np.array([[1.0, 1.0], [2.0, -1.0], [0.5, 0.5]], dtype=np.float32)
+    project = np.array([[1.0, 0.0, 1.0], [0.0, 2.0, -1.0]], dtype=np.float32)
+    biases = (
+        np.array([0.5, -0.5, 1.0], dtype=np.float32),
+        np.array([0.25, -0.75], dtype=np.float32),
+    )
+    matrix = [[1.0, 2.0, 0.0], [-1.0, 0.0, 3.0], [2.0, -1.0, 1.0]]
+    actual = _constant_fno_output(entry, [1.0, 2.0], matrix, lift, project, biases)
+    _assert_constant_fno_output(actual, [12.75, -2.75])
+
+
+@pytest.mark.parametrize("entry", ["reference", "benchmark"])
+def test_fno_cpu_composed_layers_use_complete_previous_layer(entry):
+    first_matrix = [[1.0, 2.0, 0.0], [-1.0, 0.0, 3.0], [2.0, -1.0, 1.0]]
+    first = _constant_fno_output(entry, [1.0, 2.0, -1.0], first_matrix)
+    next_matrix = np.array(
+        [[0.0, 1.0, 1.0], [2.0, 0.0, -1.0], [1.0, 1.0, 0.0]], dtype=np.float32
+    )[:, :, None]
+    identity = np.eye(3, dtype=np.float32)
+    zero = np.zeros(3, dtype=np.float32)
+    actual = _fno_cpu_entry(entry)(
+        first,
+        identity,
+        zero,
+        next_matrix,
+        np.zeros_like(next_matrix),
+        identity,
+        zero,
+        4,
+        1,
+    )
+    _assert_constant_fno_output(actual, [-5.0, 11.0, 1.0])

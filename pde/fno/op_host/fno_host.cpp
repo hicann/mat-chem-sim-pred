@@ -8,44 +8,86 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
-#include "acl/acl.h"
 #include "fno_host.h"
-#include <cstring>
+
 #include <algorithm>
+#include <cstdint>
+#include <limits>
+
+#include "acl/acl.h"
 
 using namespace optiling;
 
 constexpr int32_t FNO_MAX_CORES = 32;
+constexpr uint64_t FNO_ALIGNMENT = 32;
 
-inline uint32_t AlignUp32(uint32_t x, uint32_t align) {
-    return ((x + align - 1) / align) * align;
+static uint64_t AlignUp32(uint64_t value) { return ((value + FNO_ALIGNMENT - 1) / FNO_ALIGNMENT) * FNO_ALIGNMENT; }
+
+extern "C" void aclrtlaunch_fno_forward_kernel(uint32_t blockDim, aclrtStream stream, void* input, void* weights,
+                                               void* output, void* tiling);
+
+static int32_t ComputeCoreCount(int32_t batchSize)
+{
+    uint64_t cores = (static_cast<uint64_t>(batchSize) + 3) / 4;
+    return static_cast<int32_t>(std::min(cores, static_cast<uint64_t>(FNO_MAX_CORES)));
 }
 
-extern "C" void aclrtlaunch_fno_forward_kernel(uint32_t blockDim, aclrtStream stream,
-                                                void* input, void* weights,
-                                                void* output, void* tiling);
-
-static int32_t ComputeCoreCount(int32_t batchSize) {
-    if (batchSize <= 0) return 1;
-    int32_t cores = std::min((batchSize + 3) / 4, FNO_MAX_CORES);
-    return std::max(cores, 1);
+static uint64_t ComputeWorkspaceSize(int32_t batchSize, int32_t gridDim, int32_t inCh, int32_t outCh, int32_t hiddenCh,
+                                     int32_t modes, int32_t& totalWeights)
+{
+    if (batchSize <= 0 || gridDim <= 0 || inCh <= 0 || outCh <= 0 || hiddenCh <= 0 || modes <= 0)
+    {
+        return 0;
+    }
+    // Kernel element and weight indices are signed 32-bit. Check before any
+    // narrowing or multiplication with three user-controlled dimensions.
+    constexpr uint64_t maxIndex = std::numeric_limits<int32_t>::max();
+    uint64_t points = static_cast<uint64_t>(batchSize) * gridDim;
+    uint64_t hiddenPoints = static_cast<uint64_t>(hiddenCh) * gridDim;
+    uint64_t spectralChannels = static_cast<uint64_t>(hiddenCh) * hiddenCh;
+    uint64_t lift = static_cast<uint64_t>(inCh) * hiddenCh + hiddenCh;
+    uint64_t project = static_cast<uint64_t>(hiddenCh) * outCh + outCh;
+    // These first-stage bounds make each following uint64 multiplication safe.
+    if (points > maxIndex || hiddenPoints > maxIndex || spectralChannels > maxIndex || lift > maxIndex ||
+        project > maxIndex)
+    {
+        return 0;
+    }
+    uint64_t inputElements = points * static_cast<uint64_t>(inCh);
+    uint64_t outputElements = points * static_cast<uint64_t>(outCh);
+    uint64_t spectralWeights = spectralChannels * static_cast<uint64_t>(modes) * 2;
+    if (inputElements > maxIndex || outputElements > maxIndex || spectralWeights > maxIndex)
+    {
+        return 0;
+    }
+    uint64_t weights = lift + spectralWeights + project;
+    if (weights > maxIndex)
+    {
+        return 0;
+    }
+    totalWeights = static_cast<int32_t>(weights);
+    uint64_t bufferBytes = AlignUp32(hiddenPoints * sizeof(float));
+    uint64_t tilingBytes = AlignUp32(sizeof(FnoTilingData));
+    uint64_t buffers = static_cast<uint64_t>(ComputeCoreCount(batchSize)) * 3;
+    // hiddenPoints <= INT32_MAX and cores <= 32 bound scratch below 2^40
+    // bytes, including alignment and tiling. The uint64 product cannot overflow.
+    return tilingBytes + buffers * bufferBytes;
 }
 
-static int32_t ComputeTotalWeights(int32_t inCh, int32_t hiddenCh,
-                                    int32_t outCh, int32_t modes) {
-    int32_t lift = inCh * hiddenCh + hiddenCh;
-    int32_t spectral = modes * hiddenCh * hiddenCh * 2;
-    int32_t project = hiddenCh * outCh + outCh;
-    return lift + spectral + project;
-}
+extern "C" int32_t aclnnFNOForward(void* inputAddr, void* weightsAddr, void* outputAddr, int32_t batchSize,
+                                   int32_t gridDim, int32_t inChannels, int32_t outChannels, int32_t hiddenChannels,
+                                   int32_t modes, void* workspaceAddr, uint64_t workspaceSize, void* stream)
+{
+    int32_t totalWeights = 0;
+    uint64_t required =
+        ComputeWorkspaceSize(batchSize, gridDim, inChannels, outChannels, hiddenChannels, modes, totalWeights);
+    if (required == 0 || inputAddr == nullptr || weightsAddr == nullptr || outputAddr == nullptr ||
+        workspaceAddr == nullptr || workspaceSize < required ||
+        reinterpret_cast<uintptr_t>(workspaceAddr) % FNO_ALIGNMENT != 0)
+    {
+        return ACL_ERROR_INVALID_PARAM;
+    }
 
-extern "C" int32_t aclnnFNOForward(
-    void* inputAddr, void* weightsAddr, void* outputAddr,
-    int32_t batchSize, int32_t gridDim,
-    int32_t inChannels, int32_t outChannels,
-    int32_t hiddenChannels, int32_t modes,
-    void* workspaceAddr, uint64_t workspaceSize, void* stream
-) {
     FnoTilingData tiling;
     tiling.batchSize = batchSize;
     tiling.gridDim = gridDim;
@@ -55,24 +97,28 @@ extern "C" int32_t aclnnFNOForward(
     tiling.modes = modes;
     tiling.coreNum = ComputeCoreCount(batchSize);
     tiling.tileSize = gridDim;
-    tiling.totalWeightSize = ComputeTotalWeights(inChannels, hiddenChannels,
-                                                   outChannels, modes);
+    tiling.totalWeightSize = totalWeights;
 
-    aclrtMemcpyAsync(workspaceAddr, sizeof(FnoTilingData),
-                     &tiling, sizeof(FnoTilingData),
-                     ACL_MEMCPY_HOST_TO_DEVICE, (aclrtStream)stream);
-    aclrtSynchronizeStream((aclrtStream)stream);
+    aclError status = aclrtMemcpyAsync(workspaceAddr, workspaceSize, &tiling, sizeof(FnoTilingData),
+                                       ACL_MEMCPY_HOST_TO_DEVICE, (aclrtStream)stream);
+    if (status != ACL_SUCCESS)
+    {
+        return status;
+    }
+    status = aclrtSynchronizeStream((aclrtStream)stream);
+    if (status != ACL_SUCCESS)
+    {
+        return status;
+    }
 
-    aclrtlaunch_fno_forward_kernel(tiling.coreNum, (aclrtStream)stream,
-                                    inputAddr, weightsAddr,
-                                    outputAddr, workspaceAddr);
-    return 0;
+    aclrtlaunch_fno_forward_kernel(tiling.coreNum, (aclrtStream)stream, inputAddr, weightsAddr, outputAddr,
+                                   workspaceAddr);
+    return ACL_SUCCESS;
 }
 
-extern "C" uint64_t aclnnFNOForwardGetWorkspaceSize(
-    int32_t batchSize, int32_t gridDim,
-    int32_t inChannels, int32_t outChannels,
-    int32_t hiddenChannels, int32_t modes
-) {
-    return AlignUp32(sizeof(FnoTilingData), 32) + 4096;
+extern "C" uint64_t aclnnFNOForwardGetWorkspaceSize(int32_t batchSize, int32_t gridDim, int32_t inChannels,
+                                                    int32_t outChannels, int32_t hiddenChannels, int32_t modes)
+{
+    int32_t totalWeights = 0;
+    return ComputeWorkspaceSize(batchSize, gridDim, inChannels, outChannels, hiddenChannels, modes, totalWeights);
 }
