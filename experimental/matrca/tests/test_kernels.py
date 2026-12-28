@@ -135,6 +135,17 @@ def test_pc_matches_causallearn(seed):
 
 
 # ── counterfactuals ──────────────────────────────────────────────────────
+def test_signed_ratio_constraint():
+    from matrca.counterfactual import constraint_violation
+
+    con = ConstraintSpec(type="ratio", numerator="a", denominator="b", min=0.0, max=1.0)
+    x = torch.tensor([[-1., -2.], [1., -2.], [0., 0.], [1., 2.]], requires_grad=True)
+    violation = constraint_violation(x, [con], {"a": 0, "b": 1}, {})
+    assert (violation == 0).tolist() == [True, False, False, True]
+    violation.sum().backward()
+    assert torch.isfinite(x.grad).all()
+
+
 def test_counterfactual_reaches_target_with_ratio_constraint():
     names = ["a", "b", "c"]
     model = LinearModel([1.0, 2.0, 0.0])

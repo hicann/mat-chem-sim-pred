@@ -41,7 +41,10 @@ def constraint_violation(x, constraints, idx, bounds_all):
     viol = torch.zeros(x.shape[0], device=x.device, dtype=x.dtype)
     for con in constraints:
         if con.type == "ratio":
-            ratio = x[:, idx[con.numerator]] / torch.clamp(x[:, idx[con.denominator]], min=1e-9)
+            denominator = x[:, idx[con.denominator]]
+            zero = denominator == 0
+            ratio = x[:, idx[con.numerator]] / denominator.masked_fill(zero, 1)
+            viol = viol + zero.to(x.dtype)
             if con.min is not None:
                 viol = viol + torch.relu(con.min - ratio)
             if con.max is not None:
