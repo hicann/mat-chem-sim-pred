@@ -1,0 +1,19 @@
+[
+  {
+    "op": "SgemmFp16Cube",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "a", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "b", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "c", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "attr": [
+      {"name": "s_a", "param_type": "required", "type": "int"},
+      {"name": "s_b", "param_type": "required", "type": "int"},
+      {"name": "transpose_a", "param_type": "required", "type": "bool"},
+      {"name": "transpose_b", "param_type": "required", "type": "bool"}
+    ]
+  }
+]
