@@ -70,7 +70,8 @@ class RBFKernel(_StationaryKernel):
         return torch.exp(self.log_length_scale)
 
     def forward(self, x1: torch.Tensor, x2: torch.Tensor) -> torch.Tensor:
-        sq_dist = torch.cdist(x1 / self.length_scale, x2 / self.length_scale).pow(2)
+        sq_dist = torch.cdist(x1 / self.length_scale, x2 / self.length_scale,
+                              compute_mode="donot_use_mm_for_euclid_dist").pow(2)
         return self.variance * torch.exp(-0.5 * sq_dist)
 
 
@@ -103,7 +104,8 @@ class MaternKernel(_StationaryKernel):
         return torch.exp(self.log_length_scale)
 
     def forward(self, x1: torch.Tensor, x2: torch.Tensor) -> torch.Tensor:
-        dist = torch.cdist(x1 / self.length_scale, x2 / self.length_scale)
+        dist = torch.cdist(x1 / self.length_scale, x2 / self.length_scale,
+                           compute_mode="donot_use_mm_for_euclid_dist")
 
         if math.isclose(self.nu, 0.5, rel_tol=0.0, abs_tol=0.0):
             return self.variance * torch.exp(-dist)

@@ -50,6 +50,15 @@ def check(label, result, expected, rtol=RTOL, atol=ATOL):
         print(f"  {label}:  FAIL (max_err={err:.2e})")
 
 
+def test_stationary_translation():
+    x = torch.arange(26, dtype=torch.float32).reshape(-1, 1)
+    shifted = x + 10000
+    for kernel in (RBFKernel(), MaternKernel(nu=0.5), MaternKernel(nu=1.5), MaternKernel()):
+        actual = kernel(shifted, shifted)
+        torch.testing.assert_close(actual, kernel(x, x))
+        torch.testing.assert_close(actual.diag(), kernel.diag(shifted))
+
+
 def test_rbf_kernel():
     np.random.seed(42)
     x1 = np.random.randn(10, 3).astype(np.float32)
