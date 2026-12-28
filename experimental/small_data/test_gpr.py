@@ -246,6 +246,15 @@ def test_gp_training():
         assert p.grad is not None, "No gradient for parameter!"
 
 
+def test_deterministic_improvement():
+    for dtype in (torch.float16, torch.float32, torch.float64):
+        mu = torch.tensor([-1., 0., 1.], dtype=dtype)
+        sigma = torch.zeros_like(mu)
+        for acquisition in (ExpectedImprovement(), ProbabilityOfImprovement()):
+            actual = acquisition(mu, sigma, 0.)
+            torch.testing.assert_close(actual, mu.relu(), rtol=0, atol=0)
+
+
 def test_acquisition_functions():
     torch.manual_seed(42)
     mu = torch.linspace(-2, 2, 100)

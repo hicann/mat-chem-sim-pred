@@ -175,14 +175,15 @@ class ExpectedImprovement(AcquisitionFunction):
 
     def __call__(self, mu: torch.Tensor, sigma: torch.Tensor,
                  y_best: float) -> torch.Tensor:
-        sigma = sigma.clamp(min=1e-10)
+        deterministic = sigma == 0
+        sigma = torch.where(deterministic, torch.ones_like(sigma), sigma.clamp(min=1e-10))
         gamma = (mu - y_best) / sigma
         sqrt2 = torch.tensor(1.4142135623730951, device=mu.device, dtype=mu.dtype)
         sqrt2pi = torch.tensor(2.5066282746310002, device=mu.device, dtype=mu.dtype)
         phi = torch.exp(-0.5 * gamma ** 2) / sqrt2pi
         cdf = 0.5 * (1 + torch.erf(gamma / sqrt2))
         ei = (mu - y_best) * cdf + sigma * phi
-        return ei.clamp(min=0.0)
+        return torch.where(deterministic, (mu - y_best).relu(), ei.clamp(min=0.0))
 
 
 class UpperConfidenceBound(AcquisitionFunction):
@@ -209,10 +210,12 @@ class ProbabilityOfImprovement(AcquisitionFunction):
 
     def __call__(self, mu: torch.Tensor, sigma: torch.Tensor,
                  y_best: float) -> torch.Tensor:
-        sigma = sigma.clamp(min=1e-10)
+        deterministic = sigma == 0
+        sigma = torch.where(deterministic, torch.ones_like(sigma), sigma.clamp(min=1e-10))
         gamma = (mu - y_best) / sigma
         sqrt2 = torch.tensor(1.4142135623730951, device=mu.device, dtype=mu.dtype)
-        return 0.5 * (1 + torch.erf(gamma / sqrt2))
+        probability = 0.5 * (1 + torch.erf(gamma / sqrt2))
+        return torch.where(deterministic, (mu > y_best).to(probability.dtype), probability)
 
 
 # ============================================================================
