@@ -1,0 +1,23 @@
+[
+  {
+    "op": "MeshEdgeMessagePassing",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "node", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "edge_index", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "edge_attr", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "we", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "be", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "wn", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "bn", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "node_out", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "edge_out", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "attr": [
+      {"name": "act", "param_type": "required", "type": "int"},
+      {"name": "residual", "param_type": "required", "type": "bool"}
+    ]
+  }
+]
