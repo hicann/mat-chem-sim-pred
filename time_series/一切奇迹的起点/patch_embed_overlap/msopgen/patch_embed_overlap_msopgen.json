@@ -1,0 +1,57 @@
+[
+  {
+    "op": "PatchEmbedOverlap",
+    "language": "cpp",
+    "input_desc": [
+      {
+        "name": "x",
+        "param_type": "required",
+        "format": [
+          "ND"
+        ],
+        "type": [
+          "float"
+        ]
+      }
+    ],
+    "output_desc": [
+      {
+        "name": "z",
+        "param_type": "required",
+        "format": [
+          "ND"
+        ],
+        "type": [
+          "float"
+        ]
+      },
+      {
+        "name": "pad_mask",
+        "param_type": "required",
+        "format": [
+          "ND"
+        ],
+        "type": [
+          "int8"
+        ]
+      }
+    ],
+    "attr": [
+      {
+        "name": "patch_len",
+        "param_type": "required",
+        "type": "int"
+      },
+      {
+        "name": "stride",
+        "param_type": "required",
+        "type": "int"
+      },
+      {
+        "name": "pad",
+        "param_type": "required",
+        "type": "string"
+      }
+    ]
+  }
+]

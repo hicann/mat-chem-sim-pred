@@ -1,0 +1,72 @@
+[
+  {
+    "op": "QuantScaleCalib",
+    "language": "cpp",
+    "input_desc": [
+      {
+        "name": "x",
+        "param_type": "required",
+        "format": [
+          "ND"
+        ],
+        "type": [
+          "float"
+        ]
+      }
+    ],
+    "output_desc": [
+      {
+        "name": "scale",
+        "param_type": "required",
+        "format": [
+          "ND"
+        ],
+        "type": [
+          "float"
+        ]
+      },
+      {
+        "name": "zp",
+        "param_type": "required",
+        "format": [
+          "ND"
+        ],
+        "type": [
+          "int32"
+        ]
+      },
+      {
+        "name": "q",
+        "param_type": "required",
+        "format": [
+          "ND"
+        ],
+        "type": [
+          "int8"
+        ]
+      }
+    ],
+    "attr": [
+      {
+        "name": "mode",
+        "param_type": "required",
+        "type": "int"
+      },
+      {
+        "name": "qmin",
+        "param_type": "required",
+        "type": "int"
+      },
+      {
+        "name": "qmax",
+        "param_type": "required",
+        "type": "int"
+      },
+      {
+        "name": "percentile",
+        "param_type": "required",
+        "type": "float"
+      }
+    ]
+  }
+]
