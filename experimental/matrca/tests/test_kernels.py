@@ -184,6 +184,14 @@ def test_counterfactual_unreachable_returns_empty():
 
 
 # ── surrogate ────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("prediction, expected", [(2., 1.), (3., 0.)])
+def test_constant_target_score(monkeypatch, prediction, expected):
+    model = TabularSurrogate(["x"], {}, device="cpu")
+    monkeypatch.setattr(model, "predict", lambda x: np.full(len(x), prediction))
+    assert model.score([[0.], [1.]], np.array([2., 2.])) == expected
+    assert model.score([[0.]], np.array([2.])) == expected
+
+
 def test_surrogate_needs_training_rows_after_validation_split():
     model = TabularSurrogate(["x"], {}, device="cpu")
     with pytest.raises(ValueError, match="no training rows"):

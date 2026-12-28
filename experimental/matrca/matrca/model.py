@@ -205,6 +205,9 @@ class TabularSurrogate:
         pred = self.predict(features)
         if y.shape != pred.shape:
             raise ValueError(f"Expected one target per prediction, got {y.shape} for {pred.shape}")
+        # A one-row test split also has zero variance. Score exact matches only.
+        if y.size and np.all(y == y[0]):
+            return float(np.all(y == pred))
         return float(1 - ((y - pred) ** 2).sum() / ((y - y.mean()) ** 2).sum())
 
     def save(self, path):
