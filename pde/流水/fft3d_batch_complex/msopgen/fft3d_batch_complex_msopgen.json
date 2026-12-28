@@ -1,0 +1,17 @@
+[
+  {
+    "op": "Fft3dBatchComplex",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "x", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "y", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "attr": [
+      {"name": "inverse", "param_type": "required", "type": "bool"},
+      {"name": "norm_mode", "param_type": "required", "type": "int"},
+      {"name": "axes_mask", "param_type": "required", "type": "int"}
+    ]
+  }
+]
