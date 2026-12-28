@@ -71,7 +71,11 @@ static bool RunAclnnOp(aclTensor* t_x, aclTensor* t_w, aclTensor* t_out, aclrtSt
     }
     void* wptr = nullptr;
     if (ws > 0) {
-        (void)aclrtMalloc(&wptr, ws, ACL_MEM_MALLOC_HUGE_FIRST);
+        const auto allocRet = aclrtMalloc(&wptr, ws, ACL_MEM_MALLOC_HUGE_FIRST);
+        if (allocRet != ACL_SUCCESS || wptr == nullptr) {
+            std::cerr << "[ERROR] aclrtMalloc workspace failed: " << allocRet << std::endl;
+            return false;
+        }
     }
     ret = aclnnFusedRfftSpectralFilter(wptr, ws, ex, stream);
     if (ret != ACL_SUCCESS) {
@@ -81,7 +85,11 @@ static bool RunAclnnOp(aclTensor* t_x, aclTensor* t_w, aclTensor* t_out, aclrtSt
         }
         return false;
     }
-    (void)aclrtSynchronizeStream(stream);
+    const auto syncRet = aclrtSynchronizeStream(stream);
+    if (syncRet != ACL_SUCCESS) {
+        std::cerr << "[ERROR] aclrtSynchronizeStream failed: " << syncRet << std::endl;
+        return false;
+    }
     if (wptr != nullptr) {
         (void)aclrtFree(wptr);
     }
