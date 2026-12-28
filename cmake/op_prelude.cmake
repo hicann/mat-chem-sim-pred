@@ -22,6 +22,8 @@ if(DEFINED MATCHEM_TOOLCHAIN_READY AND MATCHEM_TOOLCHAIN_READY)
     return()
 endif()
 
+set(MATCHEM_REQUIRES_CANN_ENV TRUE CACHE BOOL "Selected operator requires CANN environment" FORCE)
+
 cmake_minimum_required(VERSION 3.16)
 
 if(NOT DEFINED CMAKE_PROJECT_NAME)
@@ -133,6 +135,19 @@ if(NOT ASCENDC_CMAKE_PATH)
     endforeach()
 endif()
 
+# 从实际选中的工具链反推 toolkit 根，避免兜底成功后仍沿用失效的环境路径。
+# 兼容 <cann>/{compiler,<arch>-linux}/tikcpp 和 <cann>/tikcpp 布局。
+if(ASCENDC_CMAKE_PATH)
+    get_filename_component(_matchem_tikcpp_dir "${ASCENDC_CMAKE_PATH}" DIRECTORY)
+    get_filename_component(_matchem_cann_component "${_matchem_tikcpp_dir}" DIRECTORY)
+    get_filename_component(_matchem_component_name "${_matchem_cann_component}" NAME)
+    if(_matchem_component_name MATCHES "^(compiler|tools|x86_64-linux|aarch64-linux)$")
+        get_filename_component(ASCEND_CANN_PACKAGE_PATH "${_matchem_cann_component}" DIRECTORY)
+    else()
+        set(ASCEND_CANN_PACKAGE_PATH "${_matchem_cann_component}")
+    endif()
+endif()
+
 if(NOT ASCENDC_CMAKE_PATH)
     # CI 的 x86 runner 上没有 CANN。此时只做配置、不产生算子目标，并把状态写进 cache
     # 供 build.sh 判断是否跳过；真机或需要"缺 CANN 即失败"时设 MATCHEM_REQUIRE_CANN=1。
@@ -146,6 +161,8 @@ if(NOT ASCENDC_CMAKE_PATH)
         "[matchem] 未找到 CANN（${ASCEND_CANN_PACKAGE_PATH}）：本次只做配置，不产生算子目标。\n"
         "真机编译请 source <CANN>/set_env.sh 或 export ASCEND_TOOLKIT_HOME=<CANN>；"
         "需要缺 CANN 即失败时设 MATCHEM_REQUIRE_CANN=1。")
+    set(MATCHEM_CANN_ROOT "" CACHE PATH "Selected CANN root" FORCE)
+    set(MATCHEM_CANN_LLVM_OBJDUMP "" CACHE FILEPATH "Selected SDK llvm-objdump" FORCE)
     set(MATCHEM_CANN_AVAILABLE FALSE CACHE BOOL "CANN toolchain available" FORCE)
     unset(MATCHEM_CANN_TOOLKIT_ROOT CACHE)
     return()
@@ -153,6 +170,18 @@ endif()
 
 set(MATCHEM_CANN_AVAILABLE TRUE CACHE BOOL "CANN toolchain available" FORCE)
 set(MATCHEM_CANN_TOOLKIT_ROOT "${ASCEND_CANN_PACKAGE_PATH}" CACHE INTERNAL "Detected CANN toolkit root")
+# build.sh is a separate process: export the exact selection through CMakeCache.
+set(MATCHEM_CANN_ROOT "${ASCEND_CANN_PACKAGE_PATH}" CACHE PATH "Selected CANN root" FORCE)
+unset(_matchem_sdk_llvm CACHE)
+find_program(_matchem_sdk_llvm NAMES llvm-objdump
+    PATHS "${_matchem_cann_component}/bin"
+          "${_matchem_cann_component}/ccec_compiler/bin"
+          "${ASCEND_CANN_PACKAGE_PATH}/tools/bisheng_compiler/bin"
+          "${ASCEND_CANN_PACKAGE_PATH}/bin"
+    NO_DEFAULT_PATH)
+set(MATCHEM_CANN_LLVM_OBJDUMP "${_matchem_sdk_llvm}"
+    CACHE FILEPATH "Selected SDK llvm-objdump" FORCE)
+unset(_matchem_sdk_llvm CACHE)
 
 message(STATUS "[matchem] CANN: ${ASCEND_CANN_PACKAGE_PATH}")
 message(STATUS "[matchem] ascendc.cmake: ${ASCENDC_CMAKE_PATH}/ascendc.cmake")

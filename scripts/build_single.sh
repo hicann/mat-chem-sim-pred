@@ -35,6 +35,28 @@ build_single_pypto() {
     return 0
 }
 
+# Configure and build run in separate processes; use the SDK actually selected by CMake.
+configured_cann_env() {
+    local build_dir="$1" root llvm_objdump
+    root="$(sed -n 's/^MATCHEM_CANN_ROOT:PATH=//p' "$build_dir/CMakeCache.txt")"
+    llvm_objdump="$(sed -n 's/^MATCHEM_CANN_LLVM_OBJDUMP:FILEPATH=//p' "$build_dir/CMakeCache.txt")"
+    if [ ! -d "$root" ]; then
+        echo "[FAIL] Selected CANN root is unavailable" >&2
+        return 1
+    fi
+    export ASCEND_CANN_PACKAGE_PATH="$root" ASCEND_TOOLKIT_HOME="$root" ASCEND_HOME_PATH="$root"
+    if [ -f "$root/set_env.sh" ]; then
+        # shellcheck disable=SC1090
+        source "$root/set_env.sh" || return 1
+    fi
+    if [ ! -x "$llvm_objdump" ]; then
+        echo "[FAIL] Selected CANN compiler has no executable llvm-objdump" >&2
+        return 1
+    fi
+    export PATH="${llvm_objdump%/*}:$PATH"
+    log_info "CANN build environment: $root"
+}
+
 build_single() (
     local op="$1" want_tests=false
     if [ "$(op_backend "$op")" != ascendc ]; then
@@ -81,9 +103,12 @@ build_single() (
         return 0
     fi
 
-    local toolkit_root
-    toolkit_root="$(sed -n 's/^MATCHEM_CANN_TOOLKIT_ROOT:INTERNAL=//p' "$build_dir/CMakeCache.txt")"
-    [ -z "$toolkit_root" ] || source_detected_cann_env "$toolkit_root"
+    local requires_cann_env
+    requires_cann_env="$(sed -n 's/^MATCHEM_REQUIRES_CANN_ENV:BOOL=//p' "$build_dir/CMakeCache.txt")"
+    if [ "$requires_cann_env" != FALSE ]; then
+        configured_cann_env "$build_dir" \
+            || { echo "[FAIL] $op — selected CANN environment failed"; return 1; }
+    fi
 
     cmake --build "$build_dir" -j "$JOBS" \
         || { echo "[FAIL] $op — compile failed"; return 1; }

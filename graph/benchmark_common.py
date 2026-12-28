@@ -129,12 +129,24 @@ def parse_model_arguments(include_bootstrap=False):
     return parser.parse_args()
 
 
+def _model_helpers():
+    return {
+        "hash_file": hash_file,
+        "output_metrics": output_metrics,
+        "parse_model_arguments": parse_model_arguments,
+        "relative_metrics": relative_metrics,
+        "repeat_layout": repeat_layout,
+        "setup_runtime": setup_runtime,
+        "timed": timed,
+    }
+
+
 def appnp_helpers():
-    return locals()
+    return _model_helpers()
 
 
 def sage_helpers():
-    return locals()
+    return _model_helpers()
 
 
 def appnp_shape_helpers():
