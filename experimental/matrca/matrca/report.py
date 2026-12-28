@@ -41,7 +41,7 @@ def load_history_rates(path, prior=0.5):
         raise ValueError(f"history_file needs columns feature, validated; missing {sorted(missing)}")
     hist["validated"] = pd.to_numeric(hist["validated"], errors="raise").clip(0, 1)
     out = {}
-    for feat, grp in hist.groupby("feature"):
+    for feat, grp in hist.dropna(subset=["validated"]).groupby("feature"):
         k, n = float(grp["validated"].sum()), float(len(grp))
         out[str(feat)] = ((k + PSEUDO_COUNT * prior) / (n + PSEUDO_COUNT), int(n))
     return out

@@ -85,6 +85,14 @@ def test_apply_domain_knowledge():
     assert any("reversed_by_tiers" in r["type"] for r in records)
 
 
+def test_history_ignores_missing_verdicts(tmp_path):
+    path = tmp_path / "history.csv"
+    path.write_text("feature,validated\nS,1\nS,\nNS,\n", encoding="utf-8")
+    rates = load_history_rates(str(path))
+    assert rates["S"] == pytest.approx((2 / 3, 1))
+    assert "NS" not in rates
+
+
 def test_confidence_and_history(tmp_path):
     cfg = RunConfig()
     assert confidence(0.05, -1.211, 1.0, 0.5, cfg.report, cfg.explain) == round(
