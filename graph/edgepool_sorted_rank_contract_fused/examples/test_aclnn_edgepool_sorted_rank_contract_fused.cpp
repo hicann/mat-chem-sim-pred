@@ -15,6 +15,20 @@
 
 namespace
 {
+constexpr int64_t kNodes = 4;
+constexpr int64_t kEdges = 3;
+
+struct EdgepoolHostData
+{
+    int32_t order[kEdges] = {2, 0, 1};
+    int32_t edge_index[kEdges * 2] = {0, 1, 2, 1, 2, 3};
+    float score[kEdges] = {0.2F, 0.3F, 0.4F};
+    int32_t cluster[kNodes] = {};
+    int32_t selected_edge[kNodes] = {};
+    float cluster_score[kNodes] = {};
+    int32_t counts[2] = {};
+};
+
 void FreeBuffers(void* (&buffers)[8])
 {
     for (void* buffer : buffers)
@@ -25,6 +39,7 @@ void FreeBuffers(void* (&buffers)[8])
         }
     }
 }
+
 bool AllocateBuffers(void* (&buffers)[8], const size_t (&sizes)[8])
 {
     for (size_t index = 0; index < 8; ++index)
@@ -37,66 +52,103 @@ bool AllocateBuffers(void* (&buffers)[8], const size_t (&sizes)[8])
     }
     return true;
 }
+
+bool CopyInputsToDevice(void* (&buffers)[8], const EdgepoolHostData& host)
+{
+    return aclrtMemcpy(buffers[0], sizeof(host.order), host.order, sizeof(host.order), ACL_MEMCPY_HOST_TO_DEVICE) ==
+               ACL_SUCCESS &&
+           aclrtMemcpy(buffers[1], sizeof(host.edge_index), host.edge_index, sizeof(host.edge_index),
+                       ACL_MEMCPY_HOST_TO_DEVICE) == ACL_SUCCESS &&
+           aclrtMemcpy(buffers[2], sizeof(host.score), host.score, sizeof(host.score), ACL_MEMCPY_HOST_TO_DEVICE) ==
+               ACL_SUCCESS;
+}
+
+bool CopyOutputsToHost(void* (&buffers)[8], EdgepoolHostData& host)
+{
+    return aclrtMemcpy(host.cluster, sizeof(host.cluster), buffers[3], sizeof(host.cluster),
+                       ACL_MEMCPY_DEVICE_TO_HOST) == ACL_SUCCESS &&
+           aclrtMemcpy(host.selected_edge, sizeof(host.selected_edge), buffers[4], sizeof(host.selected_edge),
+                       ACL_MEMCPY_DEVICE_TO_HOST) == ACL_SUCCESS &&
+           aclrtMemcpy(host.cluster_score, sizeof(host.cluster_score), buffers[5], sizeof(host.cluster_score),
+                       ACL_MEMCPY_DEVICE_TO_HOST) == ACL_SUCCESS &&
+           aclrtMemcpy(host.counts, sizeof(host.counts), buffers[6], sizeof(host.counts), ACL_MEMCPY_DEVICE_TO_HOST) ==
+               ACL_SUCCESS;
+}
+
+bool IsSmokePassed(const EdgepoolHostData& host, int32_t undersized, int32_t result)
+{
+    return undersized == ACL_ERROR_INVALID_PARAM && result == 0 && host.counts[0] == 2 && host.counts[1] == 2 &&
+           host.cluster[0] == 1 && host.cluster[1] == 1 && host.cluster[2] == 0 && host.cluster[3] == 0 &&
+           host.selected_edge[0] == 2 && host.selected_edge[1] == 0;
+}
 }  // namespace
 
-int RunSmoke(aclrtStream stream)
+int RunSmoke(aclrtStream stream, bool* sync_failed)
 {
-    constexpr int64_t nodes = 4;
-    constexpr int64_t edges = 3;
-    int32_t order[edges] = {2, 0, 1};
-    int32_t edge_index[edges * 2] = {0, 1, 2, 1, 2, 3};
-    float score[edges] = {0.2F, 0.3F, 0.4F};
-    int32_t cluster[nodes] = {};
-    int32_t selected_edge[nodes] = {};
-    float cluster_score[nodes] = {};
-    int32_t counts[2] = {};
+    EdgepoolHostData host;
     void* buffers[8] = {};
-    const size_t sizes[] = {sizeof(order),         sizeof(edge_index),    sizeof(score),  sizeof(cluster),
-                            sizeof(selected_edge), sizeof(cluster_score), sizeof(counts), 1};
+    const size_t sizes[] = {
+        sizeof(host.order),         sizeof(host.edge_index),    sizeof(host.score),  sizeof(host.cluster),
+        sizeof(host.selected_edge), sizeof(host.cluster_score), sizeof(host.counts), 1};
     if (!AllocateBuffers(buffers, sizes))
     {
         return 3;
     }
-    auto& [order_device, edge_device, score_device, cluster_device, selected_device, cluster_score_device,
-           counts_device, workspace_device] = buffers;
-    aclrtMemcpy(order_device, sizeof(order), order, sizeof(order), ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(edge_device, sizeof(edge_index), edge_index, sizeof(edge_index), ACL_MEMCPY_HOST_TO_DEVICE);
-    aclrtMemcpy(score_device, sizeof(score), score, sizeof(score), ACL_MEMCPY_HOST_TO_DEVICE);
-    const int32_t undersized = aclnnEdgepoolSortedRankContractFused(
-        order_device, edge_device, score_device, cluster_device, selected_device, cluster_score_device, counts_device,
-        nodes, edges, workspace_device, 0, stream);
-    const int32_t result = aclnnEdgepoolSortedRankContractFused(order_device, edge_device, score_device, cluster_device,
-                                                                selected_device, cluster_score_device, counts_device,
-                                                                nodes, edges, workspace_device, 1, stream);
-    aclrtSynchronizeStream(stream);
-    aclrtMemcpy(cluster, sizeof(cluster), cluster_device, sizeof(cluster), ACL_MEMCPY_DEVICE_TO_HOST);
-    aclrtMemcpy(selected_edge, sizeof(selected_edge), selected_device, sizeof(selected_edge),
-                ACL_MEMCPY_DEVICE_TO_HOST);
-    aclrtMemcpy(cluster_score, sizeof(cluster_score), cluster_score_device, sizeof(cluster_score),
-                ACL_MEMCPY_DEVICE_TO_HOST);
-    aclrtMemcpy(counts, sizeof(counts), counts_device, sizeof(counts), ACL_MEMCPY_DEVICE_TO_HOST);
-    const bool passed = undersized == ACL_ERROR_INVALID_PARAM && result == 0 && counts[0] == 2 && counts[1] == 2 &&
-                        cluster[0] == 1 && cluster[1] == 1 && cluster[2] == 0 && cluster[3] == 0 &&
-                        selected_edge[0] == 2 && selected_edge[1] == 0;
-    std::cout << (passed ? "passed" : "failed") << " result=" << result << " selected=" << counts[0]
-              << " clusters=" << counts[1] << std::endl;
+    if (!CopyInputsToDevice(buffers, host))
+    {
+        FreeBuffers(buffers);
+        return 4;
+    }
+    const int32_t undersized =
+        aclnnEdgepoolSortedRankContractFused(buffers[0], buffers[1], buffers[2], buffers[3], buffers[4], buffers[5],
+                                             buffers[6], kNodes, kEdges, buffers[7], 0, stream);
+    const int32_t result =
+        aclnnEdgepoolSortedRankContractFused(buffers[0], buffers[1], buffers[2], buffers[3], buffers[4], buffers[5],
+                                             buffers[6], kNodes, kEdges, buffers[7], 1, stream);
+    if (aclrtSynchronizeStream(stream) != ACL_SUCCESS)
+    {
+        if (sync_failed != nullptr)
+        {
+            *sync_failed = true;
+        }
+        return 5;
+    }
+    if (result == ACL_SUCCESS && !CopyOutputsToHost(buffers, host))
+    {
+        FreeBuffers(buffers);
+        return 6;
+    }
+    const bool passed = IsSmokePassed(host, undersized, result);
+    std::cout << (passed ? "passed" : "failed") << " result=" << result << " selected=" << host.counts[0]
+              << " clusters=" << host.counts[1] << std::endl;
     FreeBuffers(buffers);
     return passed ? 0 : 10;
 }
 
 int main()
 {
-    if (aclInit(nullptr) != ACL_SUCCESS || aclrtSetDevice(0) != ACL_SUCCESS)
+    if (aclInit(nullptr) != ACL_SUCCESS)
     {
+        return 1;
+    }
+    if (aclrtSetDevice(0) != ACL_SUCCESS)
+    {
+        aclFinalize();
         return 1;
     }
     aclrtStream stream = nullptr;
     if (aclrtCreateStream(&stream) != ACL_SUCCESS)
     {
+        aclrtResetDevice(0);
+        aclFinalize();
         return 2;
     }
-    const int result = RunSmoke(stream);
-    aclrtDestroyStream(stream);
+    bool sync_failed = false;
+    const int result = RunSmoke(stream, &sync_failed);
+    if (!sync_failed)
+    {
+        aclrtDestroyStream(stream);
+    }
     aclrtResetDevice(0);
     aclFinalize();
     return result;
