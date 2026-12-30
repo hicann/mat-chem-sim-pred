@@ -15,7 +15,9 @@
 #ifndef DPD_TILING_H
 #define DPD_TILING_H
 
+#include <cmath>
 #include <cstdint>
+#include <limits>
 
 // UB内存容量配置（单位：字节）
 constexpr int32_t UB_CAPACITY = 256 * 1024;  // 256KB UB
@@ -54,34 +56,44 @@ struct DpdTiling {
 };
 
 // Tiling计算函数
+inline int32_t dpd_ceil_div_i32(int32_t numerator, int32_t denominator)
+{
+    // CWE-369 fix: guard against non-positive divisor; CWE-190 fix: widen before ceil division.
+    if (numerator <= 0 || denominator <= 0) {
+        return 0;
+    }
+    const int64_t n = static_cast<int64_t>(numerator);
+    const int64_t d = static_cast<int64_t>(denominator);
+    return static_cast<int32_t>((n - 1) / d + 1);
+}
+
 inline DpdTiling calculate_tiling(
     int32_t num_particles,
     int32_t num_cores = 32,
     int32_t vector_len = 16) {
 
-    DpdTiling tiling;
-    tiling.total_particles = num_particles;
-    tiling.num_cores = num_cores;
-    tiling.vector_len = vector_len;
-
-    // 计算每个AI Core处理的粒子数
-    int32_t particles_per_core = (num_particles + num_cores - 1) / num_cores;
-    tiling.block_size = particles_per_core;
-    tiling.num_blocks = (num_particles + particles_per_core - 1) / particles_per_core;
-
-    // 计算UB能容纳的粒子数（预留空间给邻居粒子）
+    DpdTiling tiling{};
+    tiling.total_particles = num_particles > 0 ? num_particles : 0;
+    tiling.num_cores = num_cores > 0 ? num_cores : 0;
+    tiling.vector_len = vector_len > 0 ? vector_len : 0;
     tiling.ub_particle_capacity = UB_CAPACITY / (PARTICLE_SIZE * 2);
-
-    // 计算L1能容纳的粒子数
     tiling.l1_particle_capacity = L1_CAPACITY / PARTICLE_SIZE;
-
-    // 设置邻居列表参数（经验值：每个粒子平均30个邻居）
     tiling.max_neighbors = 30;
-    tiling.neighbor_capacity = particles_per_core * tiling.max_neighbors;
-
-    // 双缓冲配置
     tiling.double_buffer_size = tiling.ub_particle_capacity / 2;
     tiling.prefetch_distance = 2;
+
+    if (num_particles <= 0 || num_cores <= 0) {
+        return tiling;
+    }
+
+    const int32_t particles_per_core = dpd_ceil_div_i32(num_particles, num_cores);
+    tiling.block_size = particles_per_core;
+    tiling.num_blocks = dpd_ceil_div_i32(num_particles, particles_per_core);
+
+    // CWE-190 fix: saturate neighbor_capacity to INT32_MAX without signed overflow.
+    const int64_t cap = static_cast<int64_t>(particles_per_core) * static_cast<int64_t>(tiling.max_neighbors);
+    const int64_t max_i32 = static_cast<int64_t>(std::numeric_limits<int32_t>::max());
+    tiling.neighbor_capacity = static_cast<int32_t>(cap > max_i32 ? max_i32 : cap);
 
     return tiling;
 }
@@ -103,15 +115,35 @@ struct CellList {
     int32_t* cell_particles; // 细胞中的粒子列表
 };
 
+inline float dpd_wrap_coord(float coord, float box_len)
+{
+    // CWE-369 fix: guard against non-positive or non-finite periodic box length.
+    if (box_len > 0.0f && std::isfinite(box_len)) {
+        return coord - std::floor(coord / box_len) * box_len;
+    }
+    return coord;
+}
+
+inline float dpd_min_image(float delta, float box_len)
+{
+    // CWE-369 fix: guard against non-positive or non-finite periodic box length.
+    if (box_len > 0.0f && std::isfinite(box_len)) {
+        return delta - std::round(delta / box_len) * box_len;
+    }
+    return delta;
+}
+
 // 边界条件处理函数
 inline void apply_periodic_boundary(
     float& x, float& y, float& z,
     const float box_size[3]) {
 
-    // 周期性边界条件
-    x = x - floor(x / box_size[0]) * box_size[0];
-    y = y - floor(y / box_size[1]) * box_size[1];
-    z = z - floor(z / box_size[2]) * box_size[2];
+    if (box_size == nullptr) {
+        return;
+    }
+    x = dpd_wrap_coord(x, box_size[0]);
+    y = dpd_wrap_coord(y, box_size[1]);
+    z = dpd_wrap_coord(z, box_size[2]);
 }
 
 // 距离计算（考虑PBC）
@@ -123,12 +155,11 @@ inline float pbc_distance_squared(
     float dx = x2 - x1;
     float dy = y2 - y1;
     float dz = z2 - z1;
-
-    // 最小镜像约定
-    dx = dx - round(dx / box_size[0]) * box_size[0];
-    dy = dy - round(dy / box_size[1]) * box_size[1];
-    dz = dz - round(dz / box_size[2]) * box_size[2];
-
+    if (box_size != nullptr) {
+        dx = dpd_min_image(dx, box_size[0]);
+        dy = dpd_min_image(dy, box_size[1]);
+        dz = dpd_min_image(dz, box_size[2]);
+    }
     return dx * dx + dy * dy + dz * dz;
 }
 
