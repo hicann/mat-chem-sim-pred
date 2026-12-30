@@ -1,0 +1,19 @@
+[
+  {
+    "op": "RadialBasisBatch",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "d", "param_type": "required", "format": ["ND", "ND"], "type": ["float", "float16"]},
+      {"name": "idx", "param_type": "required", "format": ["ND", "ND"], "type": ["int32", "int32"]}
+    ],
+    "output_desc": [
+      {"name": "rbf", "param_type": "required", "format": ["ND", "ND"], "type": ["float", "float16"]}
+    ],
+    "attr": [
+      {"name": "r_c", "param_type": "optional", "type": "float", "default_value": "5.0"},
+      {"name": "r_min", "param_type": "optional", "type": "float", "default_value": "0.5"},
+      {"name": "n_b", "param_type": "optional", "type": "int", "default_value": "8"},
+      {"name": "p", "param_type": "optional", "type": "int", "default_value": "5"}
+    ]
+  }
+]
