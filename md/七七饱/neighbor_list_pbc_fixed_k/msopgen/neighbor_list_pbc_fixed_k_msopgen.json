@@ -1,0 +1,19 @@
+[
+  {
+    "op": "NeighborListPbcFixedK",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "pos", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "box", "param_type": "required", "format": ["ND"], "type": ["float"]}
+    ],
+    "output_desc": [
+      {"name": "idx", "param_type": "required", "format": ["ND"], "type": ["int32"]},
+      {"name": "dist", "param_type": "required", "format": ["ND"], "type": ["float"]},
+      {"name": "num", "param_type": "required", "format": ["ND"], "type": ["int32"]}
+    ],
+    "attr": [
+      {"name": "r_cut", "param_type": "optional", "type": "float", "default_value": "5.0"},
+      {"name": "k", "param_type": "optional", "type": "int", "default_value": "64"}
+    ]
+  }
+]
