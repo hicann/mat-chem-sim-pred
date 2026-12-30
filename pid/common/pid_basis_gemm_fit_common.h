@@ -24,7 +24,20 @@ struct PidBasisGemmFitTilingData {
 
 inline uint64_t AlignUp(uint64_t value, uint64_t align)
 {
-    return ((value + align - 1U) / align) * align;
+    // CWE-369 fix: guard against zero alignment divisor.
+    if (align == 0U) {
+        return value;
+    }
+    // CWE-190 fix: avoid uint64_t wraparound in (value + align - 1U).
+    const uint64_t rem = value % align;
+    if (rem == 0U) {
+        return value;
+    }
+    const uint64_t pad = align - rem;
+    if (value > UINT64_MAX - pad) {
+        return value;
+    }
+    return value + pad;
 }
 
 inline uint32_t ComputeCoreNum(int64_t batch)
@@ -32,10 +45,11 @@ inline uint32_t ComputeCoreNum(int64_t batch)
     if (batch <= 0) {
         return 1U;
     }
-    constexpr uint32_t kMaxCoreNum = 24U;
-    constexpr uint32_t kLoopsPerTaskUnit = 16U;
-    const uint32_t task_units = (static_cast<uint32_t>(batch) + kLoopsPerTaskUnit - 1U) / kLoopsPerTaskUnit;
-    return task_units > kMaxCoreNum ? kMaxCoreNum : (task_units == 0U ? 1U : task_units);
+    constexpr uint64_t kMaxCoreNum = 24U;
+    constexpr uint64_t kLoopsPerTaskUnit = 16U;
+    // CWE-190 fix: avoid uint32_t truncation and addition wraparound before clamping.
+    const uint64_t task_units = (static_cast<uint64_t>(batch - 1) / kLoopsPerTaskUnit) + 1U;
+    return task_units > kMaxCoreNum ? static_cast<uint32_t>(kMaxCoreNum) : static_cast<uint32_t>(task_units);
 }
 
 inline uint64_t GetWorkspaceSize()
