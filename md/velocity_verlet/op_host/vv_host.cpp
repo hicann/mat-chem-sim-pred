@@ -94,10 +94,17 @@ static int32_t VVHost_LaunchKernel(
     if (!handle) return -1;
 
     void* overflow_dev = nullptr;
-    aclrtMalloc(&overflow_dev, 8, ACL_MEM_MALLOC_HUGE_FIRST);
-    if (overflow_dev) {
-        uint64_t zero = 0;
-        aclrtMemcpy(overflow_dev, 8, &zero, 8, ACL_MEMCPY_HOST_TO_DEVICE);
+    if (aclrtMalloc(&overflow_dev, sizeof(uint64_t), ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS ||
+        overflow_dev == nullptr) {
+        fprintf(stderr, "[VV] aclrtMalloc overflow_dev failed\n");
+        return -1;
+    }
+    uint64_t zero = 0;
+    if (aclrtMemcpy(overflow_dev, sizeof(uint64_t), &zero, sizeof(uint64_t),
+                    ACL_MEMCPY_HOST_TO_DEVICE) != ACL_SUCCESS) {
+        fprintf(stderr, "[VV] aclrtMemcpy overflow_dev failed\n");
+        aclrtFree(overflow_dev);
+        return -1;
     }
 
     struct {
@@ -110,10 +117,17 @@ static int32_t VVHost_LaunchKernel(
     wrapper.__ascendc_overflow = overflow_dev;
 
     uint32_t ret = LaunchAscendKernel(handle, 0, 1,
-        (void**)&wrapper, sizeof(wrapper), stream);
-
-    if (overflow_dev) aclrtFree(overflow_dev);
-    return (int32_t)ret;
+        reinterpret_cast<void**>(&wrapper), sizeof(wrapper), stream);
+    if (ret != 0) {
+        aclrtFree(overflow_dev);
+        return static_cast<int32_t>(ret);
+    }
+    if (aclrtSynchronizeStream(stream) != ACL_SUCCESS) {
+        fprintf(stderr, "[VV] aclrtSynchronizeStream failed after kernel launch\n");
+        return -1;
+    }
+    aclrtFree(overflow_dev);
+    return 0;
 }
 
 // ============================================================
@@ -312,32 +326,45 @@ void VVHost::StepFinish(
     double* virial_out,
     double* box_size)
 {
+    auto reset_outputs = [&]() {
+        if (temperature_out) *temperature_out = 0;
+        if (virial_out) *virial_out = 0;
+        vrescale_lambda_ = 1.0;
+        crescale_mu_ = 1.0;
+        v_scale_ = 1.0;
+    };
+
     // Initialize pot_virial to zero on device
     float zeros[4] = {0};
-    aclrtMemcpy(pot_virial_, 4 * sizeof(float), zeros, 4 * sizeof(float), ACL_MEMCPY_HOST_TO_DEVICE);
+    if (aclrtMemcpy(pot_virial_, 4 * sizeof(float), zeros, 4 * sizeof(float),
+                    ACL_MEMCPY_HOST_TO_DEVICE) != ACL_SUCCESS) {
+        fprintf(stderr, "[VV] aclrtMemcpy zero pot_virial_ failed\n");
+        reset_outputs();
+        return;
+    }
 
     VVConfig config{};
     config.n_atoms = n_atoms_;
-    config.dt = (float)dt_;
-    config.half_dt = (float)half_dt_;
+    config.dt = static_cast<float>(dt_);
+    config.half_dt = static_cast<float>(half_dt_);
 
     VVForceArgs args = BuildKernelArgs(config);
 
     int32_t ret = VVHost_LaunchKernel(g_vv_finish_handle, &args, sizeof(args), stream_);
     if (ret != 0) {
         fprintf(stderr, "[VV] vv_finish kernel launch failed\n");
-        if (temperature_out) *temperature_out = 0;
-        if (virial_out) *virial_out = 0;
-        vrescale_lambda_ = 1.0;
-        crescale_mu_ = 1.0;
-        v_scale_ = 1.0;
+        reset_outputs();
         return;
     }
 
     // Read KE and virial from device
-    aclrtSynchronizeStream(stream_);
-    aclrtMemcpy(pot_virial_host_, 4 * sizeof(float),
-                pot_virial_, 4 * sizeof(float), ACL_MEMCPY_DEVICE_TO_HOST);
+    if (aclrtSynchronizeStream(stream_) != ACL_SUCCESS ||
+        aclrtMemcpy(pot_virial_host_, 4 * sizeof(float),
+                    pot_virial_, 4 * sizeof(float), ACL_MEMCPY_DEVICE_TO_HOST) != ACL_SUCCESS) {
+        fprintf(stderr, "[VV] failed to synchronize/read pot_virial_\n");
+        reset_outputs();
+        return;
+    }
 
     double ke = (double)pot_virial_host_[0];
     double virial = (double)pot_virial_host_[1];
