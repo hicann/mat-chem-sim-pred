@@ -50,6 +50,8 @@ int main() {
     if (std::fabs(d2 - 81.0f) > 1e-4f) {
         return 6;
     }
+    if (calculate_tiling(12, 1, 0).num_blocks != 0) return 7;
+    if (calculate_tiling(12, 1, -1).num_blocks != 0) return 8;
     std::printf("DPD_TILING_PASS\n");
     return 0;
 }

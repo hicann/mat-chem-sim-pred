@@ -59,6 +59,14 @@ int main() {
     if (std::fabs(pde_math::pde_tanhf(0.25f) - std::tanh(0.25f)) > 1e-4f) {
         return 5;
     }
+    if (pde_math::pde_scale_pow2f(1.0f, INT32_MIN) != 0.0f) return 6;
+    if (pde_math::pde_tanhf(1e-8f) != 1e-8f || pde_math::pde_tanhf(-1e-8f) != -1e-8f) return 7;
+    for (int i = -8800; i <= 8800; ++i) {
+        const float x = i / 100.0f;
+        const float expected = std::exp(x);
+        const float actual = pde_math::pde_expf(x);
+        if (!std::isfinite(actual) || std::fabs(actual - expected) > 1e-5f * expected) return 8;
+    }
     std::printf("PDE_EXPF_PASS\n");
     return 0;
 }

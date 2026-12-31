@@ -24,7 +24,9 @@ __aicore__ inline float pde_scale_pow2f(float value, int32_t exp2)
 {
     float result = value;
     float base = (exp2 >= 0) ? 2.0f : 0.5f;
-    uint32_t steps = (exp2 >= 0) ? static_cast<uint32_t>(exp2) : static_cast<uint32_t>(-exp2);
+    // CWE-190 fix: take the magnitude without negating INT32_MIN in signed arithmetic.
+    const uint32_t bits = static_cast<uint32_t>(exp2);
+    uint32_t steps = exp2 >= 0 ? bits : 0U - bits;
     while (steps > 0U) {
         if ((steps & 1U) != 0U) {
             result *= base;
@@ -49,7 +51,9 @@ __aicore__ inline float pde_expf(float x)
         return 3.402823e+38f;
     }
     int32_t n = ScalarCast<float, int32_t, RoundMode::CAST_FLOOR>(x * 1.4426950408889634f + 0.5f);
-    float r = x - static_cast<float>(n) * 0.6931471805599453f;
+    // Split ln(2) so the high product is exact throughout the supported range.
+    const float nf = static_cast<float>(n);
+    const float r = (x - nf * 0.693145751953125f) - nf * 1.4286068203094172e-6f;
     float p = 1.0f + r * (1.0f + r * (0.5f + r * (0.166667f + r * (0.041667f + r * (0.008333f + r * 0.001389f)))));
     return pde_scale_pow2f(p, n);
 }
@@ -58,6 +62,8 @@ __aicore__ inline float pde_tanhf(float x)
 {
     if (x > 8.0f) return 1.0f;
     if (x < -8.0f) return -1.0f;
+    // Avoid cancellation in exp(2x) - 1 around zero, including negative zero.
+    if (x > -0.001f && x < 0.001f) return x * (1.0f - x * x / 3.0f);
     float p = pde_expf(2.0f * x);
     return (p - 1.0f) / (p + 1.0f);
 }

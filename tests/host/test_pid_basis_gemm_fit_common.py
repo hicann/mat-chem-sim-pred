@@ -35,6 +35,12 @@ int main() {
     if (pid_basis_gemm::ComputeCoreNum(4294967295LL) != 24U) return 11;
     if (pid_basis_gemm::ComputeCoreNum(4294967296LL) != 24U) return 12;
     if (pid_basis_gemm::ComputeCoreNum(std::numeric_limits<int64_t>::max()) != 24U) return 13;
+    uint64_t aligned = 17;
+    if (pid_basis_gemm::TryAlignUp(16, 0, aligned) || aligned != 17) return 14;
+    if (pid_basis_gemm::TryAlignUp(UINT64_MAX, 2, aligned) || aligned != 17) return 15;
+    if (!pid_basis_gemm::TryAlignUp(32, 3, aligned) || aligned != 33) return 16;
+    if (!pid_basis_gemm::TryAlignUp(UINT64_MAX, 3, aligned) || aligned != UINT64_MAX) return 17;
+    if (pid_basis_gemm::GetWorkspaceSize() != 32U) return 18;
     std::printf("PID_BASIS_COMMON_PASS\n");
     return 0;
 }

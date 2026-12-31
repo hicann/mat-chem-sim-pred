@@ -29,26 +29,30 @@ struct EdgepoolHostData
     int32_t counts[2] = {};
 };
 
-void FreeBuffers(void* (&buffers)[8])
+bool FreeBuffers(void* (&buffers)[8])
 {
+    bool ok = true;
     for (void* buffer : buffers)
     {
         if (buffer != nullptr)
         {
-            aclrtFree(buffer);
+            ok = (aclrtFree(buffer) == ACL_SUCCESS) && ok;
         }
     }
+    return ok;
 }
 
 bool AllocateBuffers(void* (&buffers)[8], const size_t (&sizes)[8])
 {
     for (size_t index = 0; index < 8; ++index)
     {
-        if (aclrtMalloc(&buffers[index], sizes[index], ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS)
+        void* ptr = nullptr;
+        if (aclrtMalloc(&ptr, sizes[index], ACL_MEM_MALLOC_HUGE_FIRST) != ACL_SUCCESS || !ptr)
         {
             FreeBuffers(buffers);
             return false;
         }
+        buffers[index] = ptr;
     }
     return true;
 }
@@ -79,17 +83,20 @@ bool IsSmokePassed(const EdgepoolHostData& host, int32_t undersized, int32_t res
 {
     return undersized == ACL_ERROR_INVALID_PARAM && result == 0 && host.counts[0] == 2 && host.counts[1] == 2 &&
            host.cluster[0] == 1 && host.cluster[1] == 1 && host.cluster[2] == 0 && host.cluster[3] == 0 &&
-           host.selected_edge[0] == 2 && host.selected_edge[1] == 0;
+           host.selected_edge[0] == 2 && host.selected_edge[1] == 0 &&
+           host.cluster_score[0] == host.score[2] && host.cluster_score[1] == host.score[0];
 }
 }  // namespace
 
-int RunSmoke(aclrtStream stream, bool* sync_failed)
+int RunSmoke(aclrtStream stream, bool& sync_failed)
 {
     EdgepoolHostData host;
+    const uint64_t required = aclnnEdgepoolSortedRankContractFusedGetWorkspaceSize(kNodes, kEdges);
+    if (required == 0 || required == UINT64_MAX || required > SIZE_MAX) return 3;
     void* buffers[8] = {};
     const size_t sizes[] = {
         sizeof(host.order),         sizeof(host.edge_index),    sizeof(host.score),  sizeof(host.cluster),
-        sizeof(host.selected_edge), sizeof(host.cluster_score), sizeof(host.counts), 1};
+        sizeof(host.selected_edge), sizeof(host.cluster_score), sizeof(host.counts), static_cast<size_t>(required)};
     if (!AllocateBuffers(buffers, sizes))
     {
         return 3;
@@ -101,16 +108,14 @@ int RunSmoke(aclrtStream stream, bool* sync_failed)
     }
     const int32_t undersized =
         aclnnEdgepoolSortedRankContractFused(buffers[0], buffers[1], buffers[2], buffers[3], buffers[4], buffers[5],
-                                             buffers[6], kNodes, kEdges, buffers[7], 0, stream);
+                                             buffers[6], kNodes, kEdges, buffers[7], required - 1, stream);
     const int32_t result =
         aclnnEdgepoolSortedRankContractFused(buffers[0], buffers[1], buffers[2], buffers[3], buffers[4], buffers[5],
-                                             buffers[6], kNodes, kEdges, buffers[7], 1, stream);
+                                             buffers[6], kNodes, kEdges, buffers[7], required, stream);
     if (aclrtSynchronizeStream(stream) != ACL_SUCCESS)
     {
-        if (sync_failed != nullptr)
-        {
-            *sync_failed = true;
-        }
+        // CWE-416: do not release buffers still in flight; reset this example's device in main.
+        sync_failed = true;
         return 5;
     }
     if (result == ACL_SUCCESS && !CopyOutputsToHost(buffers, host))
@@ -121,8 +126,7 @@ int RunSmoke(aclrtStream stream, bool* sync_failed)
     const bool passed = IsSmokePassed(host, undersized, result);
     std::cout << (passed ? "passed" : "failed") << " result=" << result << " selected=" << host.counts[0]
               << " clusters=" << host.counts[1] << std::endl;
-    FreeBuffers(buffers);
-    return passed ? 0 : 10;
+    return FreeBuffers(buffers) && passed ? 0 : 10;
 }
 
 int main()
@@ -144,12 +148,17 @@ int main()
         return 2;
     }
     bool sync_failed = false;
-    const int result = RunSmoke(stream, &sync_failed);
-    if (!sync_failed)
+    const int result = RunSmoke(stream, sync_failed);
+    // Only this standalone example owns the device. If synchronization failed,
+    // defer outstanding resources to device teardown, never to a caller-owned stream.
+    const bool streamOk = sync_failed || aclrtDestroyStream(stream) == ACL_SUCCESS;
+    const auto resetStatus = aclrtResetDevice(0);
+    const auto finalStatus = aclFinalize();
+    if (!streamOk || resetStatus != ACL_SUCCESS || finalStatus != ACL_SUCCESS)
     {
-        aclrtDestroyStream(stream);
+        std::cerr << "EdgePool cleanup failed: smoke=" << result << " streamOk=" << streamOk
+                  << " reset=" << resetStatus << " finalize=" << finalStatus << std::endl;
+        return 11;
     }
-    aclrtResetDevice(0);
-    aclFinalize();
     return result;
 }

@@ -82,7 +82,7 @@ inline DpdTiling calculate_tiling(
     tiling.double_buffer_size = tiling.ub_particle_capacity / 2;
     tiling.prefetch_distance = 2;
 
-    if (num_particles <= 0 || num_cores <= 0) {
+    if (num_particles <= 0 || num_cores <= 0 || vector_len <= 0) {
         return tiling;
     }
 

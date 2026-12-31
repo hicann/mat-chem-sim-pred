@@ -22,22 +22,28 @@ struct PidBasisGemmFitTilingData {
     uint32_t reserved;
 };
 
-inline uint64_t AlignUp(uint64_t value, uint64_t align)
+// On failure leave the output untouched. Callers requiring alignment must check the status.
+inline bool TryAlignUp(uint64_t value, uint64_t align, uint64_t& aligned)
 {
     // CWE-369 fix: guard against zero alignment divisor.
     if (align == 0U) {
-        return value;
+        return false;
     }
     // CWE-190 fix: avoid uint64_t wraparound in (value + align - 1U).
     const uint64_t rem = value % align;
-    if (rem == 0U) {
-        return value;
-    }
-    const uint64_t pad = align - rem;
+    const uint64_t pad = rem == 0U ? 0U : align - rem;
     if (value > UINT64_MAX - pad) {
-        return value;
+        return false;
     }
-    return value + pad;
+    aligned = value + pad;
+    return true;
+}
+
+// Preserve the original PR's fallback for existing callers.
+inline uint64_t AlignUp(uint64_t value, uint64_t align)
+{
+    uint64_t aligned = value;
+    return TryAlignUp(value, align, aligned) ? aligned : value;
 }
 
 inline uint32_t ComputeCoreNum(int64_t batch)
