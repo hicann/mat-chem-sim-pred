@@ -13,7 +13,7 @@ Licensed under the CANN Open Software License Agreement Version 2.0.
 
 | 原路径（相对原 MatterGen 工程） | SHA-256 | 当前用途 |
 | --- | --- | --- |
-| `operators/graph_build_fused/op_kernel/graph_build_fused_kernel.asc` | `1a13e8658640d6b334172fcb99015e40298b2278894f8842f35e0af59e0d3229` | 拆分为 reorder/sorted-csr-triplet-enumerate 内部 device 阶段；get-triplets 仅作历史来源 |
+| `operators/graph_build_fused/op_kernel/graph_build_fused_kernel.asc` | `1a13e8658640d6b334172fcb99015e40298b2278894f8842f35e0af59e0d3229` | 拆分为 reorder/get-triplets/sorted-csr-triplet-enumerate 内部 device 阶段 |
 | `operators/graph_build_fused/op_kernel/graph_build_fused_tiling.h` | `273e8e5f74a23a636e29d7870b9207e5e9b9aa4d1d96b69239de624eae2c121b` | 常量、shape 和 tiling 契约 |
 | `operators/graph_build_fused/op_extension/graph_build_fused_torch.cpp` | `444e19c67e483e92df68a6b8c046ffb72ed382196099951e286fdb68b326673c` | 本次保留的 reorder、sorted-csr 两个 Torch 接口及 direct integration |
 | `operators/graph_build_fused/op_extension/register.cpp` | `06e79de7c53bbdc82c198fee8443098c96bc1ca18197c171a6735eb44bf67ecd` | 原公开 Torch schema；排除 edge-embedding 实验接口 |
@@ -28,14 +28,14 @@ Licensed under the CANN Open Software License Agreement Version 2.0.
 
 在原 direct-invoke 实现之上进行了以下结构性调整：
 
-1. 按当前 safe4 的 4 个公开 Torch 接口保留 4 个独立目录，而不是按内部 `.asc` 文件数量公开算子。历史迁移曾包含 `mattergen_get_triplets`；其自建 CSR 顺序不保证与原生下游浮点归约位级一致，已于 2026-12-28 移出当前交付范围。
+1. 按 5 个公开 Torch 接口保留 5 个独立目录，而不是按内部 `.asc` 文件数量公开算子。`mattergen_get_triplets` 作为独立增量补入，但其自建 CSR 顺序不保证与原生下游浮点归约位级一致，不把该顺序写成额外正确性或性能保证。
 2. 增加 OpDef、InferShape、Tiling、msopgen、公开 ACLNN、安装导出控制和独立 smoke。
 3. prep/write、zero/copy 保留为内部阶段；中间 tensor 和阶段 scratch 进入公开 workspace。
 4. 动态数据相关输出在 ACLNN 层采用容量和实际计数；原 Torch exact-shape 调用不由调用方手工拼阶段。
 5. 大型 `.pt`、预编译 `.so`、模型、CIF/EXTXYZ、日志、build、`.venv` 和 outputs 均未进入本目录。
 6. `edge_embedding_fused` 因原工程已默认禁用且整网负收益而未迁移。
-7. 根据目标仓最新贡献指南补充非空张量地址校验、device 分配与 tiling 容量防护、reorder 全输出位级 smoke、四条合成输入性能入口，以及最新主分支清单和独立正确性基准说明。
-8. 根据 `operator_standard.md` 将实际 `Ascend910_9392` 登记到 `MATCHEM_SOCS`，最终包统一使用 `aclnn` framework。四个 Host/kernel CMake 同时兼容 tf 与 aclnn，后者显式链接二进制注册资源并安装全部 device kernel；公共 `scripts/package_opp.sh` 负责 aclnn 的 kernel 构建顺序和临时 CANN CPack 骨架。另同步 msopgen 覆盖统计、打包安装记录和 SOC 验证边界。
+7. 根据目标仓最新贡献指南补充非空张量地址校验、device 分配与 tiling 容量防护、reorder 全输出位级 smoke、五条合成输入性能入口，以及最新主分支清单和独立正确性基准说明。
+8. 根据 `operator_standard.md` 将实际 `Ascend910_9392` 登记到 `MATCHEM_SOCS`，最终包统一使用 `aclnn` framework。五个 Host/kernel CMake 同时兼容 tf 与 aclnn，后者显式链接二进制注册资源并安装全部 device kernel；公共 `scripts/package_opp.sh` 负责 aclnn 的 kernel 构建顺序和临时 CANN CPack 骨架。另同步 msopgen 覆盖统计、打包安装记录和 SOC 验证边界。
 
 当前文件的最终 SHA-256 应在对应 PR 提交前重新生成；不要用本表的原哈希代替新文件哈希或上游 SCA 结果。
 

@@ -1,0 +1,19 @@
+[
+  {
+    "op": "MattergenGetTriplets",
+    "language": "cpp",
+    "input_desc": [
+      {"name": "edge_index", "param_type": "required", "format": ["ND"], "type": ["int64"]}
+    ],
+    "output_desc": [
+      {"name": "id3_ba", "param_type": "required", "format": ["ND"], "type": ["int64"]},
+      {"name": "id3_ca", "param_type": "required", "format": ["ND"], "type": ["int64"]},
+      {"name": "id3_ragged_idx", "param_type": "required", "format": ["ND"], "type": ["int64"]},
+      {"name": "num_triplets", "param_type": "required", "format": ["ND"], "type": ["int64"]}
+    ],
+    "attr": [
+      {"name": "num_atoms", "param_type": "required", "type": "int"},
+      {"name": "triplet_capacity", "param_type": "required", "type": "int"}
+    ]
+  }
+]

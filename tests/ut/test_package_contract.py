@@ -65,6 +65,7 @@ def test_aclnn_packaging_builds_kernels_before_install():
 def test_mattergen_aclnn_registration_and_kernel_install():
     operators = (
         "mattergen_reorder_symmetric_edges",
+        "mattergen_get_triplets",
         "mattergen_sorted_csr_triplet_enumerate",
         "mattergen_ragged_dense_scatter",
         "mattergen_gather_ragged_dense",
